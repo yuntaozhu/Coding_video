@@ -1,0 +1,28 @@
+{
+  "id": "knight_kid_qi",
+  "kind": "clay_person",
+  "description": "小骑士琪琪：红色卫衣，丸子头，勇敢",
+  "seed": 208,
+  "body": {
+    "build": "slim",
+    "skin": "light"
+  },
+  "face": {
+    "shape": "round",
+    "eyes": "brown",
+    "brows": "medium",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "bun",
+    "color": "chestnut"
+  },
+  "clothes": {
+    "top": "hoodie",
+    "top_color": "#B23A48",
+    "pants": "#252B45",
+    "shoes": "#F0F0EC"
+  },
+  "accessories": []
+}

@@ -1,0 +1,11 @@
+{
+  "id": "teacher_lin",
+  "kind": "clay_person",
+  "description": "林老师：温和稳重的教育引导者，米白衬衫+眼镜",
+  "seed": 62,
+  "body": {"build": "average", "skin": "tan"},
+  "face": {"shape": "oval", "eyes": "brown", "brows": "thin", "nose": "small", "beard": "none"},
+  "hair": {"style": "bob", "color": "dark"},
+  "clothes": {"top": "shirt", "top_color": "#F4E1C8", "pants": "#3D3D3D", "shoes": "#F0F0EC"},
+  "accessories": ["glasses"]
+}

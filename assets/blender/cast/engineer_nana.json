@@ -1,0 +1,28 @@
+{
+  "id": "engineer_nana",
+  "kind": "clay_person",
+  "description": "女工程师娜娜：蓝色衬衫，长发，干练",
+  "seed": 114,
+  "body": {
+    "build": "slim",
+    "skin": "brown"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "brown",
+    "brows": "thin",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "long",
+    "color": "dark"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#3771E0",
+    "pants": "#1A1A1A",
+    "shoes": "#F0F0EC"
+  },
+  "accessories": []
+}

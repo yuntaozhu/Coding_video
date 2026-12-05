@@ -1,0 +1,28 @@
+{
+  "id": "cowboy_lu",
+  "kind": "clay_person",
+  "description": "牛仔陆陆：棕色衬衫，八字胡，宽肩",
+  "seed": 202,
+  "body": {
+    "build": "broad",
+    "skin": "tan"
+  },
+  "face": {
+    "shape": "square",
+    "eyes": "brown",
+    "brows": "thick",
+    "nose": "round",
+    "beard": "moustache"
+  },
+  "hair": {
+    "style": "short",
+    "color": "brown"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#8A5A3C",
+    "pants": "#5B4636",
+    "shoes": "#3D3D3D"
+  },
+  "accessories": []
+}

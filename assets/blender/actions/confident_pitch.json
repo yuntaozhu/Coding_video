@@ -1,0 +1,43 @@
+{
+  "name": "confident_pitch",
+  "description": "自信宣讲表达：直视镜头 + 坚定转开心 + 开放手势前倾",
+  "default_dur": 2.5,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "look",
+      "target": "camera",
+      "dur": 0.35
+    },
+    {
+      "offset": 0.1,
+      "do": "expression",
+      "face": "determined",
+      "dur": 0.25
+    },
+    {
+      "offset": 0.35,
+      "do": "lean",
+      "amount": "forward",
+      "dur": 0.4
+    },
+    {
+      "offset": 0.45,
+      "do": "gesture",
+      "kind": "open",
+      "dur": 1.2
+    },
+    {
+      "offset": 1.1,
+      "do": "expression",
+      "face": "happy",
+      "dur": 0.3
+    },
+    {
+      "offset": 1.9,
+      "do": "lean",
+      "amount": "none",
+      "dur": 0.4
+    }
+  ]
+}

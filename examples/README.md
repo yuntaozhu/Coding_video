@@ -6,9 +6,10 @@ Curated showcase projects demonstrating toolkit capabilities.
 
 | Example | Stack | Contributor | Description | Complexity |
 |---------|-------|-------------|-------------|------------|
-| hello-world | Remotion sprint-review | — | Minimal 25s video — zero config, renders in 2 minutes | Beginner |
-| quick-spot | moviepy + PIL | — | 15s ad-style spot with audio-anchored timeline. Runs with zero external assets. | Beginner |
-| data-viz-chart | moviepy + matplotlib | — | Animated time-series chart with deterministic title and source attribution. Runs with included data file. | Beginner |
+| cursor-lane-smoke | Checklist (all four Cursor lanes) | | Machine smoke for OpenMotion / video-use / OpenKatana / Pireel / OpenChatCut. No film; run `cursor_ecosystem_doctor.py` then follow the README. | Beginner |
+| hello-world | Remotion sprint-review | | Minimal 25s video, zero config, renders in 2 minutes | Beginner |
+| quick-spot | moviepy + PIL | | 15s ad-style spot with audio-anchored timeline. Runs with zero external assets. | Beginner |
+| data-viz-chart | moviepy + matplotlib | | Animated time-series chart with deterministic title and source attribution. Runs with included data file. | Beginner |
 | data-chart-stars | Remotion (custom) + `DataChart` | [Digital Samba](https://digitalsamba.com) | 31s narrated chart video: star history drawn word by word with Lugh's voice, then monthly bars lit on cue. All assets committed. | Intermediate |
 | blender-disk-panic | Blender shot spec | | 22.5s rigged character short from one JSON spec: 8 shots, 37 acting beats, cameras checked by geometry. Needs Blender; renders in about 15 minutes. | Intermediate |
 | blender-product-shot | Blender shot spec (studio set) | | 12s product stage with no character: a picture on a floating card and on a phone, and an imported 3D model, in `reveal`, `orbit` and `product` shots framed from each prop's size. Needs Blender; all assets committed. | Beginner |
@@ -21,14 +22,14 @@ Curated showcase projects demonstrating toolkit capabilities.
 | agent-video-comparison | `video_job.py` + concept-explainer-short | [AsharibAli](https://github.com/AsharibAli) | One cycling brief planned by Claude Code, Codex and OpenCode, each plan rendered through the same video job settings. Ships the brief, the three specs and the measurements; the renders play from the links in its README. | Beginner |
 | agent-comparison-manim | Manim + moviepy, whole working sessions | | One brief for a Manim explainer given to Codex, Claude Code and OpenCode (Kimi K3), each making the whole video in a working session. Ships the brief, the results and what each agent found wrong in the toolkit; the renders play from the links in its README. | Intermediate |
 | toolkit-made-itself | Remotion (custom) + `Terminal` | [Digital Samba](https://digitalsamba.com) | 93s video about the toolkit, made in the toolkit from one sentence: each stage is the real command in the `Terminal` component with its saved output, and the bill is measured. | Intermediate |
-| ds-crt-stinger | LTX-2 + moviepy + PIL | — | 6s brand stinger — LTX-2 CRT LoRA footage + post-processed grunged logo | Intermediate |
-| sky-blue-short | concept-explainer-short (moviepy) | — | 52s vertical 9:16 explainer short — Qwen3 VO + Ideogram cards + LTX b-roll + burned captions. All assets committed; re-renders with `uv run build.py`. | Intermediate |
+| ds-crt-stinger | LTX-2 + moviepy + PIL | | 6s brand stinger: LTX-2 CRT LoRA footage + post-processed grunged logo | Intermediate |
+| sky-blue-short | concept-explainer-short (moviepy) | | 52s vertical 9:16 explainer short: Qwen3 VO + Ideogram cards + LTX b-roll + burned captions. All assets committed; re-renders with `uv run build.py`. | Intermediate |
 | ds-release-649 | Remotion (custom) | [Digital Samba](https://digitalsamba.com) | 80s synthetic release-notes video. Product UIs rebuilt from source, scripted cursor and camera, Lugh voice. All assets committed. | Advanced |
 | ds-free-schedule-demo | Remotion (custom) | [Digital Samba](https://digitalsamba.com) | 26s synthetic product demo with a SoulX narrator tile. All assets committed. | Intermediate |
 | digital-samba-skill-demo | Remotion product-demo | [Digital Samba](https://digitalsamba.com) | Marketing video for Claude Code skill | Intermediate |
 | sprint-review-cho-oyu | Remotion sprint-review | [Digital Samba](https://digitalsamba.com) | iOS sprint review for Digital Samba Mobile | Intermediate |
 
-> **Note:** Remotion examples include configs and documentation but NOT large media files — see each example's `ASSETS-NEEDED.md` for what to create. The moviepy examples (`quick-spot`, `data-viz-chart`) are fully self-contained and run end-to-end with `uv run build.py`.
+> **Note:** Remotion examples include configs and documentation but NOT large media files. See each example's `ASSETS-NEEDED.md` for what to create. The moviepy examples (`quick-spot`, `data-viz-chart`) are fully self-contained and run end-to-end with `uv run build.py`.
 
 ## Contributors
 
@@ -52,7 +53,7 @@ npm install
 npm run studio
 ```
 
-**moviepy examples** (`quick-spot`, `data-viz-chart`) — run in place, no copy needed:
+**moviepy examples** (`quick-spot`, `data-viz-chart`) run in place, no copy needed:
 
 ```bash
 cd examples/quick-spot   # or examples/data-viz-chart

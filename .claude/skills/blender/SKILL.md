@@ -159,6 +159,28 @@ from a sentence ("a woman in her forties with a grey bob, glasses and a green sh
 | `clothes.top` | `hoodie`, `tee`, `shirt`; `top_color`, `pants`, `shoes` are hex colours |
 | `accessories` | any of `glasses`, `headphones`, `earrings` |
 
+- **Blender skill packs.** For work the shot spec cannot say (custom modelling, rigging, bakes, game export), the
+  EL4CTEO (28 headless Blender 5.2+/5.3 skills) and arjun988 (curated director/artist/style/mood packs) `blender-skills`
+  sit in `.agents/skills/`; `blender-skills-bridge` maps which skill answers what:
+  - **Reference image / concept art match** (`arjun988` `blender-director`): match camera/focal length and silhouette before micro-detail, then run screenshot comparisons.
+  - **Cinematography & lighting** (`arjun988` `camera-cinematography`, `lighting`; `EL4CTEO` `blender-time-of-day`, `blender-lighting-lookdev`): 18–28 mm wide establishing, 35–50 mm story/product, 85–135 mm portrait/compression; three-point lighting (key 45°/30°, fill 1/4–1/2, rim separation) and AgX view transform.
+  - **Asset QA & Blender 5.x rules** (`EL4CTEO` `blender-core`, `blender-asset-qa`): check z-fighting, floating parts, non-manifold/flipped normals, unapplied scale, and Non-Color vs sRGB image tags before delivery; never look up shader nodes by localized name (filter by `node.type`, e.g. `BSDF_PRINCIPLED`).
+- **Reusable libraries.** `uv run tools/blender_render.py library` lists every library under `assets/blender/`:
+  cast (60 people), actions (58 action macros incl. idle/cycle/reaction beats, `"do": "macro"`), and
+  sets/cameras/props/sounds/lighting presets (34/36/30/31/16; mood, world & style palettes, camera moves & focal lengths,
+  prop tiers, sounds by event kind, time-of-day & studio lighting looks, following the `blender-skills` taxonomy:
+  `character-archetypes` / `animation` / `camera-cinematography` / `blender-time-of-day` / `cozy` / `dark-gritty` /
+  `neon` / `brutalist` / `prop-artist` / `lighting`). For production-grade external assets
+  (MPFB2/HumGen/MetaHuman characters, Mixamo/Rokoko/Cascadeur mocap, BlenderKit/Poly Haven/Megascans,
+  Botaniq/KitBash3D/Traffiq), see `assets/blender/README.md` §8 for how each plugs into the fitted-model /
+  prop / macro pipeline. A spec adopts them by name, and explicit fields win:
+  `{"id": "lead", "preset": "doudou"}` for a
+  person, `set.palette_preset: "night_blue"` for a room, `preset: "intimate_closeup"` on a shot,
+  `preset: "phone_app"` on a studio prop, and `sounds_preset: ["tap_bright"]` or `sounds: {"gulpy": "lib:gulp_soft"}`
+  for sound layers. Details in `assets/blender/README.md`; the lookup is `lib/blender/catalog.py`.
+- **HDRI world lighting.** `set.hdri: {"file": "room.exr", "strength": 1.0}` lights the world from an
+  environment image (a BlenderKit/Poly Haven/HDRI World download, `.hdr`/`.exr`/image); a studio set's
+  backdrop tint is then moot. See `assets/blender/README.md` §3.
 - **Left out with no `seed`:** the defaults, which is the character the examples use.
 - **Left out with a `seed`:** drawn from the seed. `{"id": "extra", "seed": 41}` is a whole person, the same one on
   every machine, and another seed is someone else.
@@ -614,6 +636,30 @@ cuts to a `closeup` or a `medium` on the presenter from one phrase to another) a
 code. The generator joins the clips inside a move (the turn to the next heading starts in the old clip; the new one
 starts mid-turn from a lead-in shot it is not rendered from), and `check` compares the pose at every join, vertex
 by vertex. Its README is the walkthrough; `docs/blender/lecture.md` is what it learned.
+
+## Reusable Libraries (`assets/blender/`)
+
+Inspect shipped presets (cast archetypes, action macros, set palettes, camera shots, studio props, sound layers, lighting looks):
+
+```bash
+uv run tools/blender_render.py library
+uv run tools/blender_render.py library --json
+uv run tools/blender_render.py sheet lib:xiaoan --out scratch/sheet_xiaoan
+```
+
+Use them directly in any `spec.json` (`compile.py` expands all presets in `validate()` before checks run; explicit fields always win):
+
+| Library | Spec hook | Example |
+|---|---|---|
+| `assets/blender/cast/` | `cast[].preset` or `cast[].from: "lib:<name>"` | `{"id": "lead", "preset": "doudou", "clothes": {"top_color": "#1B5E3B"}}` |
+| `assets/blender/actions/` | `beats[].do: "macro"` + `"action"` (`dur` scales offsets) | `{"at": "S2+0.2", "do": "macro", "action": "cheer_celebrate", "dur": 3.0}` |
+| `assets/blender/sets/` | `set.palette_preset` (or `set.preset`, string or `{name, palette}`) | `{"palette_preset": "night_blue"}` |
+| `assets/blender/cameras/` | `shots[].preset` | `{"id": "S1", "dur": 3.0, "preset": "intimate_closeup"}` |
+| `assets/blender/props/` | `set.props[].preset` (`studio` sets; add `file` for `model`/`logo`) | `{"id": "phone", "preset": "phone_app"}` |
+| `assets/blender/sounds/` | `sounds_preset` (maps via preset `event`) or `"lib:<name>"` in `sounds` | `"sounds_preset": ["tap_bright"]` |
+| `assets/blender/lighting/` | `look_preset` | `"look_preset": "noir", "look": {"exposure": -1.6}` |
+
+Full index and external asset integration guide (MPFB2, Mixamo, Poly Haven, BlenderKit): [assets/blender/README.md](../../assets/blender/README.md).
 
 ## Extending
 

@@ -1,0 +1,11 @@
+{
+  "name": "dolly_out_relief",
+  "description": "慢拉释压镜：45mm 中景后撤，释放空间",
+  "shot": {
+    "type": "medium",
+    "az": -12,
+    "lens": 45,
+    "push": -0.25,
+    "dist": 2.4
+  }
+}

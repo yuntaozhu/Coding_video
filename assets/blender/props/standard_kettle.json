@@ -1,0 +1,8 @@
+{
+  "name": "standard_kettle",
+  "description": "标准道具水壶：25 厘米",
+  "prop": {
+    "kind": "model",
+    "size": 0.25
+  }
+}

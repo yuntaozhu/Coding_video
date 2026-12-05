@@ -1,0 +1,8 @@
+{
+  "name": "background_books",
+  "description": "背景道具书堆：20 厘米远景",
+  "prop": {
+    "kind": "model",
+    "size": 0.2
+  }
+}

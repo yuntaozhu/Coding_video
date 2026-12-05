@@ -1,0 +1,13 @@
+{
+  "name": "brutalist_hall",
+  "description": "brutalist 大厅：裸灰墙，素色",
+  "kind": "lecture_hall",
+  "palette": {
+    "wall": "#9E9A92",
+    "wall2": "#8A867F",
+    "floor": "#4A4743",
+    "desk": "#6E6A63",
+    "board": "#3A3A38",
+    "trim": "#57534D"
+  }
+}

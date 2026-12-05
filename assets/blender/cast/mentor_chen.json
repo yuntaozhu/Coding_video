@@ -1,0 +1,30 @@
+{
+  "id": "mentor_chen",
+  "kind": "clay_person",
+  "description": "男导师陈老师：藏青衬衫，眼镜，沉稳",
+  "seed": 105,
+  "body": {
+    "build": "broad",
+    "skin": "tan"
+  },
+  "face": {
+    "shape": "square",
+    "eyes": "brown",
+    "brows": "thin",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "short",
+    "color": "grey"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#323E66",
+    "pants": "#3D3D3D",
+    "shoes": "#1A1A1A"
+  },
+  "accessories": [
+    "glasses"
+  ]
+}

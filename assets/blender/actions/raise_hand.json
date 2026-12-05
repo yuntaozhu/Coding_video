@@ -1,0 +1,30 @@
+{
+  "name": "raise_hand",
+  "description": "举手发言：单手展开，视线向上",
+  "default_dur": 2.4,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "gesture",
+      "kind": "open",
+      "hand": "right",
+      "dur": 1.4
+    },
+    {
+      "offset": 0.1,
+      "do": "look",
+      "target": "up",
+      "dur": 0.4
+    },
+    {
+      "offset": 0.2,
+      "do": "expression",
+      "face": "hopeful",
+      "dur": 0.3
+    },
+    {
+      "offset": 1.9,
+      "do": "blink"
+    }
+  ]
+}

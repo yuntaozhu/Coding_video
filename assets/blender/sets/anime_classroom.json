@@ -1,0 +1,14 @@
+{
+  "name": "anime_classroom",
+  "description": "日系动画教室：晴朗米白墙，暖木桌，天蓝粉彩点缀",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#FAF6EC",
+    "wall2": "#EAE2CF",
+    "floor": "#B68E65",
+    "desk": "#D4A373",
+    "accent1": "#3A86FF",
+    "accent2": "#FFBE0B",
+    "rug": "#4F772D"
+  }
+}

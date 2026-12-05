@@ -1,0 +1,35 @@
+{
+  "name": "explain_enumerate",
+  "description": "分点阐述：直视镜头 + 计数手势 + 伴随说话点头",
+  "default_dur": 2.6,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "look",
+      "target": "camera",
+      "dur": 0.3
+    },
+    {
+      "offset": 0.1,
+      "do": "expression",
+      "face": "happy",
+      "dur": 0.25
+    },
+    {
+      "offset": 0.25,
+      "do": "gesture",
+      "kind": "count",
+      "dur": 1.6
+    },
+    {
+      "offset": 0.4,
+      "do": "talk",
+      "until_offset": 2.2
+    },
+    {
+      "offset": 1.0,
+      "do": "head_bob",
+      "until_offset": 2.0
+    }
+  ]
+}

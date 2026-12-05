@@ -1,0 +1,17 @@
+{
+  "name": "radar_blip_soft",
+  "description": "雷达轻哔：Konva HUD / GIS 扫掠节点点亮",
+  "event": "ping",
+  "handoff": {
+    "look": ["remotion_2d"],
+    "js_examples": ["examples/remotion-konva"]
+  },
+  "layers": [
+    {
+      "tones": [1240, 1860],
+      "decay": 0.22,
+      "gain": 0.12,
+      "lowpass": 4000
+    }
+  ]
+}

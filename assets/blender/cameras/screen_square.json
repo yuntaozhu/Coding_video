@@ -1,0 +1,8 @@
+{
+  "name": "screen_square",
+  "description": "屏幕满幅：正对屏幕铺满画面",
+  "shot": {
+    "type": "screen_fill",
+    "lens": 28
+  }
+}

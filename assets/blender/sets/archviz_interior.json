@@ -1,0 +1,14 @@
+{
+  "name": "archviz_interior",
+  "description": "现代建筑可视化室内：米白墙面，浅橡木地板（呼应 Home Builder/archipack）",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#F5F3EE",
+    "wall2": "#E4E0D8",
+    "floor": "#C8B092",
+    "desk": "#8B6F4E",
+    "accent1": "#2C5E4F",
+    "accent2": "#D9A441",
+    "rug": "#D2CCC0"
+  }
+}

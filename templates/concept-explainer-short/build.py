@@ -22,6 +22,7 @@ import json
 import math
 import os
 import platform
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -76,9 +77,34 @@ _FONT_CANDIDATES = {
     "Windows": ["C:/Windows/Fonts/arialbd.ttf", "C:/Windows/Fonts/arial.ttf"],
 }
 
+_CJK_FONT_CANDIDATES = {
+    "Darwin": [
+        "/System/Library/Fonts/PingFang.ttc",
+        "/System/Library/Fonts/STHeiti Medium.ttc",
+        "/System/Library/Fonts/Hiragino Sans GB.ttc",
+    ],
+    "Linux": [
+        "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+        "/usr/share/fonts/noto-cjk/NotoSansCJK-Bold.ttc",
+        "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+        "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+    ],
+    "Windows": [
+        "C:/Windows/Fonts/msyhbd.ttc",
+        "C:/Windows/Fonts/msyh.ttc",
+        "C:/Windows/Fonts/simhei.ttf",
+    ],
+}
 
-def _load_font(size: int):
-    for path in _FONT_CANDIDATES.get(platform.system(), []):
+_CJK_CHAR_RE = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af]")
+
+
+def _load_font(size: int, text: str = ""):
+    sys_name = platform.system()
+    latin = _FONT_CANDIDATES.get(sys_name, [])
+    cjk = _CJK_FONT_CANDIDATES.get(sys_name, [])
+    ordered = (cjk + latin) if _CJK_CHAR_RE.search(text) else (latin + cjk)
+    for path in ordered:
         try:
             return ImageFont.truetype(path, size)
         except OSError:
@@ -104,7 +130,7 @@ def render_caption_png(txt: str) -> str:
     if path.exists():
         return str(path)
 
-    font = _load_font(size)
+    font = _load_font(size, txt)
     sw = max(4, size // 14)
     probe = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
     bbox = probe.textbbox((0, 0), txt, font=font, stroke_width=sw)
@@ -128,12 +154,33 @@ def render_caption_png(txt: str) -> str:
 
 
 def _wrap(draw, text: str, font, max_w: int) -> list[str]:
-    words, lines, cur = text.split(), [], ""
-    for w in words:
-        cand = (cur + " " + w).strip()
+    if not _CJK_CHAR_RE.search(text):
+        words, lines, cur = text.split(), [], ""
+        for w in words:
+            cand = (cur + " " + w).strip()
+            if cur and draw.textbbox((0, 0), cand, font=font)[2] > max_w:
+                lines.append(cur)
+                cur = w
+            else:
+                cur = cand
+        if cur:
+            lines.append(cur)
+        return lines
+
+    tokens = re.findall(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af][，。！？、；：”’）】》」』,.?!]*|\S+", text)
+    lines, cur = [], ""
+    for tok in tokens:
+        if not cur:
+            cand = tok
+        elif (_CJK_CHAR_RE.search(cur) or _CJK_CHAR_RE.search(tok)) and not (
+            (cur[-1].isascii() and cur[-1].isalnum()) or (tok[0].isascii() and tok[0].isalnum())
+        ):
+            cand = cur + tok
+        else:
+            cand = cur + " " + tok
         if cur and draw.textbbox((0, 0), cand, font=font)[2] > max_w:
             lines.append(cur)
-            cur = w
+            cur = tok
         else:
             cur = cand
     if cur:
@@ -148,7 +195,7 @@ def headline_png(text: str, size: int, fill: str, max_w: int, shadow: bool = Tru
     path = TEXT_CACHE / f"{key}.png"
     if path.exists():
         return str(path)
-    font = _load_font(size)
+    font = _load_font(size, text)
     probe = ImageDraw.Draw(Image.new("RGBA", (1, 1)))
     lines = _wrap(probe, text, font, max_w)
     lh = int(size * 1.15)
@@ -243,13 +290,13 @@ def placeholder_png(scene: dict, idx: int) -> str:
         t = max(0.0, y / H - 0.45) * 0.5
         draw.line([(0, y), (W, y)],
                   fill=tuple(int(i + (a - i) * t) for i, a in zip(ink, acc)))
-    font = _load_font(110)
     label = scene["slug"].replace("_", " ").upper()
+    font = _load_font(110, label)
     bbox = draw.textbbox((0, 0), label, font=font)
     draw.text(((W - bbox[2] + bbox[0]) / 2, H * 0.42), label,
               font=font, fill=_rgb(PALETTE["white"]))
-    small = _load_font(40)
     hint = f"placeholder — add {scene.get('asset', 'an asset')}"
+    small = _load_font(40, hint)
     bbox = draw.textbbox((0, 0), hint, font=small)
     draw.text(((W - bbox[2] + bbox[0]) / 2, H * 0.52), hint,
               font=small, fill=_rgb(PALETTE["slate"]))

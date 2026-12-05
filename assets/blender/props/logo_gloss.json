@@ -1,0 +1,11 @@
+{
+  "name": "logo_gloss",
+  "description": "高亮漆面立体标志：适合科技/消费品 Logo",
+  "prop": {
+    "kind": "logo",
+    "material": "gloss",
+    "size": 0.4,
+    "depth": 0.05,
+    "bevel": 0.012
+  }
+}

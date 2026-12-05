@@ -1,0 +1,9 @@
+{
+  "name": "screen_peek",
+  "description": "屏幕聚焦：35mm 贴近展示桌面屏幕内容",
+  "shot": {
+    "type": "screen_fill",
+    "lens": 35,
+    "push": 0.06
+  }
+}

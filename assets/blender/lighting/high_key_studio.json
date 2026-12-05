@@ -1,0 +1,8 @@
+{
+  "name": "high_key_studio",
+  "description": "高调白棚：提亮曝光，干净通透商业棚拍",
+  "look": {
+    "exposure": 0.2,
+    "raytracing": false
+  }
+}

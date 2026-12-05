@@ -1,0 +1,39 @@
+{
+  "name": "mark_present_hold",
+  "description": "托标定格：看标→微顿→持姿，交给 Remotion SVG/Paper/Zdog 或 ident 关闭段",
+  "default_dur": 1.8,
+  "handoff": {
+    "look": ["offline_clip", "remotion_2d"],
+    "js_examples": ["examples/remotion-svg", "examples/remotion-zdog"]
+  },
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "look",
+      "target": "down",
+      "dur": 0.3
+    },
+    {
+      "offset": 0.25,
+      "do": "expression",
+      "face": "grin",
+      "dur": 0.35
+    },
+    {
+      "offset": 0.4,
+      "do": "lean",
+      "amount": "none",
+      "dur": 0.3
+    },
+    {
+      "offset": 0.7,
+      "do": "look",
+      "target": "camera",
+      "dur": 0.5
+    },
+    {
+      "offset": 1.4,
+      "do": "blink"
+    }
+  ]
+}

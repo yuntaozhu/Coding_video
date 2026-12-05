@@ -1,0 +1,8 @@
+{
+  "name": "hero_camera",
+  "description": "英雄道具相机：25 厘米",
+  "prop": {
+    "kind": "model",
+    "size": 0.25
+  }
+}

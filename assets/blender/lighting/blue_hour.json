@@ -1,0 +1,8 @@
+{
+  "name": "blue_hour",
+  "description": "蓝调暮色：冷蓝微光，开光追",
+  "look": {
+    "exposure": -1.3,
+    "raytracing": true
+  }
+}

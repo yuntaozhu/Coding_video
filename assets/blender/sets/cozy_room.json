@@ -1,0 +1,14 @@
+{
+  "name": "cozy_room",
+  "description": "cozy 小屋：奶油墙，暖橙点缀",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#FFF3E2",
+    "wall2": "#F2DDBB",
+    "floor": "#9C7552",
+    "desk": "#C4A574",
+    "accent1": "#E85D04",
+    "accent2": "#F4A259",
+    "rug": "#B5562F"
+  }
+}

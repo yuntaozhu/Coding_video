@@ -1,0 +1,8 @@
+{
+  "name": "standard_fishtank",
+  "description": "标准道具鱼缸：60 厘米",
+  "prop": {
+    "kind": "model",
+    "size": 0.6
+  }
+}

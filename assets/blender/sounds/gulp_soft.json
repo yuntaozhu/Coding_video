@@ -1,0 +1,15 @@
+{
+  "name": "gulp_soft",
+  "description": "咽口水：低频下滑",
+  "event": "gulp",
+  "layers": [
+    {
+      "tones": [
+        220,
+        180
+      ],
+      "decay": 0.5,
+      "gain": 0.25
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "pub_cozy",
+  "description": "温馨酒吧：木墙，暖黄灯",
+  "kind": "pub",
+  "palette": {
+    "wall": "#E9DCC0",
+    "panel": "#6E4428",
+    "floor": "#7B5236",
+    "desk": "#5A3620",
+    "bar": "#4A2A18",
+    "accent1": "#2F5D4A",
+    "lamp": "#FFCF8F",
+    "window": "#FFF0D0"
+  }
+}

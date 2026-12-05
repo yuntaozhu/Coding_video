@@ -1,0 +1,12 @@
+{
+  "name": "wide_dutch_tension",
+  "description": "24mm 广角张力全景：边缘透视强调环境压迫",
+  "shot": {
+    "type": "wide",
+    "az": -42,
+    "h": 0.65,
+    "lens": 24,
+    "dist": 3.2,
+    "push": 0.08
+  }
+}

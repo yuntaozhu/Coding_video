@@ -1,0 +1,10 @@
+{
+  "name": "shoulder_tight",
+  "description": "紧凑过肩：更近的屏幕与肩",
+  "shot": {
+    "type": "over_shoulder",
+    "lens": 55,
+    "dist": 1.4,
+    "push": 0.1
+  }
+}

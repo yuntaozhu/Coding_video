@@ -1,0 +1,14 @@
+{
+  "name": "clock_tick",
+  "description": "钟表：高频短音",
+  "event": "tap",
+  "layers": [
+    {
+      "tones": [
+        2000
+      ],
+      "decay": 0.05,
+      "gain": 0.2
+    }
+  ]
+}

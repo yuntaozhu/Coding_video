@@ -50,22 +50,51 @@ INSTALL = ("install it (https://www.blender.org/download/, `brew install --cask 
            "BlenderFoundation.Blender`, `snap install blender --classic`) or set BLENDER=/path/to/blender")
 
 
+def _load_env() -> None:
+    """Pick up BLENDER= from the toolkit .env when the shell has not exported it."""
+    try:
+        from dotenv import load_dotenv
+        load_dotenv(ROOT / ".env")
+    except ImportError:
+        pass
+
+
 def blender_candidates() -> list[str]:
     """Where Blender usually is, per platform, newest first where there are several."""
+    _load_env()
     home = Path.home()
-    found = [os.environ.get("BLENDER"), shutil.which("blender"),
+    found = [os.environ.get("BLENDER"), shutil.which("blender"), shutil.which("blender.exe"),
              "/Applications/Blender.app/Contents/MacOS/Blender",
              str(home / "Applications/Blender.app/Contents/MacOS/Blender")]
-    for base in (os.environ.get("ProgramFiles"), os.environ.get("ProgramW6432")):
-        if base:
-            found += sorted(glob.glob(os.path.join(base, "Blender Foundation", "Blender*", "blender.exe")), reverse=True)
+    # Program Files may live on a non-C: drive (e.g. G:\Program Files\Blender Foundation\...)
+    bases = {os.environ.get("ProgramFiles"), os.environ.get("ProgramW6432")}
+    for letter in "CDEFGHIJKLMNOPQRSTUVWXYZ":
+        for name in ("Program Files", "Program Files (x86)"):
+            bases.add(f"{letter}:\\{name}")
+    for base in bases:
+        if not base:
+            continue
+        try:
+            if Path(base).is_dir():
+                found += sorted(
+                    glob.glob(os.path.join(base, "Blender Foundation", "Blender*", "blender.exe")),
+                    reverse=True,
+                )
+        except OSError:
+            continue
     found += ["/usr/bin/blender", "/usr/local/bin/blender", "/snap/bin/blender", "/opt/blender/blender"]
     return [c for c in found if c]
 
 
 def installed_blender() -> str | None:
     """The first candidate that is a file: BLENDER set to a folder is not a Blender."""
-    return next((c for c in blender_candidates() if Path(c).is_file()), None)
+    for c in blender_candidates():
+        try:
+            if Path(c).is_file():
+                return c
+        except OSError:
+            continue
+    return None
 
 
 def find_blender() -> str:
@@ -106,7 +135,10 @@ def merge_clips(path: Path, made: list[dict], spec_name: str, whole_spec: bool) 
 
 
 def blender_version(binary: str) -> tuple[tuple[int, ...], str]:
-    out = subprocess.run([binary, "--version"], capture_output=True, text=True).stdout
+    try:
+        out = subprocess.run([binary, "--version"], capture_output=True, text=True).stdout
+    except OSError as e:
+        return (0,), str(e)
     m = re.search(r"Blender (\d+)\.(\d+)(?:\.(\d+))?", out)
     return (tuple(int(x) for x in m.groups() if x) if m else (0,)), (m.group(0) if m else out.strip()[:60] or "unknown")
 
@@ -813,7 +845,12 @@ def sheet_pairs(folder: Path, marks: dict, photos_file: Path) -> list:
 
 def sheet(args) -> int:
     """A review sheet of one character: every angle, every face, the poses that stretch it, and the numbers."""
-    cast_file = Path(args.cast).resolve()
+    import cast as cast_lib
+
+    if str(args.cast).startswith("lib:"):
+        cast_file = cast_lib._resolve_cast_path(args.cast, Path.cwd()).resolve()
+    else:
+        cast_file = Path(args.cast).resolve()
     if not cast_file.exists():
         print(f"not found: {cast_file}")
         return 2
@@ -879,6 +916,39 @@ def sheet(args) -> int:
     if args.photos:
         for made in sheet_pairs(out / "stills", marks, Path(args.photos).resolve()):
             print(f"  pair: {made}")
+    return 0
+
+
+def library(args) -> int:
+    """List the reusable libraries shipped under assets/blender/: cast, actions, sets, cameras, props, sounds."""
+    import actions as action_lib
+    import cast as cast_lib
+    import catalog
+
+    casts = cast_lib.list_library()
+    acts = action_lib.list_library()
+    groups = {kind: [] for kind in catalog.KINDS}
+    for kind in catalog.KINDS:
+        for name in catalog.list_library(kind)[kind]:
+            data = catalog.load(kind, name)
+            groups[kind].append({"name": name, "description": data.get("description", "")})
+    if args.json:
+        print(json.dumps({"cast": casts, "actions": acts, **groups}, ensure_ascii=False, indent=2))
+        return 0
+    print(f"Cast library ({len(casts)}):")
+    for c in casts:
+        print(f"  lib:{c['name']:<18} [{c['kind']}]  {c['description']}")
+    print(f"\nAction macro library ({len(acts)}):")
+    for a in acts:
+        dur = f"{a['default_dur']}s" if a.get("default_dur") else "?"
+        print(f"  {a['name']:<22} ({a['steps']} steps, {dur})  {a['description']}")
+    titles = {"sets": "Set palette library", "cameras": "Camera preset library",
+              "props": "Prop preset library", "sounds": "Sound preset library",
+              "lighting": "Lighting preset library"}
+    for kind, items in groups.items():
+        print(f"\n{titles[kind]} ({len(items)}):")
+        for it in items:
+            print(f"  {it['name']:<20} {it['description']}")
     return 0
 
 
@@ -983,11 +1053,16 @@ def main():
     d.add_argument("--engine", choices=["eevee", "cycles"])
     d.add_argument("--frames", type=int, default=4, help="frames to time (default 4)")
     d.add_argument("--no-bench", action="store_true", help="only check what is installed")
+    lib_p = sub.add_parser(
+        "library",
+        help="list reusable Blender libraries (cast, actions, sets, cameras, props, sounds, lighting)",
+    )
+    lib_p.add_argument("--json", action="store_true")
     args = ap.parse_args()
     if args.cmd == "render" and not args.clips and (args.shots or args.to or args.prores or args.alpha or args.with_sound):
         ap.error("--alpha, --shots, --to, --prores and --with-sound need --clips (a film is one opaque MP4)")
     sys.exit({"check": check, "render": render, "open": open_scene, "doctor": doctor, "fit": fit, "reduce": reduce,
-              "sheet": sheet}[args.cmd](args))
+              "sheet": sheet, "library": library}[args.cmd](args))
 
 
 if __name__ == "__main__":

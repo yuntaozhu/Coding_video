@@ -1,0 +1,30 @@
+{
+  "id": "mentor_su",
+  "kind": "clay_person",
+  "description": "女导师苏老师：米色衬衫，盘发，眼镜，温和",
+  "seed": 106,
+  "body": {
+    "build": "average",
+    "skin": "light"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "brown",
+    "brows": "thin",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "bun",
+    "color": "dark"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#E8DCC8",
+    "pants": "#5B4636",
+    "shoes": "#F0F0EC"
+  },
+  "accessories": [
+    "glasses"
+  ]
+}

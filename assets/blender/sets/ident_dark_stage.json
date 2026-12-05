@@ -1,0 +1,16 @@
+{
+  "name": "ident_dark_stage",
+  "description": "标识暗棚：近黑底+蓝金强调，对接 blender-ident 与 Remotion 平面标",
+  "kind": "studio",
+  "palette": {
+    "backdrop": "#0A0C10",
+    "accent": "#3771E0",
+    "device": "#161A22"
+  },
+  "handoff": {
+    "look": ["offline_clip", "remotion_2d"],
+    "cameras": ["mark_plate_lock", "product_hero_tight"],
+    "lighting": ["ident_key_hit", "clay_clean"],
+    "js_examples": ["examples/remotion-svg", "examples/blender-ident"]
+  }
+}

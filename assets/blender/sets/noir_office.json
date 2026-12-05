@@ -1,0 +1,14 @@
+{
+  "name": "noir_office",
+  "description": "黑色电影侦探室：低饱和炭灰与深胡桃木，冷白点缀",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#25262B",
+    "wall2": "#1A1B1F",
+    "floor": "#141416",
+    "desk": "#3B2F2A",
+    "accent1": "#E2E8F0",
+    "accent2": "#D97706",
+    "rug": "#2D2A32"
+  }
+}

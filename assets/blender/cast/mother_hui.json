@@ -1,0 +1,30 @@
+{
+  "id": "mother_hui",
+  "kind": "clay_person",
+  "description": "妈妈慧慧：浅粉衬衫，盘发，温暖",
+  "seed": 108,
+  "body": {
+    "build": "average",
+    "skin": "light"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "brown",
+    "brows": "medium",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "bun",
+    "color": "black"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#F4C6D6",
+    "pants": "#3771E0",
+    "shoes": "#F0F0EC"
+  },
+  "accessories": [
+    "earrings"
+  ]
+}

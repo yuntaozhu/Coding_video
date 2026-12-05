@@ -1,0 +1,15 @@
+{
+  "name": "tap_bright",
+  "description": "敲桌：明亮两音",
+  "event": "tap",
+  "layers": [
+    {
+      "tones": [
+        900,
+        1350
+      ],
+      "decay": 0.12,
+      "gain": 0.25
+    }
+  ]
+}

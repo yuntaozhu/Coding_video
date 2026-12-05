@@ -52,7 +52,12 @@ COPY_RULES = [
                 r"|synergy|streamline[sd]?|holistic|turbocharge[sd]?|transform the way"
                 r"|take your .{1,30} to the next level|say goodbye to|the future of|built for the modern)\b", re.I),
      "a stock marketing phrase; say the specific thing it does"),
+    (re.compile(r"值得注意的是|总而言之|综上所述|毫无疑问|在当今快节奏的(?:时代|世界|社会)"
+                r"|开启(?:一段|全新)旅程|全链路赋能|颠覆性(?:创新|变革)|引领(?:行业)?未来"),
+     "中文 AI 套话或营销空话；请改用具体事实或口语短句"),
 ]
+
+_CJK_CHAR = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]")
 
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -67,7 +72,10 @@ def brand_rules(name: str) -> list[tuple[re.Pattern, str, list[str], str]]:
 
     def rx(phrase: str) -> re.Pattern:
         flags = 0 if any(c.isupper() for c in phrase) else re.I
-        return re.compile(r"(?<![\w-])" + re.escape(phrase).replace(r"\ ", r"\s+") + r"(?![\w-])", flags)
+        escaped = re.escape(phrase).replace(r"\ ", r"\s+")
+        if _CJK_CHAR.search(phrase):
+            return re.compile(escaped, flags)
+        return re.compile(r"(?<![\w-])" + escaped + r"(?![\w-])", flags)
 
     out = []
     for e in data.get("prefer", []):

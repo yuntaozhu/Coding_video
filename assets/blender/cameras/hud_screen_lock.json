@@ -1,0 +1,17 @@
+{
+  "name": "hud_screen_lock",
+  "description": "HUD 屏锁机：正对屏幕中景，留给 Konva/Remotion 叠层读数",
+  "shot": {
+    "type": "medium",
+    "az": 0,
+    "elev": 4,
+    "lens": 45,
+    "dist": 2.8,
+    "push": 0.0,
+    "fill": 0.4
+  },
+  "handoff": {
+    "look": ["remotion_2d", "pixi_2d"],
+    "js_examples": ["examples/remotion-konva", "examples/remotion-pixi"]
+  }
+}

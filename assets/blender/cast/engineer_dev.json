@@ -1,0 +1,11 @@
+{
+  "id": "engineer_dev",
+  "kind": "clay_person",
+  "description": "默认程序员/创作者角色：橙色连帽衫",
+  "seed": 7,
+  "body": {"build": "average", "skin": "light"},
+  "face": {"shape": "round", "eyes": "#17110D", "brows": "medium", "nose": "round", "beard": "none"},
+  "hair": {"style": "tufts", "color": "brown"},
+  "clothes": {"top": "hoodie", "top_color": "#F26B1F", "pants": "#252B45", "shoes": "#F0F0EC"},
+  "accessories": []
+}

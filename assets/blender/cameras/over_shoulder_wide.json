@@ -1,0 +1,10 @@
+{
+  "name": "over_shoulder_wide",
+  "description": "宽过肩镜：35mm 交代对话双方空间关系",
+  "shot": {
+    "type": "over_shoulder",
+    "lens": 35,
+    "dist": 1.9,
+    "push": 0.05
+  }
+}

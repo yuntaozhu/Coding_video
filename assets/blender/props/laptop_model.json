@@ -1,0 +1,8 @@
+{
+  "name": "laptop_model",
+  "description": "核心展示模型件：35厘米标准主桌道具",
+  "prop": {
+    "kind": "model",
+    "size": 0.35
+  }
+}

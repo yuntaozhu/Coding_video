@@ -1,0 +1,11 @@
+{
+  "id": "parent_warm",
+  "kind": "clay_person",
+  "description": "家长角色：温暖米褐T恤，黑发短发",
+  "seed": 88,
+  "body": {"build": "average", "skin": "light"},
+  "face": {"shape": "square", "eyes": "brown", "brows": "medium", "nose": "round", "beard": "none"},
+  "hair": {"style": "short", "color": "dark"},
+  "clothes": {"top": "tee", "top_color": "#D98A4E", "pants": "#2E3545", "shoes": "#EAE6DF"},
+  "accessories": []
+}

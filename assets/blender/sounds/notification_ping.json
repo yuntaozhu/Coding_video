@@ -1,0 +1,15 @@
+{
+  "name": "notification_ping",
+  "description": "清脆消息铃：高音双音提示弹窗",
+  "event": "alert",
+  "layers": [
+    {
+      "tones": [
+        1046,
+        1318
+      ],
+      "decay": 0.45,
+      "gain": 0.2
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "scifi_bridge",
+  "description": "科幻太空舰桥：冷钛灰墙体，深空蓝与警示橙点缀（呼应 SpaceshipGenerator/Hard Ops）",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#252B36",
+    "wall2": "#1A1F27",
+    "floor": "#141820",
+    "desk": "#323A48",
+    "accent1": "#00B4D8",
+    "accent2": "#FF6B35",
+    "rug": "#1F2633"
+  }
+}

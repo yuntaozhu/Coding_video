@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-video-toolkit/artifacts/asset_manifest",
+  "title": "Asset Manifest",
+  "description": "Named assets the agent requested and the user supplied (documentary pack pattern).",
+  "type": "object",
+  "required": ["assets"],
+  "properties": {
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "filename", "role"],
+        "properties": {
+          "id": { "type": "string" },
+          "filename": { "type": "string" },
+          "path": { "type": "string" },
+          "role": { "type": "string" },
+          "scene_ids": { "type": "array", "items": { "type": "string" } },
+          "source": { "type": "string", "enum": ["user", "ideogram", "flux", "stock", "generated", "other"] },
+          "prompt": { "type": "string" },
+          "status": { "type": "string", "enum": ["needed", "present", "missing"] }
+        }
+      }
+    }
+  }
+}

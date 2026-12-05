@@ -1,0 +1,28 @@
+{
+  "id": "pirate_chao",
+  "kind": "clay_person",
+  "description": "海盗超超：黑色卫衣，八字胡，留小胡子",
+  "seed": 210,
+  "body": {
+    "build": "broad",
+    "skin": "brown"
+  },
+  "face": {
+    "shape": "square",
+    "eyes": "hazel",
+    "brows": "thick",
+    "nose": "long",
+    "beard": "moustache"
+  },
+  "hair": {
+    "style": "curly",
+    "color": "black"
+  },
+  "clothes": {
+    "top": "hoodie",
+    "top_color": "#1A1A1A",
+    "pants": "#3D3D3D",
+    "shoes": "#5B4636"
+  },
+  "accessories": []
+}

@@ -1,0 +1,14 @@
+{
+  "name": "podcast_booth",
+  "description": "播客录音间：深炭灰吸音墙配胡桃木与暖琥珀",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#25272C",
+    "wall2": "#31353C",
+    "floor": "#221D1A",
+    "desk": "#4E3624",
+    "accent1": "#E09132",
+    "accent2": "#5A6270",
+    "rug": "#3A3634"
+  }
+}

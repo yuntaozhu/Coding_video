@@ -1,25 +1,25 @@
 import type { SprintConfig, VideoConfig } from './types';
 
 // ============================================================
-// Hello World — minimal example config
+// Hello World: minimal example config
 // Edit this file to customize your video content
 // ============================================================
 
 export const sprintConfig: SprintConfig = {
   info: {
-    name: 'Example',
-    dateRange: 'Your First Video',
-    product: 'Hello World',
-    platform: 'Your First AI Video',
+    name: 'AI Coding Video',
+    dateRange: 'Cursor Setup',
+    product: 'agent-video-toolkit',
+    platform: 'Cursor Agent Mode',
     version: 'v1.0',
   },
 
   overview: {
-    title: "What's Inside",
+    title: "What's Ready",
     items: [
-      { text: 'React-based ', highlight: 'video creation' },
-      { text: 'Config-driven — ', highlight: 'edit text, not code' },
-      { text: 'Zero API keys ', highlight: 'to get started' },
+      { text: 'Remotion Studio ', highlight: 'live preview' },
+      { text: 'Local render with ', highlight: 'no API keys' },
+      { text: 'Cursor skills under ', highlight: '.cursor/' },
     ],
   },
 
@@ -28,13 +28,13 @@ export const sprintConfig: SprintConfig = {
   summary: {
     stats: [
       { value: 25, label: 'Seconds' },
-      { value: 0, label: 'API Keys Required' },
-      { value: 100, label: '% Customizable' },
+      { value: 0, label: 'Cloud Keys Needed' },
+      { value: 16, label: 'Cursor Skills' },
     ],
   },
 
   credits: [
-    { category: 'Built With', items: ['Claude Code', 'Remotion'] },
+    { category: 'Built With', items: ['Cursor', 'Remotion'] },
     { category: 'Source', items: ['agent-video-toolkit'] },
   ],
 

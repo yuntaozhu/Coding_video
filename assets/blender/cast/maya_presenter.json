@@ -1,0 +1,11 @@
+{
+  "id": "maya_presenter",
+  "kind": "clay_person",
+  "description": "资深主讲人 Maya：灰发波波头、墨绿衬衫、眼镜",
+  "seed": 12,
+  "body": {"build": "slim", "skin": "brown"},
+  "face": {"shape": "oval", "eyes": "brown", "brows": "thin", "nose": "small", "beard": "none"},
+  "hair": {"style": "bob", "color": "grey"},
+  "clothes": {"top": "shirt", "top_color": "#2E7D5B", "pants": "#252B45", "shoes": "#F0F0EC"},
+  "accessories": ["glasses"]
+}

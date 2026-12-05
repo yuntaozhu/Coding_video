@@ -1,0 +1,35 @@
+{
+  "name": "camera_shake_react",
+  "description": "冲击惊觉反应：微后仰，快速眨眼与抬头扫视（配合手持抖动镜头）",
+  "default_dur": 1.8,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "lean",
+      "amount": "back",
+      "dur": 0.35
+    },
+    {
+      "offset": 0.05,
+      "do": "blink"
+    },
+    {
+      "offset": 0.2,
+      "do": "look",
+      "target": "up",
+      "dur": 0.5
+    },
+    {
+      "offset": 0.8,
+      "do": "lean",
+      "amount": "neutral",
+      "dur": 0.6
+    },
+    {
+      "offset": 1.2,
+      "do": "look",
+      "target": "camera",
+      "dur": 0.4
+    }
+  ]
+}

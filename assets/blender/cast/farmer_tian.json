@@ -1,0 +1,28 @@
+{
+  "id": "farmer_tian",
+  "kind": "clay_person",
+  "description": "农夫田田：蓝色衬衫，卷发，开朗",
+  "seed": 204,
+  "body": {
+    "build": "average",
+    "skin": "tan"
+  },
+  "face": {
+    "shape": "round",
+    "eyes": "brown",
+    "brows": "medium",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "curly",
+    "color": "black"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#3771E0",
+    "pants": "#8A5A3C",
+    "shoes": "#3D3D3D"
+  },
+  "accessories": []
+}

@@ -1,0 +1,36 @@
+{
+  "name": "skeptical_tilt",
+  "description": "怀疑歪头审视：斜睨 + 坚定微皱 + 缓慢思考",
+  "default_dur": 2.2,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "expression",
+      "face": "determined",
+      "dur": 0.25
+    },
+    {
+      "offset": 0.15,
+      "do": "glance",
+      "yaw": -16,
+      "pitch": 4,
+      "dur": 0.45
+    },
+    {
+      "offset": 0.6,
+      "do": "lean",
+      "amount": "back",
+      "dur": 0.4
+    },
+    {
+      "offset": 1.4,
+      "do": "blink"
+    },
+    {
+      "offset": 1.6,
+      "do": "lean",
+      "amount": "none",
+      "dur": 0.4
+    }
+  ]
+}

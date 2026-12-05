@@ -1,0 +1,39 @@
+# Source footage + generated support (OpenMontage hybrid pattern)
+name: hybrid
+render_runtime: ffmpeg
+delivery_promise: hybrid
+style_playbook: clean-professional
+category: hybrid
+stability: production
+default_playbook: clean-professional
+default_promise: hybrid
+default_runtime: ffmpeg
+human_approval_default: true
+
+stages:
+  - id: research
+    produces: [PLAN.md]
+    approval: false
+  - id: script
+    skill: .cursor/skills/openmontage-patterns/directors/script-director.md
+    produces: [VOICEOVER-SCRIPT.md]
+    approval: true
+  - id: motion_md
+    skill: .cursor/skills/openmontage-patterns/directors/motion-director.md
+    produces: [MOTION.md, artifacts/scene_plan.json]
+    approval: true
+  - id: assets
+    produces: [public]
+    approval: false
+  - id: voice
+    produces: [public/audio]
+    approval: false
+  - id: compose
+    skill: .cursor/skills/openmontage-patterns/directors/compose-director.md
+    produces: [out]
+    approval: true
+    success: pipeline_gate_compose
+  - id: qc
+    skill: .cursor/skills/openmontage-patterns/directors/qc-director.md
+    produces: [out]
+    success: pipeline_gate_complete

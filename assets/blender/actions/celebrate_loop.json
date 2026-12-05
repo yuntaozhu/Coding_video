@@ -1,0 +1,31 @@
+{
+  "name": "celebrate_loop",
+  "description": "庆祝循环：露齿笑，短庆祝，彩带点缀",
+  "default_dur": 3.0,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "expression",
+      "face": "grin",
+      "dur": 0.3
+    },
+    {
+      "offset": 0.1,
+      "do": "celebrate",
+      "until_offset": 2.4
+    },
+    {
+      "offset": 0.3,
+      "do": "confetti",
+      "count": 20,
+      "colors": [
+        "#FFB703",
+        "#3771E0"
+      ]
+    },
+    {
+      "offset": 2.6,
+      "do": "blink"
+    }
+  ]
+}

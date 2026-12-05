@@ -1,0 +1,28 @@
+{
+  "id": "kid_girl_momo",
+  "kind": "clay_person",
+  "description": "小女孩桃桃：粉色卫衣，丸子头，好奇爱问",
+  "seed": 103,
+  "body": {
+    "build": "slim",
+    "skin": "pale"
+  },
+  "face": {
+    "shape": "round",
+    "eyes": "brown",
+    "brows": "medium",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "bun",
+    "color": "black"
+  },
+  "clothes": {
+    "top": "hoodie",
+    "top_color": "#F4A7C3",
+    "pants": "#3771E0",
+    "shoes": "#F0F0EC"
+  },
+  "accessories": []
+}

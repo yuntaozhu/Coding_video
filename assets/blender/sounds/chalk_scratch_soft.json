@@ -1,0 +1,17 @@
+{
+  "name": "chalk_scratch_soft",
+  "description": "粉笔轻擦：揭板/写公式交接短音",
+  "event": "scratch",
+  "handoff": {
+    "look": ["remotion_2d", "pixi_2d"],
+    "js_examples": ["examples/remotion-two", "examples/remotion-pixi"]
+  },
+  "layers": [
+    {
+      "tones": [2100, 1400, 900],
+      "decay": 0.35,
+      "gain": 0.1,
+      "lowpass": 3200
+    }
+  ]
+}

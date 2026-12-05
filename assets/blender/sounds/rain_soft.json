@@ -1,0 +1,15 @@
+{
+  "name": "rain_soft",
+  "description": "雨声：低通高频层",
+  "event": "whoosh",
+  "layers": [
+    {
+      "tones": [
+        5000
+      ],
+      "decay": 1.2,
+      "gain": 0.06,
+      "lowpass": 600
+    }
+  ]
+}

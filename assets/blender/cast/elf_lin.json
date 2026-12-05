@@ -1,0 +1,30 @@
+{
+  "id": "elf_lin",
+  "kind": "clay_person",
+  "description": "精灵林林：金色长发，绿卫衣，耳环",
+  "seed": 301,
+  "body": {
+    "build": "slim",
+    "skin": "light"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "green",
+    "brows": "thin",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "long",
+    "color": "blonde"
+  },
+  "clothes": {
+    "top": "hoodie",
+    "top_color": "#2E7D5B",
+    "pants": "#252B45",
+    "shoes": "#F0F0EC"
+  },
+  "accessories": [
+    "earrings"
+  ]
+}

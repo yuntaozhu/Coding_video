@@ -1,0 +1,30 @@
+{
+  "id": "sculptor_chen",
+  "kind": "clay_person",
+  "description": "雕塑家陈师傅：灰发丸子头，米白T恤，眼镜（呼应雕刻与 RetopoFlow 工作流）",
+  "seed": 405,
+  "body": {
+    "build": "average",
+    "skin": "tan"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "brown",
+    "brows": "thick",
+    "nose": "round",
+    "beard": "full"
+  },
+  "hair": {
+    "style": "bun",
+    "color": "grey"
+  },
+  "clothes": {
+    "top": "tee",
+    "top_color": "#E8E4DA",
+    "pants": "#5B4636",
+    "shoes": "#3B3B3F"
+  },
+  "accessories": [
+    "glasses"
+  ]
+}

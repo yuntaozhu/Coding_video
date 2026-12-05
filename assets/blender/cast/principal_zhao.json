@@ -1,0 +1,30 @@
+{
+  "id": "principal_zhao",
+  "kind": "clay_person",
+  "description": "赵校长：灰发短发，深蓝衬衫，儒雅小胡子，眼镜",
+  "seed": 135,
+  "body": {
+    "build": "broad",
+    "skin": "tan"
+  },
+  "face": {
+    "shape": "square",
+    "eyes": "brown",
+    "brows": "thick",
+    "nose": "long",
+    "beard": "moustache"
+  },
+  "hair": {
+    "style": "short",
+    "color": "grey"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#1F3A5F",
+    "pants": "#2B2D36",
+    "shoes": "#2A2A2E"
+  },
+  "accessories": [
+    "glasses"
+  ]
+}

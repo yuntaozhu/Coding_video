@@ -1,0 +1,14 @@
+{
+  "name": "study_green",
+  "description": "书房绿：骨白墙，深绿点缀",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#E8F0E9",
+    "wall2": "#D5E2D7",
+    "floor": "#8A6B55",
+    "desk": "#9C7552",
+    "accent1": "#1B5E3B",
+    "accent2": "#C4A35A",
+    "rug": "#2E7D5B"
+  }
+}

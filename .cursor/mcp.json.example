@@ -1,0 +1,44 @@
+{
+  "mcpServers": {
+    "video-toolkit": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "G:/AICodingVideo/agent-video-toolkit",
+        "--extra",
+        "mcp",
+        "tools/video_mcp.py"
+      ]
+    },
+    "remocn": {
+      "url": "https://remocn.dev/mcp"
+    },
+    "cartcut": {
+      "command": "npx",
+      "args": ["-y", "@cartesiancs/cartcut-mcp"]
+    },
+    "pireel": {
+      "url": "https://pireel.com/api/studio/mcp"
+    },
+    "openmotion": {
+      "url": "https://motion.open-design.ai/mcp"
+    },
+    "openkatana": {
+      "command": "G:/AICodingVideo/OpenKatana/.venv/Scripts/python.exe",
+      "args": [
+        "-m",
+        "openkatana",
+        "mcp",
+        "--workspace",
+        "G:/AICodingVideo/OpenKatana/projects"
+      ]
+    },
+    "openchatcut": {
+      "url": "http://localhost:5199/api/external-mcp/mcp"
+    },
+    "speedpainter": {
+      "url": "https://api.speedpainter.org/mcp"
+    }
+  }
+}

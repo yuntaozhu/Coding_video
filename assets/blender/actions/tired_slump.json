@@ -1,0 +1,33 @@
+{
+  "name": "tired_slump",
+  "description": "疲惫瘫坐：大幅后仰，中性表情，慢眨",
+  "default_dur": 2.8,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "lean",
+      "amount": "far_back",
+      "dur": 0.6
+    },
+    {
+      "offset": 0.1,
+      "do": "expression",
+      "face": "neutral",
+      "dur": 0.3
+    },
+    {
+      "offset": 0.4,
+      "do": "look",
+      "target": "down",
+      "dur": 0.5
+    },
+    {
+      "offset": 1.6,
+      "do": "blink"
+    },
+    {
+      "offset": 2.4,
+      "do": "blink"
+    }
+  ]
+}

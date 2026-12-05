@@ -1,0 +1,8 @@
+{
+  "name": "flat_ui",
+  "description": "平面界面高亮：极高曝光无硬阴影，适合 UI 展示",
+  "look": {
+    "exposure": -0.2,
+    "raytracing": false
+  }
+}

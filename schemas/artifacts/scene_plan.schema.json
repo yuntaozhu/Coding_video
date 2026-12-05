@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-video-toolkit/artifacts/scene_plan",
+  "title": "Scene Plan",
+  "description": "Toolkit scene plan (OpenMontage-adapted). Uses start_sec/end_sec to match MOTION + VO sync.",
+  "type": "object",
+  "required": ["scenes"],
+  "properties": {
+    "version": { "type": "string" },
+    "style_playbook": { "type": "string" },
+    "delivery_promise": {
+      "oneOf": [
+        { "type": "string" },
+        {
+          "type": "object",
+          "required": ["promise_type"],
+          "properties": {
+            "promise_type": { "type": "string" },
+            "motion_required": { "type": "boolean" },
+            "source_required": { "type": "boolean" },
+            "tone_mode": { "type": "string" },
+            "quality_floor": { "type": "string" },
+            "approved_fallback": { "type": ["string", "null"] }
+          }
+        }
+      ]
+    },
+    "renderer_family": { "type": "string" },
+    "render_runtime": {
+      "type": "string",
+      "enum": ["remotion", "openmotion", "hyperframes", "ffmpeg"]
+    },
+    "notes": { "type": "string" },
+    "require_visual_mode": {
+      "type": "boolean",
+      "description": "When true (default for render_runtime remotion), every scene needs visual_mode"
+    },
+    "taste_profile": { "type": "object" },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "type", "shot_intent"],
+        "properties": {
+          "id": { "type": "string" },
+          "type": { "type": "string" },
+          "start_sec": { "type": "number" },
+          "end_sec": { "type": "number" },
+          "duration_sec": { "type": "number" },
+          "shot_intent": { "type": "string", "minLength": 1 },
+          "visual_mode": {
+            "type": "string",
+            "description": "code_motion = Remotion/springs/UI; generated_plate = Ideogram/FLUX/LTX/still; hybrid = both",
+            "enum": [
+              "code_motion",
+              "generated_plate",
+              "hybrid",
+              "live_action",
+              "static_graphic"
+            ]
+          },
+          "look": {
+            "type": "string",
+            "description": "Optional picture stack. remotion_3d = Three/R3F; babylon_3d = Babylon.js; offline_clip = Blender/Manim clips. sim_bake needs artifacts/sim.json or an image sequence before compose.",
+            "enum": [
+              "remotion_2d",
+              "remotion_3d",
+              "babylon_3d",
+              "pixi_2d",
+              "sim_bake",
+              "offline_clip",
+              "shader_bg"
+            ]
+          },
+          "narrative_role": { "type": "string" },
+          "information_role": { "type": "string" },
+          "visual": {},
+          "overlay": {},
+          "on_screen": { "type": "string" },
+          "vo": { "type": "string" },
+          "hero_moment": { "type": "boolean" },
+          "exclude_from_vo_sync": { "type": "boolean" },
+          "shot_language": { "type": "object" },
+          "description": { "type": "string" }
+        }
+      }
+    }
+  }
+}

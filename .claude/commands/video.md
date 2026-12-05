@@ -154,6 +154,16 @@ Update the project's CLAUDE.md with current state (see CLAUDE.md Generation belo
 
 When creating a new project:
 
+After the folder and `project.json` exist, scaffold OpenMontage-adapted gates:
+
+```bash
+uv run tools/init_pipeline.py --project projects/<name> --runtime <remotion|ffmpeg|…> --playbook <clean-professional|teacher-explainer>
+```
+
+That writes `pipeline.yaml`, `artifacts/scene_plan.json` stub, locks `render_runtime` /
+`style_playbook` / `delivery_promise`, and appends `artifacts/decision_log.jsonl`.
+Do not mark `phase: complete` later without `pipeline_gate --stage complete`.
+
 ### Phase 1: Setup
 
 **Template Selection:**
@@ -165,6 +175,8 @@ Which template would you like to use?
 | Sprint Review | Internal demos, release videos | title, overview, demo, split-demo, summary, credits |
 | Product Demo | Marketing, launches, features | title, problem, solution, demo, feature, stats, cta |
 | Concept Explainer Short | Vertical 9:16 TikTok/Reels/Shorts explainers | hook, concept cards (Ideogram), b-roll (LTX), recap, cta |
+| Documentary Stills | Faceless history / essay film from researched stills (YouTube P3foBOgR3EQ) | cold open, context, turning point, aftermath, close |
+| Whiteboard Explainer | After School–style kinetic diagram shorts (YouTube g0x8YZQsgJY) | hook, break-down, mechanism, payoff |
 | DS Release Notes | Digital Samba release videos, nothing screen-recorded | title (item list), one scene per release item, outro |
 ```
 
@@ -179,6 +191,17 @@ Which template would you like to use?
 > (ideogram4/ltx2 from toolkit root) → `gen_vo.py` → `gen_captions.py` →
 > `build.py`. See `templates/concept-explainer-short/README.md`. Skip the
 > npm-install and brand.ts steps below; preview = open `out/short.mp4`.
+
+> **Documentary Stills** — research first. After template copy:
+> `uv run tools/init_pipeline.py --project projects/<name> --def documentary-stills`,
+> then `documentary_pack.py` (topics → research → assets), VO, Ken Burns
+> `templates/documentary-stills/build.py`. Chunk ≤120s + `chunk_concat.py`.
+> See `docs/reference-cases/youtube-documentary-and-whiteboard.md`. Skip npm.
+
+> **Whiteboard Explainer** — content-first diagrams, not clay desk.
+> `init_pipeline.py --def whiteboard-explainer`, then
+> `templates/whiteboard-explainer/build.py` (PIL boards; optional Manim under
+> `public/manim/`). Promise `data_explainer`. Skip npm.
 
 **Brand Selection:**
 
@@ -454,13 +477,34 @@ Update `phase` automatically based on state:
 | Review approved | `review` → `audio` |
 | Voiceover generated | `audio` → `editing` |
 | User initiates render | `editing` → `rendering` |
-| Render complete | `rendering` → `complete` |
+| Render + loudnorm + final contact sheet + `pipeline_gate --stage complete` | `rendering` → `complete` |
+
+Do **not** set `phase: complete` until:
+
+```bash
+uv run tools/pipeline_gate.py --project projects/<name> --stage complete
+```
+
+passes (runtime lock, scene_plan, slideshow/promise, brand, sheet newer than render, loudnorm).
 
 ---
 
 ## Review Phase
 
 **CRITICAL:** When all assets are present and phase is `review`, delegate to `/scene-review`.
+
+### Remotion short-iteration protocol (Lane 1)
+
+For `render_runtime: remotion`, treat Studio as the timeline (see
+`.cursor/skills/openmontage-patterns/remotion-iteration-protocol.md`):
+
+1. Start Studio once (`npm run studio`) and keep it open.
+2. Build **one scene at a time**; after each change, preview in/mid/out frames.
+3. Prefer one natural-language motion fix per turn — not a full rewrite.
+4. Tag every `scene_plan` scene with `visual_mode`: `code_motion` (springs/UI),
+   `generated_plate` (Ideogram/FLUX/LTX/still), or `hybrid`.
+5. Docs: `/remotion-docs` or `https://www.remotion.dev/docs/<page>.md` — **not** Remotion MCP (shut down).
+6. Building blocks: `.claude/skills/remotion/kickstart-inventory.md`.
 
 ### When Review is Triggered
 

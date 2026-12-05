@@ -1,0 +1,28 @@
+{
+  "id": "nurse_bai",
+  "kind": "clay_person",
+  "description": "护士白白：白衬衫，长发，干净",
+  "seed": 205,
+  "body": {
+    "build": "slim",
+    "skin": "light"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "brown",
+    "brows": "thin",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "long",
+    "color": "black"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#F0F0EC",
+    "pants": "#3771E0",
+    "shoes": "#F0F0EC"
+  },
+  "accessories": []
+}

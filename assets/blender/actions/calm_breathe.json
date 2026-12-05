@@ -1,0 +1,1 @@
+{"name": "calm_breathe", "description": "平静呼吸：满足微笑，慢眨眼", "default_dur": 3.0, "steps": [{"offset": 0.0, "do": "expression", "face": "content", "dur": 0.35}, {"offset": 1.2, "do": "blink"}, {"offset": 2.4, "do": "blink"}]}

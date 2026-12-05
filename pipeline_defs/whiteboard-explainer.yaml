@@ -1,0 +1,46 @@
+# After School–style whiteboard / kinetic diagram explainer
+# Inspired by reference https://youtu.be/g0x8YZQsgJY
+name: whiteboard-explainer
+render_runtime: ffmpeg
+delivery_promise: data_explainer
+style_playbook: whiteboard-explainer
+require_research_brief: false
+category: explainer
+stability: beta
+default_playbook: whiteboard-explainer
+default_promise: data_explainer
+default_runtime: ffmpeg
+compose_entry: templates/whiteboard-explainer/build.py
+human_approval_default: true
+reference_case: docs/reference-cases/youtube-documentary-and-whiteboard.md
+
+stages:
+  - id: research
+    skill: .cursor/skills/openmontage-patterns/directors/research-director.md
+    produces: [PLAN.md]
+    approval: false
+  - id: script
+    skill: .cursor/skills/openmontage-patterns/directors/script-director.md
+    produces: [VOICEOVER-SCRIPT.md]
+    approval: true
+    success: copy_lint_clean
+  - id: motion_md
+    skill: .cursor/skills/openmontage-patterns/directors/motion-director.md
+    produces: [MOTION.md, artifacts/scene_plan.json]
+    approval: true
+  - id: voice
+    produces: [public/audio]
+    approval: false
+  - id: clips
+    produces: [public/manim, public]
+    approval: false
+    notes: "Prefer Manim / Remotion diagrams over locked SaaS whiteboard APIs"
+  - id: compose
+    skill: .cursor/skills/openmontage-patterns/directors/compose-director.md
+    produces: [out]
+    approval: true
+    success: pipeline_gate_compose
+  - id: qc
+    skill: .cursor/skills/openmontage-patterns/directors/qc-director.md
+    produces: [out]
+    success: pipeline_gate_complete

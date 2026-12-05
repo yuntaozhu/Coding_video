@@ -1,0 +1,28 @@
+{
+  "id": "sailor_hai",
+  "kind": "clay_person",
+  "description": "水手海海：白蓝条纹衬衫，短发",
+  "seed": 206,
+  "body": {
+    "build": "average",
+    "skin": "tan"
+  },
+  "face": {
+    "shape": "round",
+    "eyes": "blue",
+    "brows": "medium",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "short",
+    "color": "blonde"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#F0F0EC",
+    "pants": "#252B45",
+    "shoes": "#1A1A1A"
+  },
+  "accessories": []
+}

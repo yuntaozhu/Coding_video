@@ -1,0 +1,14 @@
+{
+  "name": "minimal_white",
+  "description": "极简白昼室：纯净白墙配浅橡木与鼠尾草灰",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#F6F7F8",
+    "wall2": "#EBEEF2",
+    "floor": "#D8C8B4",
+    "desk": "#E3D6C3",
+    "accent1": "#7C9082",
+    "accent2": "#9AA5B1",
+    "rug": "#E5E7EB"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "warm_cafe_pub",
+  "description": "暖阳咖啡吧：赤陶壁板配深烘焙橡木吧台",
+  "kind": "pub",
+  "palette": {
+    "wall": "#E8D8C8",
+    "panel": "#9E5338",
+    "floor": "#4A3224",
+    "desk": "#6A4832",
+    "bar": "#523625",
+    "accent1": "#D98A4E",
+    "lamp": "#FFE4B5",
+    "window": "#CFE3F0"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "designer_yi",
+  "kind": "clay_person",
+  "description": "设计师艺艺：黑色卫衣，耳机，卷发",
+  "seed": 113,
+  "body": {
+    "build": "slim",
+    "skin": "light"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "hazel",
+    "brows": "medium",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "curly",
+    "color": "black"
+  },
+  "clothes": {
+    "top": "hoodie",
+    "top_color": "#1A1A1A",
+    "pants": "#252B45",
+    "shoes": "#E85D04"
+  },
+  "accessories": [
+    "headphones"
+  ]
+}

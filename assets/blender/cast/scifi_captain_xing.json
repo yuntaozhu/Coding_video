@@ -1,0 +1,30 @@
+{
+  "id": "scifi_captain_xing",
+  "kind": "clay_person",
+  "description": "科幻舰长：银白短发，深蓝卫衣，耳环（呼应 SpaceshipGenerator/Hard Ops）",
+  "seed": 404,
+  "body": {
+    "build": "broad",
+    "skin": "light"
+  },
+  "face": {
+    "shape": "square",
+    "eyes": "grey",
+    "brows": "thick",
+    "nose": "long",
+    "beard": "moustache"
+  },
+  "hair": {
+    "style": "short",
+    "color": "white"
+  },
+  "clothes": {
+    "top": "hoodie",
+    "top_color": "#252B45",
+    "pants": "#3B3B3F",
+    "shoes": "#252B45"
+  },
+  "accessories": [
+    "earrings"
+  ]
+}

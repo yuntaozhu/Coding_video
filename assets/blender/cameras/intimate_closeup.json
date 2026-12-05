@@ -1,0 +1,10 @@
+{
+  "name": "intimate_closeup",
+  "description": "亲密特写：正对长焦，浅景深",
+  "shot": {
+    "type": "closeup",
+    "az": 0,
+    "lens": 65,
+    "push": 0.18
+  }
+}

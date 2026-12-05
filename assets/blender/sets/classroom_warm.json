@@ -1,0 +1,14 @@
+{
+  "name": "classroom_warm",
+  "description": "暖橙教室：奶油墙，橙色点缀",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#FFF1E0",
+    "wall2": "#F5D9B8",
+    "floor": "#8B6B4A",
+    "desk": "#C4A574",
+    "accent1": "#E85D04",
+    "accent2": "#FFB703",
+    "rug": "#9A3412"
+  }
+}

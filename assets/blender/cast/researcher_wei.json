@@ -1,0 +1,30 @@
+{
+  "id": "researcher_wei",
+  "kind": "clay_person",
+  "description": "研究员薇薇：盘发眼镜，石板灰T恤，专注科研风格",
+  "seed": 132,
+  "body": {
+    "build": "slim",
+    "skin": "light"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "brown",
+    "brows": "thin",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "bun",
+    "color": "black"
+  },
+  "clothes": {
+    "top": "tee",
+    "top_color": "#4A5D73",
+    "pants": "#252B45",
+    "shoes": "#F0F0EC"
+  },
+  "accessories": [
+    "glasses"
+  ]
+}

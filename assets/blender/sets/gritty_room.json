@@ -1,0 +1,14 @@
+{
+  "name": "gritty_room",
+  "description": "dark-gritty 工业风：灰棕墙，锈点",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#6E6259",
+    "wall2": "#57503F",
+    "floor": "#2E2A26",
+    "desk": "#4A423A",
+    "accent1": "#8A5A3C",
+    "accent2": "#5E667A",
+    "rug": "#3A332C"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "coach_fang",
+  "kind": "clay_person",
+  "description": "体育教练方教练：宽肩，绿色T恤，短发，有力",
+  "seed": 107,
+  "body": {
+    "build": "broad",
+    "skin": "brown"
+  },
+  "face": {
+    "shape": "square",
+    "eyes": "brown",
+    "brows": "thick",
+    "nose": "long",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "short",
+    "color": "black"
+  },
+  "clothes": {
+    "top": "tee",
+    "top_color": "#2E7D5B",
+    "pants": "#1A1A1A",
+    "shoes": "#F0F0EC"
+  },
+  "accessories": []
+}

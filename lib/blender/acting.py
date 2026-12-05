@@ -21,9 +21,16 @@ from kit import R, key, n, ticks
 GESTURES = ("open", "both", "shrug", "count")
 
 
+_CJK_CHAR = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af]")
+_CJK_VOWEL_CYCLE = ("a", "o", "e", "i")
+
+
 # ---------------------------------------------------------------- talking
 def _syllables(word: str) -> list[str]:
     """A word's vowel groups, one per syllable, near enough: "production" -> o, u, io."""
+    cjk_chars = _CJK_CHAR.findall(word)
+    if cjk_chars:
+        return [_CJK_VOWEL_CYCLE[i % len(_CJK_VOWEL_CYCLE)] for i in range(len(cjk_chars))]
     w = re.sub(r"[^a-z]", "", word.lower())
     if not w:  # a number written in digits: one beat per digit, up to three
         return ["e"] * max(1, min(3, len(word)))

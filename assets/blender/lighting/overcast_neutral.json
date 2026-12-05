@@ -1,0 +1,8 @@
+{
+  "name": "overcast_neutral",
+  "description": "阴天散射：中性柔光，无硬高光",
+  "look": {
+    "exposure": -0.4,
+    "raytracing": false
+  }
+}

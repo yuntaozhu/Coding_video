@@ -25,5 +25,6 @@ A 25-second video with 4 animated slides:
 - **Edit content**: Open `src/config/sprint-config.ts` and change the text
 - **Change colors**: Edit `src/config/brand.ts` to match your brand
 - **Add demos**: Drop `.mp4` files in `public/demos/` and reference in config
-- **Add voiceover**: Use `/generate-voiceover` in Claude Code
-- **Full project**: Run `/video` in Claude Code to create a production project
+- **Cursor / Remotion skills**: From the toolkit root, follow `.cursor/skills/remotion-bridge` (official craft in `.claude/skills/remotion-official/`; optional `npx skills add remotion-dev/skills`)
+- **Add voiceover**: Use the `generate-voiceover` workflow in Cursor or Claude Code
+- **Full project**: Follow `.cursor/skills/video` (or `/video` in Claude Code) for a production project

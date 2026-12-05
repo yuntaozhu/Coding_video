@@ -1,0 +1,11 @@
+{
+  "name": "dolly_slow",
+  "description": "慢速推镜：缓慢逼近，聚焦压迫",
+  "shot": {
+    "type": "medium",
+    "az": 0,
+    "lens": 50,
+    "push": 0.25,
+    "dist": 3.0
+  }
+}

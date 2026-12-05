@@ -1,0 +1,8 @@
+{
+  "name": "card_wide_hero",
+  "description": "宽幅主视觉卡片：1.1米大尺寸背景展板",
+  "prop": {
+    "kind": "card",
+    "width": 1.1
+  }
+}

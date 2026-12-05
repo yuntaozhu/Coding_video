@@ -24,10 +24,14 @@ returns a dict with `ok`; failures carry `error` and `error_code`, never an exce
 """
 from __future__ import annotations
 
+import json
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
 
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import video_job as vj  # noqa: E402
@@ -195,6 +199,107 @@ def video_cancel(job_id: str) -> dict:
         return {"ok": True, "id": j["id"], "phase": j["phase"]}
     except (FileNotFoundError, vj.SpecError) as e:
         return _err(e, "not_found")
+    except Exception as e:  # noqa: BLE001
+        return _err(e, "internal")
+
+
+def _resolve_project_path(project: str) -> Path:
+    p = Path(project)
+    return p if p.is_absolute() else (ROOT / p).resolve()
+
+
+@mcp.tool()
+def video_pipeline_gate(project: str, stage: str = "compose", write_checkpoint: bool = False) -> dict:
+    """Run OpenMontage-adapted production gates on a project (stage: compose | qc | complete)."""
+    if stage not in ("compose", "qc", "complete"):
+        return _err(ValueError(f"invalid stage {stage!r}; expected compose | qc | complete"), "bad_request")
+    proj = _resolve_project_path(project)
+    if not proj.is_dir():
+        return _err(FileNotFoundError(f"project not found: {proj}"), "not_found")
+    try:
+        import pipeline_gate as pg
+        from lib.production.checkpoint import write_checkpoint as save_checkpoint
+
+        errors, warnings, report = pg.check_project(proj, stage)
+        passed = len(errors) == 0
+        out: dict[str, Any] = {
+            "ok": passed,
+            "errors": errors,
+            "warnings": warnings,
+            "report": report,
+        }
+        if passed and write_checkpoint:
+            cp = save_checkpoint(
+                proj,
+                stage,
+                "completed",
+                artifacts={"scene_plan": "artifacts/scene_plan.json", "pipeline": "pipeline.yaml"},
+                notes=f"video_pipeline_gate --stage {stage} passed",
+                gate_report={"warnings": warnings, "checks": report.get("checks")},
+            )
+            out["checkpoint"] = str(cp)
+        return out
+    except Exception as e:  # noqa: BLE001
+        return _err(e, "internal")
+
+
+@mcp.tool()
+def video_copy_lint(text: str | None = None, files: list[str] | None = None, brand: str | None = None) -> dict:
+    """Lint narration or on-screen text/files against general and brand copy rules (English + Chinese)."""
+    if not text and not files:
+        return _err(ValueError("pass text and/or files"), "bad_request")
+    try:
+        import copy_lint as cl
+
+        rules = None
+        warnings: list[str] = []
+        if brand:
+            try:
+                rules = cl.brand_rules(brand)
+            except FileNotFoundError as err:
+                if not (ROOT / "brands" / brand / "brand.json").is_file():
+                    return _err(err, "not_found")
+                warnings.append(f"{brand} has no copy.json; applying general copy rules")
+
+        findings: list[dict] = []
+        if text:
+            findings.extend(
+                {"file": "--text", "line": 1, "match": m, "reason": why}
+                for m, why in cl.lint_text(text, rules)
+            )
+        for rel in files or []:
+            p = Path(rel)
+            if not p.is_absolute():
+                p = (ROOT / p).resolve()
+            if not p.is_file():
+                return _err(FileNotFoundError(f"file not found: {p}"), "not_found")
+            findings.extend(cl.lint_file(p, rules))
+
+        return {"ok": not cl.failing(findings), "findings": findings, "warnings": warnings}
+    except Exception as e:  # noqa: BLE001
+        return _err(e, "internal")
+
+
+@mcp.tool()
+def video_qc(project: str, render: str | None = None, strict: bool = False) -> dict:
+    """Run tools/qc.py --json on a project (and optional rendered MP4)."""
+    proj = _resolve_project_path(project)
+    if not proj.is_dir():
+        return _err(FileNotFoundError(f"project not found: {proj}"), "not_found")
+    cmd = [sys.executable, str(ROOT / "tools" / "qc.py"), "--project", str(proj), "--json"]
+    if render:
+        rpath = Path(render)
+        if not rpath.is_absolute():
+            rpath = (ROOT / rpath).resolve()
+        cmd.extend(["--render", str(rpath)])
+    if strict:
+        cmd.append("--strict")
+    try:
+        proc = subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True, encoding="utf-8", timeout=180)
+        payload = json.loads(proc.stdout or "{}")
+        return {"ok": bool(payload.get("passed", proc.returncode == 0)), **payload}
+    except json.JSONDecodeError:
+        return _err(RuntimeError((proc.stderr or proc.stdout or "qc failed")[:400]), "internal")
     except Exception as e:  # noqa: BLE001
         return _err(e, "internal")
 

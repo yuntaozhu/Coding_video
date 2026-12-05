@@ -27,6 +27,8 @@ from pathlib import Path
 
 from timeline import SpecError
 
+CAST_LIBRARY = Path(__file__).resolve().parents[2] / "assets" / "blender" / "cast"
+
 SKIN = {"pale": "#F3D3C2", "light": "#E2A98A", "tan": "#C98E66", "brown": "#9B6645", "dark": "#6A4530",
         "deep": "#4A2F22"}
 HAIR_COLORS = {"black": "#17130F", "dark": "#2B211B", "brown": "#3A2513", "chestnut": "#6B3F22", "red": "#A4441F",
@@ -79,18 +81,54 @@ def _seeded(rng):
     }
 
 
+def list_library() -> list[dict]:
+    """List reusable characters shipped in assets/blender/cast/."""
+    if not CAST_LIBRARY.is_dir():
+        return []
+    items: list[dict] = []
+    for p in sorted(CAST_LIBRARY.glob("*.json")):
+        try:
+            data = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        items.append({
+            "name": p.stem,
+            "id": data.get("id") or p.stem,
+            "kind": data.get("kind") or ("model" if data.get("model") else "clay_person"),
+            "description": data.get("description") or "",
+            "path": str(p),
+        })
+    return items
+
+
+def _resolve_cast_path(ref: str, base: Path | None) -> Path:
+    if ref.startswith("lib:"):
+        key = ref[4:].strip()
+        if not key.endswith(".json"):
+            key += ".json"
+        return CAST_LIBRARY / key
+    path = Path(ref)
+    return path if path.is_absolute() else (base or Path(".")) / path
+
+
 def load(entry: dict, base: Path | None = None) -> dict:
-    """A cast entry with its `from` file read in underneath it (the entry's own fields win, group by group)."""
-    if "from" not in entry:
+    """A cast entry with its `from` / `preset` file read in underneath it (entry fields win, group by group)."""
+    ref = entry.get("from")
+    if not ref and entry.get("preset"):
+        ref = f"lib:{entry['preset']}"
+    if not ref:
         return entry
-    path = Path(entry["from"])
-    path = path if path.is_absolute() else (base or Path(".")) / path
+    path = _resolve_cast_path(str(ref), base)
     if not path.exists():
-        raise SpecError(f"cast member {entry.get('id')!r}: character file not found: {path}")
+        avail = ", ".join(item["name"] for item in list_library())
+        hint = f" (library presets: {avail})" if str(ref).startswith("lib:") and avail else ""
+        raise SpecError(f"cast member {entry.get('id')!r}: character file not found: {path}{hint}")
     stored = json.loads(path.read_text(encoding="utf-8"))
     if stored.get("model") and not Path(stored["model"]).is_absolute():  # beside the character file
         stored["model"] = str(path.parent / stored["model"])
-    merged = {**stored, **{k: v for k, v in entry.items() if k != "from"}}
+    merged = {**stored, **{k: v for k, v in entry.items() if k not in ("from", "preset")}}
+    if not merged.get("id"):
+        merged["id"] = stored.get("id") or path.stem
     for group in ("body", "face", "hair", "clothes"):
         if isinstance(stored.get(group), dict) and isinstance(entry.get(group), dict):
             merged[group] = {**stored[group], **entry[group]}

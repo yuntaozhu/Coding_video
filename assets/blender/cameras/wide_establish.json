@@ -1,0 +1,10 @@
+{
+  "name": "wide_establish",
+  "description": "广角定场：交代房间与人物位置",
+  "shot": {
+    "type": "wide",
+    "lens": 28,
+    "dist": 4.2,
+    "az": -20
+  }
+}

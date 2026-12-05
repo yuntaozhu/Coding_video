@@ -1,0 +1,37 @@
+{
+  "name": "worried_sweat",
+  "description": "焦虑出汗：担忧表情，颤抖出汗，咽口水",
+  "default_dur": 2.6,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "expression",
+      "face": "worried",
+      "dur": 0.3
+    },
+    {
+      "offset": 0.1,
+      "do": "sweat",
+      "until_offset": 2.2
+    },
+    {
+      "offset": 0.1,
+      "do": "tremble",
+      "until_offset": 2.2
+    },
+    {
+      "offset": 0.8,
+      "do": "gulp"
+    },
+    {
+      "offset": 1.0,
+      "do": "look",
+      "target": "down",
+      "dur": 0.4
+    },
+    {
+      "offset": 2.3,
+      "do": "blink"
+    }
+  ]
+}

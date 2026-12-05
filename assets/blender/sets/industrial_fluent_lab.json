@@ -1,0 +1,14 @@
+{
+  "name": "industrial_fluent_lab",
+  "description": "工业硬表面实验室：冷钢灰墙面，警示黄与工业蓝点缀（呼应 Fluent/Hard Ops）",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#404650",
+    "wall2": "#2F343C",
+    "floor": "#252930",
+    "desk": "#525A66",
+    "accent1": "#F4A261",
+    "accent2": "#4EA8DE",
+    "rug": "#363C46"
+  }
+}

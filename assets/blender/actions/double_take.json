@@ -1,0 +1,41 @@
+{
+  "name": "double_take",
+  "description": "回头再看：看镜头震惊，后仰，转担忧看屏",
+  "default_dur": 2.2,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "look",
+      "target": "camera",
+      "dur": 0.3
+    },
+    {
+      "offset": 0.05,
+      "do": "expression",
+      "face": "shocked",
+      "dur": 0.25
+    },
+    {
+      "offset": 0.15,
+      "do": "lean",
+      "amount": "back",
+      "dur": 0.4
+    },
+    {
+      "offset": 0.7,
+      "do": "expression",
+      "face": "worried",
+      "dur": 0.25
+    },
+    {
+      "offset": 0.9,
+      "do": "look",
+      "target": "screen",
+      "dur": 0.35
+    },
+    {
+      "offset": 1.8,
+      "do": "blink"
+    }
+  ]
+}

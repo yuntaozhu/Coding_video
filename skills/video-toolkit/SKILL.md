@@ -13,9 +13,12 @@ metadata:
 # Video Toolkit
 
 Turn a brief into a finished MP4 with [agent-video-toolkit](https://github.com/digitalsamba/agent-video-toolkit).
-This skill is written for **any agent runtime**: Claude Code, OpenClaw, Codex, Hermes, a bare API loop with a
-`run_tool` call, or an MCP client. Nothing here depends on how your runtime backgrounds work, because the long
-work runs in a detached job you poll.
+This skill is written for **any agent runtime**: Claude Code, Cursor, OpenClaw, Codex, Hermes, a bare API loop
+with a `run_tool` call, or an MCP client. Nothing here depends on how your runtime backgrounds work, because the
+long work runs in a detached job you poll. In Cursor, run `uv run scripts/migrate_to_cursor.py --force` once so
+`.cursor/skills/` wraps the Claude commands and `.cursor/rules/ai-coding-video.mdc` stays always on
+(see `docs/cursor.md`). Neighbouring open-source video-as-code projects are listed in
+`docs/cursor-ecosystem.md` and `.cursor/skills/ai-coding-ecosystem`.
 
 ## Who this is for
 
@@ -43,6 +46,16 @@ written, QC can judge the result, and there's a cost cap. Offer a `job` when one
 | The user asks for | Route | Support | Read first | See it |
 |---|---|---|---|---|
 | A short explainer on a topic (Shorts, Reels, a 16:9 explainer) from a brief | `concept-explainer-short` via `video_job.py` | job | this file | `examples/sky-blue-short` |
+| A faceless historical / essay documentary from researched stills (YouTube autopilot style) | `templates/documentary-stills` + `documentary_pack.py` + `chunk_concat.py` | session | `.cursor/skills/documentary-bridge`, `docs/reference-cases/youtube-documentary-and-whiteboard.md` | `examples/youtube-routes-smoke` |
+| An After School–style whiteboard / kinetic diagram short | `templates/whiteboard-explainer` (PIL boards; optional Manim) | session | `.cursor/skills/whiteboard-bridge`, same reference case | `examples/youtube-routes-smoke` |
+| A Remotion promo / product film with Studio + NL iteration (code-as-timeline) | Remotion templates + `remotion-bridge`; tag `visual_mode`; gate `plate_overreliance` | session | `.cursor/skills/openmontage-patterns/remotion-iteration-protocol.md`, `docs/reference-cases/remotion-agent-medium.md` | `examples/hello-world` |
+| HTML title cards or layout motion when HyperFrames is installed (optional engine) | HyperFrames HTML scenes, then FFmpeg join; voice and QC stay in this toolkit | session | `.cursor/skills/hyperframes-bridge`, `docs/cursor.md`, [HyperFrames](https://github.com/heygen-com/hyperframes); motion numbers in `.claude/skills/remotion/motion-craft.md` | |
+| Template remake, CapCut-like Studio polish, Motion.md brand film (OpenMotion class) | OpenMotion Cloud MCP + Studio; MP4 back through `qc.py` | session | `.cursor/skills/openmotion-bridge`, `docs/cursor-ecosystem.md`, `docs/cursor-ecosystem-install.md` | |
+| Layer polish with live undo in a desktop editor | CartCut desktop + `@cartesiancs/cartcut-mcp` | session | `.cursor/skills/cartcut-bridge` | |
+| Raw talking-head / interview takes to clean | video-use (transcript cuts), then toolkit QC/publish | session | `.cursor/skills/video-use-bridge` | |
+| Beat-matched / reference-cadence code edit of footage | OpenKatana CLI or MCP, then toolkit QC | session | `.cursor/skills/openkatana-bridge` | |
+| Multitrack human+agent timeline (Pireel / OpenChatCut) | Sibling MCP editor; do not vendor AGPL into this repo | session | `.cursor/skills/pireel-bridge` or `.cursor/skills/openchatcut-bridge` | |
+| Check Cursor four-lane siblings / MCP on this machine | `cursor_ecosystem_doctor.py` | tool | `docs/cursor-ecosystem-install.md`, `examples/cursor-lane-smoke` | |
 | A post or short video for someone who has a kit (a small business, a coach, a product team) | `video_job.py` with `"kit"`: their photos as `file` scenes, `text` scenes in their colours | job | `kits/README.md` | |
 | A walkthrough, feature demo or release-notes video of an app whose source you can read | synthetic UI: `templates/ds-release-notes`, components `Stage`, `Cursor`, `cues` (`Terminal` for a shell, `TerminalSession` for a Claude Code, Codex or other agent CLI session) | session | `.claude/skills/synthetic-ui-demo/SKILL.md` | `examples/ds-release-649`, `examples/ds-free-schedule-demo` |
 | A how-to or tutorial about a tool or CLI, in chapters, with Shorts cut from it | `templates/howto` (mark-and-track opening and close, ledger, figure, bars, split, `watch` (a clip in step with its own sound), `TerminalSession` and `screen` scenes for a product's rebuilt UI, all on narration cues, `facts.json`, chapters from the timeline; several episodes can share one project) | session | `templates/howto/README.md`, `.claude/skills/video-design/SKILL.md` | `templates/howto` itself (Getting started 1) |
@@ -94,6 +107,13 @@ the `session` routes and what each needs from them, each with its demo link from
   `LogoWatermark`, `SplitScreen`, `Envelope`, `PointingHand`, `MazeDecoration`, `FilmGrain`, `Captions`. Remotion
   itself is documented in `.claude/skills/remotion-official/` (synced from upstream) and the toolkit's patterns in
   `.claude/skills/remotion/`.
+- **Picture look / JS engines:** optional `look` (`remotion_2d`, `remotion_3d`, `babylon_3d`, `pixi_2d`,
+  `sim_bake`, `offline_clip`, `shader_bg`). Map: Three/R3F → `remotion_3d`; Babylon → `babylon_3d`;
+  Pixi → `pixi_2d`; Rapier offline → `sim_bake`; Lottie/GSAP/p5/anime → `remotion_2d` (frame seek);
+  Tone / OfflineAudioContext → WAV then `addmusic` / `audio_features`; Blender/Manim → `offline_clip`.
+  JS↔Blender map: `uv run tools/look_crosswalk.py`. Examples under `examples/remotion-*` and `examples/tone-offline`.
+  Inventory: `.claude/skills/remotion/kickstart-inventory.md`. Routing: `.cursor/skills/render-layers/SKILL.md`.
+  Doctor: `uv run tools/render_engines_doctor.py`. Purity: `uv run tools/frame_purity.py --project …`.
 
 The rest of this file is the job route, then the individual tools.
 
@@ -346,6 +366,8 @@ to use.
 | Talking head anyone will watch | `soulx.py` (SoulX-FlashHead Pro, Modal only) | `sadtalker.py` is drafts, or when Modal is down |
 | Music | `music_gen.py --variations 3`, then `pick_music.py` to rule takes out and `audition.py` to choose by watching | picking a take by ear alone |
 | Sound effects | `sfx.py` (ElevenLabs, generated) or `sfx_search.py` (real recordings from Freesound via Openverse, free, no key) | |
+| Before compose on a gated project | `pipeline_gate.py --project projects/<name> --stage compose` (runtime lock, scene_plan, slideshow risk, delivery promise) | silent FFmpeg swap / slideshow |
+| Before `phase: complete` | `pipeline_gate.py --project projects/<name> --stage complete` + final contact sheet newer than render | loudnorm-only “done” |
 | Before delivering any render | `qc.py --render out.mp4 --fix` (on a vertical short it also measures the opening: first movement, first cut, first sound) | shipping unchecked |
 | Captions for a Remotion template | `captions.py public/audio/scenes` (`--srt`/`--vtt` for subtitle files too) | burning the recogniser's own transcript |
 | Social cut-downs of a 16:9 render | `cutdown.py --input out.mp4 --platform shorts` (`--mode track` keeps a talking head in frame; `--segment 4-11@0.6,0.4` moves a crop across the frame by hand) | |
@@ -435,10 +457,12 @@ Freesound page before commercial use). To lay them on a finished video at set ti
 ### QC, captions, cut-downs
 
 ```bash
+uv run tools/pipeline_gate.py --project projects/my-video --stage compose
 uv run tools/qc.py --project projects/my-video                  # assets, timing, pacing, loudness
 uv run tools/qc.py --render out/video.mp4 --fix                  # -14 LUFS, writes video.loudnorm.mp4; frame checks
 uv run tools/qc.py --project projects/my-video --layout         # Remotion: text off canvas, too small, low contrast
 uv run tools/contact_sheet.py out/video.mp4                      # one frame per scene, to look at before delivering
+uv run tools/pipeline_gate.py --project projects/my-video --stage complete
 uv run tools/captions.py projects/my-video/public/audio/scenes  # word captions aligned to the script .txt
 uv run tools/captions.py public/audio/scenes --srt --vtt        # also subtitle files, timed per scene audio
 uv run tools/captions.py --help                                 # --joined: exact word times when one narration file is sentence clips joined with a gap

@@ -1,0 +1,11 @@
+{
+  "name": "deep_wide",
+  "description": "深焦全景：前后都清晰",
+  "shot": {
+    "type": "front_wide",
+    "lens": 35,
+    "dist": 3.8,
+    "az": 0,
+    "push": 0.05
+  }
+}

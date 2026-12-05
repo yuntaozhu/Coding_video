@@ -1,0 +1,23 @@
+{
+  "name": "remotion-d3",
+  "version": "1.0.0",
+  "private": true,
+  "description": "3s Remotion shot with D3 scales/paths driven by useCurrentFrame (look: remotion_2d)",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render src/index.ts D3Shot out/video.mp4",
+    "upgrade": "remotion upgrade"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.544",
+    "d3": "^7.9.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "remotion": "4.0.544"
+  },
+  "devDependencies": {
+    "@types/d3": "^7.4.3",
+    "@types/react": "^18.2.0",
+    "typescript": "^5.0.0"
+  }
+}

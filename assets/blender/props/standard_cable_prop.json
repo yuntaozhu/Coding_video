@@ -1,0 +1,8 @@
+{
+  "name": "standard_cable_prop",
+  "description": "工业线缆/机械构件模型：45 厘米（呼应 Cablerator/Hard Ops）",
+  "prop": {
+    "kind": "model",
+    "size": 0.45
+  }
+}

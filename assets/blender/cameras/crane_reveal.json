@@ -1,0 +1,10 @@
+{
+  "name": "crane_reveal",
+  "description": "摇臂升起：由近拉到全景交代",
+  "shot": {
+    "type": "pull_out",
+    "lens": 28,
+    "dist": 3.4,
+    "elev": 15
+  }
+}

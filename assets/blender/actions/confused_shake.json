@@ -1,0 +1,11 @@
+{
+  "name": "confused_shake",
+  "description": "困惑摇头：微皱眉担忧 + 摇头否定 + 眨眼",
+  "default_dur": 2.0,
+  "steps": [
+    {"offset": 0.0, "do": "expression", "face": "worried", "dur": 0.25},
+    {"offset": 0.1, "do": "lean", "amount": "none", "dur": 0.3},
+    {"offset": 0.25, "do": "shake_head", "until_offset": 1.65},
+    {"offset": 1.7, "do": "blink"}
+  ]
+}

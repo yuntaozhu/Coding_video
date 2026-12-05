@@ -1,0 +1,10 @@
+{
+  "name": "frutiger_studio",
+  "description": "Frutiger Aero 演播台：清透晴空蓝与亮白，水绿点缀",
+  "kind": "studio",
+  "palette": {
+    "backdrop": "#DDF4FF",
+    "accent": "#00A8E8",
+    "device": "#F8FAFC"
+  }
+}

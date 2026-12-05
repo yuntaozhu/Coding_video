@@ -1,0 +1,8 @@
+{
+  "name": "dramatic_dark",
+  "description": "戏剧暗调：高对比低曝光并开启光追",
+  "look": {
+    "exposure": -1.55,
+    "raytracing": true
+  }
+}

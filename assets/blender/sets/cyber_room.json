@@ -1,0 +1,14 @@
+{
+  "name": "cyber_room",
+  "description": "赛博房间：深蓝墙，青品点",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#0D1024",
+    "wall2": "#0A0C1C",
+    "floor": "#16142A",
+    "desk": "#1E1A3A",
+    "accent1": "#00E5FF",
+    "accent2": "#FF5DA2",
+    "rug": "#121024"
+  }
+}

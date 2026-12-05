@@ -1,0 +1,28 @@
+{
+  "id": "athlete_zhou",
+  "kind": "clay_person",
+  "description": "体育生阿周：宽阔体格，寸头黑发，活力红运动T恤",
+  "seed": 138,
+  "body": {
+    "build": "broad",
+    "skin": "tan"
+  },
+  "face": {
+    "shape": "square",
+    "eyes": "brown",
+    "brows": "thick",
+    "nose": "round",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "short",
+    "color": "black"
+  },
+  "clothes": {
+    "top": "tee",
+    "top_color": "#D62828",
+    "pants": "#1D222B",
+    "shoes": "#F0F0EC"
+  },
+  "accessories": []
+}

@@ -1,0 +1,15 @@
+{
+  "name": "board_to_remotion",
+  "description": "黑板定机：正对板面中景，留给 Two.js / Remotion 矢量板书叠层",
+  "shot": {
+    "type": "fixed",
+    "cam": "board",
+    "lens": 40,
+    "fill": 0.55,
+    "push": 0.0
+  },
+  "handoff": {
+    "look": ["remotion_2d", "pixi_2d"],
+    "js_examples": ["examples/remotion-two", "examples/remotion-rough", "examples/remotion-pixi"]
+  }
+}

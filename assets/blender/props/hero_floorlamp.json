@@ -1,0 +1,8 @@
+{
+  "name": "hero_floorlamp",
+  "description": "英雄道具落地灯：1.5 米",
+  "prop": {
+    "kind": "model",
+    "size": 1.5
+  }
+}

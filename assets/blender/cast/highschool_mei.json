@@ -1,0 +1,30 @@
+{
+  "id": "highschool_mei",
+  "kind": "clay_person",
+  "description": "高中女生小美：黑长发，米白卫衣，校园清新风",
+  "seed": 137,
+  "body": {
+    "build": "slim",
+    "skin": "light"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "brown",
+    "brows": "thin",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "long",
+    "color": "black"
+  },
+  "clothes": {
+    "top": "hoodie",
+    "top_color": "#EAE2D6",
+    "pants": "#2D3A4B",
+    "shoes": "#F0F0EC"
+  },
+  "accessories": [
+    "earrings"
+  ]
+}

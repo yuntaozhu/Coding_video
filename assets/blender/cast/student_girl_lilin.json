@@ -1,0 +1,30 @@
+{
+  "id": "student_girl_lilin",
+  "kind": "clay_person",
+  "description": "高中女生莉莉：蓝色衬衫，长发，眼镜，书卷气",
+  "seed": 101,
+  "body": {
+    "build": "slim",
+    "skin": "light"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "brown",
+    "brows": "thin",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "long",
+    "color": "black"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#3771E0",
+    "pants": "#252B45",
+    "shoes": "#F0F0EC"
+  },
+  "accessories": [
+    "glasses"
+  ]
+}

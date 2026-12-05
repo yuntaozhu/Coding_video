@@ -1,0 +1,45 @@
+# Toolkit pipeline def — clay / education story films (OpenMontage-adapted)
+name: teacher-explainer
+render_runtime: ffmpeg
+delivery_promise: teacher_explainer
+style_playbook: teacher-explainer
+category: generated
+stability: production
+default_playbook: teacher-explainer
+default_promise: teacher_explainer
+default_runtime: ffmpeg
+human_approval_default: true
+
+stages:
+  - id: research
+    skill: .cursor/skills/openmontage-patterns/directors/script-director.md
+    produces: [PLAN.md]
+    approval: false
+  - id: script
+    skill: .cursor/skills/openmontage-patterns/directors/script-director.md
+    produces: [VOICEOVER-SCRIPT.md]
+    approval: true
+    success: copy_lint_clean
+  - id: motion_md
+    skill: .cursor/skills/openmontage-patterns/directors/motion-director.md
+    produces: [MOTION.md, artifacts/scene_plan.json]
+    approval: true
+    success: vo_sync
+  - id: assets
+    produces: [public/props, public/blender]
+    approval: false
+  - id: voice
+    produces: [public/audio]
+    approval: false
+  - id: clips
+    produces: [public/blender]
+    approval: false
+  - id: compose
+    skill: .cursor/skills/openmontage-patterns/directors/compose-director.md
+    produces: [out/storyfilm.mp4]
+    approval: true
+    success: pipeline_gate_compose
+  - id: qc
+    skill: .cursor/skills/openmontage-patterns/directors/qc-director.md
+    produces: [out/storyfilm.loudnorm.mp4, artifacts/checkpoint_complete.json]
+    success: pipeline_gate_complete

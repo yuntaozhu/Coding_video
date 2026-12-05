@@ -1,0 +1,28 @@
+{
+  "id": "kid_boy_hero",
+  "kind": "clay_person",
+  "description": "小男孩乐乐：红色T恤，卷发，活泼好动",
+  "seed": 104,
+  "body": {
+    "build": "slim",
+    "skin": "tan"
+  },
+  "face": {
+    "shape": "round",
+    "eyes": "brown",
+    "brows": "thick",
+    "nose": "round",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "curly",
+    "color": "dark"
+  },
+  "clothes": {
+    "top": "tee",
+    "top_color": "#E85D04",
+    "pants": "#2E7D5B",
+    "shoes": "#F0F0EC"
+  },
+  "accessories": []
+}

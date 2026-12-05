@@ -104,6 +104,8 @@ The full list, with every command, tool and example, is in [docs/features.md](do
 - [Music and Sound](docs/music-and-sound.md): ACE-Step music, choosing a take, ducking under speech, stock sound effects
 - [Reusing a Video](docs/repurposing.md): cut-downs to 9:16 and 1:1, transcript highlights, redub, NotebookLM branding
 - [Agent Video Jobs](docs/agent-video-jobs.md) — Brief in, MP4 out for any agent: `video_job.py` submit/status/result, the MCP server, and the `skills/video-toolkit/` skill for OpenClaw, Codex, Hermes and friends
+- [Using with Cursor](docs/cursor.md): repo-local skills and rules for Cursor Agent mode
+- [AI Coding video ecosystem](docs/cursor-ecosystem.md): Remotion, HyperFrames, Remocn, Superpowers, givemotion and related open-source agent video projects
 - [Toolkit Development](_internal/ROADMAP.md) — Roadmap, backlog, changelog
 
 ## Video Workflow
@@ -122,6 +124,16 @@ The full list, with every command, tool and example, is in [docs/features.md](do
 8. **Preview** — `npm run studio` for live preview
 9. **Iterate** — Work with Claude Code to adjust timing, styling, content
 10. **Render** — `npm run render` for final MP4
+
+## Using with Cursor
+
+Open this repository in Cursor Agent mode. A migration script writes repo-local skills and rules under `.cursor/` so Claude Code workflows (`/video`, `/setup`, …) become Cursor skill wrappers over `.claude/commands/`:
+
+```bash
+uv run scripts/migrate_to_cursor.py --force
+```
+
+Domain skills stay in `.claude/skills/` (not copied). See [docs/cursor.md](docs/cursor.md) for routing (Remotion, `video_job.py`, optional HyperFrames, FFmpeg), MCP setup, and how to remove the generated files.
 
 ## Using with Codex
 

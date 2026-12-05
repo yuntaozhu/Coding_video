@@ -1,0 +1,28 @@
+{
+  "name": "sketch_sculpt_focus",
+  "description": "专注雕刻/建模构思：微前倾，低头审视与轻点头部",
+  "default_dur": 2.6,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "lean",
+      "amount": "forward",
+      "dur": 0.5
+    },
+    {
+      "offset": 0.1,
+      "do": "look",
+      "target": "down",
+      "dur": 0.5
+    },
+    {
+      "offset": 0.7,
+      "do": "head_bob",
+      "until_offset": 2.1
+    },
+    {
+      "offset": 2.2,
+      "do": "blink"
+    }
+  ]
+}

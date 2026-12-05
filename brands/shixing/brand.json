@@ -1,0 +1,40 @@
+{
+  "name": "拾心教育",
+  "description": "拾心教育品牌色：深绿主色、骨白场地、近黑落幅。一处数据强调只用品牌绿。",
+  "version": "1.0.0",
+  "colors": {
+    "primary": "#1B5E3B",
+    "primaryLight": "#2E8B57",
+    "primaryDark": "#0F3D26",
+    "accent": "#1B5E3B",
+    "cream": "#FFF8F1",
+    "ink": "#1A1A1A",
+    "textDark": "#1A1A1A",
+    "textMedium": "#3D4A42",
+    "textLight": "#6B756F",
+    "textOnDark": "#FFF8F1",
+    "textOnDarkMuted": "#D5E0D8",
+    "bgLight": "#FFF8F1",
+    "bgAlt": "#F3EBE3",
+    "bgDark": "#121814",
+    "divider": "#D7DFD9",
+    "shadow": "rgba(18, 24, 20, 0.18)"
+  },
+  "fonts": {
+    "primary": "\"Microsoft YaHei\", \"PingFang SC\", system-ui, sans-serif",
+    "mono": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+  },
+  "tagline": "有温度 · 有力量 · 有质量",
+  "spacing": {
+    "xs": 8,
+    "sm": 16,
+    "md": 24,
+    "lg": 48,
+    "xl": 80
+  },
+  "borderRadius": {
+    "sm": 4,
+    "md": 8,
+    "lg": 12
+  }
+}

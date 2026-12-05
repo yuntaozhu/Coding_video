@@ -1,0 +1,8 @@
+{
+  "name": "punchy",
+  "description": "浓烈对比：曝光偏暗，开光追",
+  "look": {
+    "exposure": -1.2,
+    "raytracing": true
+  }
+}

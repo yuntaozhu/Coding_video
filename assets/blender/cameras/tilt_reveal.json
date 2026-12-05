@@ -1,0 +1,10 @@
+{
+  "name": "tilt_reveal",
+  "description": "上摇揭示：由脚到脸",
+  "shot": {
+    "type": "tilt_up",
+    "lens": 40,
+    "dist": 3.4,
+    "az": -10
+  }
+}

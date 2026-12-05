@@ -1,0 +1,12 @@
+{
+  "name": "ident_key_hit",
+  "description": "标识撞击光：暗棚+短促高光，对齐 Blender ident clap/key 与 Remotion 平面标",
+  "look": {
+    "exposure": -1.15,
+    "raytracing": false
+  },
+  "handoff": {
+    "look": ["offline_clip", "remotion_2d"],
+    "js_examples": ["examples/remotion-svg", "examples/blender-ident"]
+  }
+}

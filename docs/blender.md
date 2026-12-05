@@ -172,11 +172,14 @@ committing to a long render.
 ## What you get
 
 ```bash
-uv run tools/blender_render.py check  spec.json     # checks.json, stills/, contact_sheet.png, scene.blend
-uv run tools/blender_render.py render spec.json     # the film: <folder>.mp4 with sound
-uv run tools/blender_render.py render spec.json --clips --alpha --to projects/my-video/public/blender
-uv run tools/blender_render.py open   spec.json     # the built scene in Blender, to look round
+uv run tools/blender_render.py check   spec.json     # checks.json, stills/, contact_sheet.png, scene.blend
+uv run tools/blender_render.py render  spec.json     # the film: <folder>.mp4 with sound
+uv run tools/blender_render.py render  spec.json --clips --alpha --to projects/my-video/public/blender
+uv run tools/blender_render.py open    spec.json     # the built scene in Blender, to look round
+uv run tools/blender_render.py library           # list reusable cast, action, set, camera, prop, sound & lighting presets
 ```
+
+Reusable preset libraries live in `assets/blender/` (`cast/`, `actions/`, `sets/`, `cameras/`, `props/`, `sounds/`, `lighting/`) — see `assets/blender/README.md` and `.claude/skills/blender/SKILL.md`.
 
 `--clips` writes one clip per shot and a `clips.json` manifest instead of one film:
 

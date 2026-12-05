@@ -1,0 +1,41 @@
+{
+  "name": "sad_slump",
+  "description": "失落垂头：担忧表情，低头，前倾，手臂下垂",
+  "default_dur": 2.8,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "expression",
+      "face": "worried",
+      "dur": 0.3
+    },
+    {
+      "offset": 0.1,
+      "do": "look",
+      "target": "down",
+      "dur": 0.5
+    },
+    {
+      "offset": 0.2,
+      "do": "lean",
+      "amount": "forward",
+      "dur": 0.5
+    },
+    {
+      "offset": 0.6,
+      "do": "pose",
+      "pose": "down",
+      "dur": 0.6
+    },
+    {
+      "offset": 2.2,
+      "do": "blink"
+    },
+    {
+      "offset": 2.4,
+      "do": "lean",
+      "amount": "none",
+      "dur": 0.3
+    }
+  ]
+}

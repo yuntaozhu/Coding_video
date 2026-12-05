@@ -1,0 +1,14 @@
+{
+  "name": "apocalypse_room",
+  "description": "废土房间：灰墙，锈点",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#57534D",
+    "wall2": "#4A4743",
+    "floor": "#2E2A26",
+    "desk": "#3A332C",
+    "accent1": "#B5562F",
+    "accent2": "#6E6259",
+    "rug": "#4A423A"
+  }
+}

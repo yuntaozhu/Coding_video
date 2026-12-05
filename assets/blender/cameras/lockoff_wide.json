@@ -1,0 +1,11 @@
+{
+  "name": "lockoff_wide",
+  "description": "固定广角：静止定场，干净",
+  "shot": {
+    "type": "wide",
+    "az": -10,
+    "lens": 35,
+    "dist": 4.2,
+    "push": 0.0
+  }
+}

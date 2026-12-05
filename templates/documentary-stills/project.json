@@ -1,0 +1,8 @@
+{
+  "name": "documentary-stills",
+  "phase": "planning",
+  "template": "documentary-stills",
+  "render_runtime": "ffmpeg",
+  "delivery_promise": "teacher_explainer",
+  "style_playbook": "documentary-stills"
+}

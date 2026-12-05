@@ -1,0 +1,8 @@
+{
+  "name": "hero_spaceship",
+  "description": "主视觉科幻太空船模型：1.2 米（呼应 SpaceshipGenerator）",
+  "prop": {
+    "kind": "model",
+    "size": 1.2
+  }
+}

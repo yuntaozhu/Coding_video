@@ -1,0 +1,12 @@
+{
+  "name": "orbit_hero_fast",
+  "description": "大弧度产品展示环绕：-90° 到 +90°",
+  "shot": {
+    "type": "orbit",
+    "az": -90,
+    "az_to": 90,
+    "elev": 15,
+    "lens": 50,
+    "fill": 0.72
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "applause_cheer",
+  "description": "鼓掌欢呼：前倾 + 露齿笑 + 挥臂庆祝 + 点头",
+  "default_dur": 2.4,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "expression",
+      "face": "grin",
+      "dur": 0.25
+    },
+    {
+      "offset": 0.1,
+      "do": "lean",
+      "amount": "forward",
+      "dur": 0.3
+    },
+    {
+      "offset": 0.2,
+      "do": "celebrate",
+      "until_offset": 1.8
+    },
+    {
+      "offset": 0.5,
+      "do": "head_bob",
+      "until_offset": 1.9
+    },
+    {
+      "offset": 1.9,
+      "do": "lean",
+      "amount": "none",
+      "dur": 0.4
+    }
+  ]
+}

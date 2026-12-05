@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tone.Offline bake</title>
+    <style>
+      body {
+        font: 16px/1.4 system-ui, sans-serif;
+        background: #0d1117;
+        color: #e6edf3;
+        max-width: 40rem;
+        margin: 2rem auto;
+        padding: 0 1rem;
+      }
+      button {
+        font: inherit;
+        padding: 0.5rem 1rem;
+        cursor: pointer;
+      }
+      a {
+        color: #58a6ff;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Tone.Offline → WAV</h1>
+    <p>
+      Same bed as <code>npm run bake</code>, scheduled with
+      <code>Tone.Offline</code> in a real browser AudioContext. Use this when you
+      need Tone nodes (FX, patterns) that Node cannot wrap yet.
+    </p>
+    <button id="go">Bake 3s WAV</button>
+    <p id="status"></p>
+    <script type="module">
+      import * as Tone from "https://esm.sh/tone@15.0.4";
+
+      const status = document.getElementById("status");
+      document.getElementById("go").onclick = async () => {
+        status.textContent = "Rendering…";
+        const toneBuf = await Tone.Offline(({ transport }) => {
+          const kick = new Tone.MembraneSynth({
+            pitchDecay: 0.05,
+            octaves: 4,
+            oscillator: { type: "sine" },
+            envelope: { attack: 0.001, decay: 0.3, sustain: 0, release: 0.1 },
+          }).toDestination();
+          const pad = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: "triangle" },
+            envelope: { attack: 0.2, decay: 0.3, sustain: 0.4, release: 0.8 },
+          }).toDestination();
+          pad.volume.value = -14;
+          transport.bpm.value = 96;
+          pad.triggerAttackRelease(["C3", "G3", "Eb4"], "2n", 0);
+          pad.triggerAttackRelease(
+            ["Bb2", "F3", "D4"],
+            "2n",
+            Tone.Time("2n").toSeconds(),
+          );
+          for (let i = 0; i < 6; i++) {
+            kick.triggerAttackRelease("C1", "8n", i * 0.5);
+          }
+        }, 3);
+
+        const ch = toneBuf.getChannelData(0);
+        const pcm = new Int16Array(ch.length);
+        for (let i = 0; i < ch.length; i++) {
+          const s = Math.max(-1, Math.min(1, ch[i]));
+          pcm[i] = s < 0 ? s * 0x8000 : s * 0x7fff;
+        }
+        const sr = toneBuf.sampleRate;
+        const dataSize = pcm.length * 2;
+        const header = new ArrayBuffer(44);
+        const v = new DataView(header);
+        const w = (o, s) => {
+          for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i));
+        };
+        w(0, "RIFF");
+        v.setUint32(4, 36 + dataSize, true);
+        w(8, "WAVE");
+        w(12, "fmt ");
+        v.setUint32(16, 16, true);
+        v.setUint16(20, 1, true);
+        v.setUint16(22, 1, true);
+        v.setUint32(24, sr, true);
+        v.setUint32(28, sr * 2, true);
+        v.setUint16(32, 2, true);
+        v.setUint16(34, 16, true);
+        w(36, "data");
+        v.setUint32(40, dataSize, true);
+        const blob = new Blob([header, pcm.buffer], { type: "audio/wav" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "bed.wav";
+        a.textContent = "Download bed.wav";
+        status.replaceChildren(a);
+      };
+    </script>
+  </body>
+</html>

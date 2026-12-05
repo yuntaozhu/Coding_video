@@ -1,0 +1,30 @@
+{
+  "id": "vfx_artist_lei",
+  "kind": "clay_person",
+  "description": "特效师阿磊：黑卷发，深灰卫衣，耳机（呼应 RBDLab/FLIP Fluids）",
+  "seed": 407,
+  "body": {
+    "build": "average",
+    "skin": "light"
+  },
+  "face": {
+    "shape": "round",
+    "eyes": "brown",
+    "brows": "medium",
+    "nose": "round",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "curly",
+    "color": "black"
+  },
+  "clothes": {
+    "top": "hoodie",
+    "top_color": "#3A4A5C",
+    "pants": "#3B3B3F",
+    "shoes": "#F0F0EC"
+  },
+  "accessories": [
+    "headphones"
+  ]
+}

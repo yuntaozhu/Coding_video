@@ -1,0 +1,40 @@
+{
+  "name": "shocked_recoil",
+  "description": "吃惊后缩：震惊表情，后仰，双手抱头，出汗",
+  "default_dur": 2.4,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "expression",
+      "face": "shocked",
+      "dur": 0.3
+    },
+    {
+      "offset": 0.05,
+      "do": "lean",
+      "amount": "recoil",
+      "dur": 0.35
+    },
+    {
+      "offset": 0.15,
+      "do": "pose",
+      "pose": "hands_on_head",
+      "dur": 0.5
+    },
+    {
+      "offset": 0.3,
+      "do": "sweat",
+      "until_offset": 2.0
+    },
+    {
+      "offset": 0.4,
+      "do": "look",
+      "target": "camera",
+      "dur": 0.4
+    },
+    {
+      "offset": 2.1,
+      "do": "blink"
+    }
+  ]
+}

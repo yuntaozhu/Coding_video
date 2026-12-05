@@ -1,0 +1,14 @@
+{
+  "name": "steampunk_workshop",
+  "description": "蒸汽朋克工坊：深棕红木、黄铜与铜绿点缀",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#3D2B24",
+    "wall2": "#2A1D18",
+    "floor": "#221814",
+    "desk": "#5C3A28",
+    "accent1": "#D4A03D",
+    "accent2": "#2A9D8F",
+    "rug": "#6B2D26"
+  }
+}

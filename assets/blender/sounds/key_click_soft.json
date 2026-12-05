@@ -1,0 +1,15 @@
+{
+  "name": "key_click_soft",
+  "description": "轻敲键：短促两音",
+  "event": "key_click",
+  "layers": [
+    {
+      "tones": [
+        1800,
+        1200
+      ],
+      "decay": 0.08,
+      "gain": 0.25
+    }
+  ]
+}

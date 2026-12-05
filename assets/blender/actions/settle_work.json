@@ -1,0 +1,1 @@
+{"name": "settle_work", "description": "坐定开工：看屏，打字启动", "default_dur": 2.6, "steps": [{"offset": 0.0, "do": "look", "target": "screen", "dur": 0.4}, {"offset": 0.3, "do": "type", "speed": "calm", "until_offset": 2.4}, {"offset": 2.0, "do": "blink"}]}

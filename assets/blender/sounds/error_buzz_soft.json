@@ -1,0 +1,15 @@
+{
+  "name": "error_buzz_soft",
+  "description": "错误提示：低沉双音警示",
+  "event": "error",
+  "layers": [
+    {
+      "tones": [
+        240,
+        180
+      ],
+      "decay": 0.28,
+      "gain": 0.26
+    }
+  ]
+}

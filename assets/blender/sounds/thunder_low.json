@@ -1,0 +1,14 @@
+{
+  "name": "thunder_low",
+  "description": "雷声：低频闷响",
+  "event": "door_close",
+  "layers": [
+    {
+      "tones": [
+        60
+      ],
+      "decay": 1.2,
+      "gain": 0.4
+    }
+  ]
+}

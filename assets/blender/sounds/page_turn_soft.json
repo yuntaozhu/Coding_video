@@ -1,0 +1,15 @@
+{
+  "name": "page_turn_soft",
+  "description": "翻页声：轻柔纸张沙沙声",
+  "event": "page_turn",
+  "layers": [
+    {
+      "tones": [
+        480,
+        720
+      ],
+      "decay": 0.14,
+      "gain": 0.14
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "atmospheric_sky",
+  "description": "物理大气晴空：中性偏亮自然日光，开启光追（呼应 Physical Starlight）",
+  "look": {
+    "exposure": -0.5,
+    "raytracing": true
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "destruction_flinch",
+  "description": "爆破冲击退缩：快速后仰防备、眨眼与抬头惊视（配合 RBDLab/破碎镜头）",
+  "default_dur": 1.6,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "lean",
+      "amount": "back",
+      "dur": 0.25
+    },
+    {
+      "offset": 0.05,
+      "do": "blink"
+    },
+    {
+      "offset": 0.15,
+      "do": "pose",
+      "pose": "guard",
+      "dur": 0.45
+    },
+    {
+      "offset": 0.5,
+      "do": "look",
+      "target": "up",
+      "dur": 0.4
+    },
+    {
+      "offset": 1.0,
+      "do": "lean",
+      "amount": "neutral",
+      "dur": 0.5
+    }
+  ]
+}

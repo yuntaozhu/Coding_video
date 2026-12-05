@@ -1,0 +1,22 @@
+{
+  "name": "remotion-zdog",
+  "version": "1.0.0",
+  "private": true,
+  "description": "3s Remotion shot with Zdog pseudo-3D driven by useCurrentFrame (look: remotion_2d)",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render src/index.ts ZdogShot out/video.mp4",
+    "upgrade": "remotion upgrade"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.544",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "remotion": "4.0.544",
+    "zdog": "^1.1.3"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "typescript": "^5.0.0"
+  }
+}

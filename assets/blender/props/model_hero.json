@@ -1,0 +1,8 @@
+{
+  "name": "model_hero",
+  "description": "模型主角：半米高展示",
+  "prop": {
+    "kind": "model",
+    "size": 0.5
+  }
+}

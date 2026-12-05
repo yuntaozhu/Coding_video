@@ -1,0 +1,7 @@
+{
+  "name": "phone_app",
+  "description": "竖屏手机：放应用界面",
+  "prop": {
+    "kind": "phone"
+  }
+}

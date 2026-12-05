@@ -1,0 +1,35 @@
+{
+  "name": "dramatic_gasp",
+  "description": "戏剧性倒吸一口气：后仰闪避 + 震惊张嘴 + 冒汗回神",
+  "default_dur": 2.0,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "lean",
+      "amount": "recoil",
+      "dur": 0.2
+    },
+    {
+      "offset": 0.05,
+      "do": "expression",
+      "face": "shocked",
+      "dur": 0.2
+    },
+    {
+      "offset": 0.2,
+      "do": "look",
+      "target": "camera",
+      "dur": 0.25
+    },
+    {
+      "offset": 0.4,
+      "do": "sweat"
+    },
+    {
+      "offset": 1.4,
+      "do": "lean",
+      "amount": "none",
+      "dur": 0.45
+    }
+  ]
+}

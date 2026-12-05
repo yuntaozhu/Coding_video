@@ -1,0 +1,35 @@
+{
+  "name": "shy_wink",
+  "description": "害羞眨眼：微笑，单眼眨，侧目，露齿笑",
+  "default_dur": 2.0,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "expression",
+      "face": "happy",
+      "dur": 0.3
+    },
+    {
+      "offset": 0.2,
+      "do": "wink",
+      "side": "left"
+    },
+    {
+      "offset": 0.5,
+      "do": "glance",
+      "yaw": -10,
+      "pitch": 0,
+      "dur": 0.5
+    },
+    {
+      "offset": 1.0,
+      "do": "expression",
+      "face": "grin",
+      "dur": 0.3
+    },
+    {
+      "offset": 1.6,
+      "do": "blink"
+    }
+  ]
+}

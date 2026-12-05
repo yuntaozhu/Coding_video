@@ -1,0 +1,44 @@
+# Copy to projects/<name>/pipeline.yaml and edit.
+# Enforce with: uv run tools/pipeline_gate.py --project projects/<name> --stage compose|complete
+name: example-film
+render_runtime: remotion  # remotion | openmotion | hyperframes | ffmpeg — must match project.json
+delivery_promise: teacher_explainer  # or full map under artifacts/scene_plan.json
+style_playbook: clean-professional  # styles/<name>.json
+human_approval_default: true
+
+stages:
+  - id: research
+    produces: [notes]
+    approval: false
+  - id: script
+    produces: [VOICEOVER-SCRIPT.md, PLAN.md]
+    approval: true
+    success: copy_lint_clean
+  - id: motion_md
+    produces: [MOTION.md, artifacts/scene_plan.json]
+    approval: true
+    success: vo_sync
+  - id: assets
+    produces: [public/sets, public/props]
+    approval: false
+  - id: voice
+    produces: [public/audio]
+    approval: false
+  - id: clips
+    produces: [public/blender]
+    approval: false
+  - id: compose
+    produces: [out/storyfilm.mp4]
+    approval: true
+    success: pipeline_gate_compose
+  - id: studio_refine
+    produces: [out/studio]
+    approval: true
+    optional: true
+  - id: qc
+    produces: [out/storyfilm.loudnorm.mp4, out/storyfilm.sheet.png]
+    success: contact_sheet_final_and_qc_render_fix
+  - id: publish
+    produces: [youtube]
+    approval: true
+    optional: true

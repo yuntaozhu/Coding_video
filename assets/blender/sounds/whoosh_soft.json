@@ -1,0 +1,16 @@
+{
+  "name": "whoosh_soft",
+  "description": "转身风声：中频微颤",
+  "event": "whoosh",
+  "layers": [
+    {
+      "tones": [
+        500,
+        350
+      ],
+      "decay": 0.6,
+      "beat": 1.004,
+      "gain": 0.2
+    }
+  ]
+}

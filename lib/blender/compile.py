@@ -28,6 +28,8 @@ import numpy as np  # noqa: E402
 from mathutils import Vector  # noqa: E402
 
 import acting  # noqa: E402
+import actions  # noqa: E402
+import catalog  # noqa: E402
 import cameras  # noqa: E402
 import cast as casting  # noqa: E402
 import kit  # noqa: E402
@@ -249,6 +251,8 @@ def _resolve_board(spec, room, cast):
 def validate(spec, base=None):
     """Everything about a spec that can be wrong without Blender: a clear SpecError now, not a traceback later."""
     base = Path(base or ".")
+    catalog.expand_spec(spec, base)
+    actions.expand_spec(spec, base)
     fps = spec.get("fps", 24)
     if isinstance(fps, bool) or not isinstance(fps, (int, float)) or fps != int(fps) or fps < 1:
         raise SpecError(f'"fps" is a whole number ({fps!r} given): use 24 or 30, and render any screen video at it')
@@ -289,6 +293,19 @@ def validate(spec, base=None):
         raise SpecError('"table": "at" is a spot on the floor as [x, y] in metres, or {"board": [u, out]}')
     if not _number(st.get("chair_out", 0)):
         raise SpecError('"chair_out" is how far the chair starts pulled back from the desk, in metres')
+    hdri = st.get("hdri")
+    if hdri is not None:
+        if not isinstance(hdri, dict) or not isinstance(hdri.get("file"), str):
+            raise SpecError('"hdri" is {"file": "room.exr", "strength": 1.0}: an environment image (HDRI or EXR) '
+                            'that lights the world (a BlenderKit or Poly Haven download, for example)')
+        f = Path(hdri["file"])
+        f = f if f.is_absolute() else base / f
+        if f.suffix.lower() not in (".hdr", ".exr", ".jpg", ".jpeg", ".png"):
+            raise SpecError(f'hdri needs an image file (.hdr, .exr, .jpg, .png): {hdri["file"]}')
+        if not f.exists():
+            raise SpecError(f"hdri image not found: {f}")
+        if not _number(hdri.get("strength", 1.0)) or hdri.get("strength", 1.0) < 0:
+            raise SpecError('"hdri" "strength" is a number, 0 or more')
     spec.setdefault("cast", [])
     if not isinstance(spec.get("shots"), list) or not spec["shots"]:
         raise SpecError('spec needs a "shots" list')
@@ -570,11 +587,18 @@ def build(spec, args):
     tl = Timeline(spec["shots"], fps, spec.get("voice"), base)  # before Blender work: a bad spec fails fast
     bpy.ops.wm.read_factory_settings(use_empty=True)
     exposure = look.get("exposure", -0.9)
+    st = spec.get("set") or {}
+    hdri = st.get("hdri")
+    environment = None
+    if hdri:
+        # (an environment image lighting the world, e.g. a Poly Haven HDRI)
+        path = Path(hdri["file"])
+        environment = (str(path if path.is_absolute() else base / path), float(hdri.get("strength", 1.0)))
     kit.setup_render(fps, res, engine=args.engine or spec.get("engine", "eevee"),
                      exposure=exposure, look=look.get("look", "AgX - Punchy"), view=look.get("view", "AgX"),
                      samples=16 if args.mode == "check" else int(spec.get("samples", 32)),
                      transparent=bool(args.alpha or spec.get("transparent")),
-                     raytracing=look.get("raytracing", True))
+                     raytracing=look.get("raytracing", True), environment=environment)
     sc = kit.scene()
     kit.notes = []
     if look.get("bloom"):

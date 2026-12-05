@@ -1,0 +1,12 @@
+{
+  "name": "low_hero_dramatic",
+  "description": "低机位戏剧仰拍：28mm 仰角拉高主体气势，适合英雄出场与建筑展示",
+  "shot": {
+    "type": "wide",
+    "az": -18,
+    "h": -0.35,
+    "lens": 28,
+    "dist": 3.1,
+    "push": 0.08
+  }
+}

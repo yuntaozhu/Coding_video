@@ -1,0 +1,15 @@
+{
+  "name": "rustle_soft",
+  "description": "衣物窸窣：低中频短音",
+  "event": "rustle",
+  "layers": [
+    {
+      "tones": [
+        300,
+        450
+      ],
+      "decay": 0.4,
+      "gain": 0.2
+    }
+  ]
+}

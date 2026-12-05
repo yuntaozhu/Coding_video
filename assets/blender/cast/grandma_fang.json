@@ -1,0 +1,31 @@
+{
+  "id": "grandma_fang",
+  "kind": "clay_person",
+  "description": "奶奶芳芳：灰发盘头，紫色衬衫，眼镜，慈祥",
+  "seed": 110,
+  "body": {
+    "build": "slim",
+    "skin": "pale"
+  },
+  "face": {
+    "shape": "round",
+    "eyes": "brown",
+    "brows": "thin",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "bun",
+    "color": "grey"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#6C4AB6",
+    "pants": "#3D3D3D",
+    "shoes": "#F0F0EC"
+  },
+  "accessories": [
+    "glasses",
+    "earrings"
+  ]
+}

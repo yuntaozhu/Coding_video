@@ -1,0 +1,1 @@
+{"name": "focus_type", "description": "专注敲键盘：看屏，坚定表情，平稳打字", "default_dur": 3.0, "steps": [{"offset": 0.0, "do": "look", "target": "screen", "dur": 0.35}, {"offset": 0.05, "do": "expression", "face": "determined", "dur": 0.3}, {"offset": 0.3, "do": "type", "speed": "calm", "until_offset": 2.7}, {"offset": 1.5, "do": "blink"}, {"offset": 2.8, "do": "blink"}]}

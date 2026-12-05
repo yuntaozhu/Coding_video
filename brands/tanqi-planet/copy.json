@@ -1,0 +1,45 @@
+{
+  "spelling": "zh-CN",
+  "sources": [
+    "brands/tanqi-planet/copy.md",
+    "brands/tanqi-planet/brand.json"
+  ],
+  "names": [
+    {
+      "avoid": "探奇教育",
+      "use": "探奇星球",
+      "why": "copy.md: 品牌名为「探奇星球」"
+    },
+    {
+      "avoid": "探奇科技",
+      "use": "探奇星球",
+      "why": "copy.md: 品牌名为「探奇星球」"
+    }
+  ],
+  "prefer": [
+    {
+      "avoid": "会玩爱创造",
+      "use": "会玩 · 爱创造",
+      "level": "check",
+      "why": "copy.md: 书面口号建议用间隔号分隔（片尾字卡或旁白可按需确认）"
+    }
+  ],
+  "avoid": [
+    {
+      "phrase": "赋能",
+      "why": "copy.md: 避免营销空话与 AI 套话"
+    },
+    {
+      "phrase": "全网第一",
+      "why": "copy.md: 避免营销夸大用语"
+    },
+    {
+      "phrase": "颠覆传统",
+      "why": "copy.md: 避免营销空话与 AI 套话"
+    },
+    {
+      "phrase": "重磅发布",
+      "why": "copy.md: 避免营销空话"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "low_angle_hero",
+  "description": "低角度中景：侧面仰拍更挺拔",
+  "shot": {
+    "type": "medium",
+    "az": 25,
+    "lens": 35,
+    "dist": 2.2
+  }
+}

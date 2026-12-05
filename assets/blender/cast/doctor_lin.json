@@ -1,0 +1,30 @@
+{
+  "id": "doctor_lin",
+  "kind": "clay_person",
+  "description": "医生林林：白衬衫，眼镜，干净利落",
+  "seed": 112,
+  "body": {
+    "build": "slim",
+    "skin": "light"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "brown",
+    "brows": "thin",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "short",
+    "color": "black"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#F0F0EC",
+    "pants": "#3771E0",
+    "shoes": "#1A1A1A"
+  },
+  "accessories": [
+    "glasses"
+  ]
+}

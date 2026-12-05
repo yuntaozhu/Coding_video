@@ -1,0 +1,37 @@
+{
+  "name": "curious_glance",
+  "description": "好奇侧目：视线左右转，微笑，前倾",
+  "default_dur": 2.4,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "glance",
+      "yaw": -18,
+      "pitch": 0,
+      "dur": 0.5
+    },
+    {
+      "offset": 0.5,
+      "do": "glance",
+      "yaw": 18,
+      "pitch": 0,
+      "dur": 0.5
+    },
+    {
+      "offset": 0.6,
+      "do": "expression",
+      "face": "happy",
+      "dur": 0.3
+    },
+    {
+      "offset": 0.9,
+      "do": "lean",
+      "amount": "forward",
+      "dur": 0.45
+    },
+    {
+      "offset": 1.9,
+      "do": "blink"
+    }
+  ]
+}

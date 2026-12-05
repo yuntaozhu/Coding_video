@@ -1,0 +1,28 @@
+{
+  "name": "nod_agree",
+  "description": "点头同意：微笑，看镜头，轻点头",
+  "default_dur": 2.0,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "expression",
+      "face": "happy",
+      "dur": 0.3
+    },
+    {
+      "offset": 0.1,
+      "do": "look",
+      "target": "camera",
+      "dur": 0.35
+    },
+    {
+      "offset": 0.2,
+      "do": "head_bob",
+      "until_offset": 1.6
+    },
+    {
+      "offset": 1.7,
+      "do": "blink"
+    }
+  ]
+}

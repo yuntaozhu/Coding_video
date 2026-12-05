@@ -1,0 +1,8 @@
+{
+  "name": "warm_golden",
+  "description": "金色暖光：高亮度配光追暖调漫反射",
+  "look": {
+    "exposure": -0.45,
+    "raytracing": true
+  }
+}

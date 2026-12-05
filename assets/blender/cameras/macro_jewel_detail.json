@@ -1,0 +1,12 @@
+{
+  "name": "macro_jewel_detail",
+  "description": "珠宝/微观产品特写：85mm 高填满微距景深（呼应 jewelcraft）",
+  "shot": {
+    "type": "product",
+    "az": -24,
+    "elev": 18,
+    "lens": 85,
+    "fill": 0.8,
+    "push": 0.04
+  }
+}

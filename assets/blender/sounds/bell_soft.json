@@ -1,0 +1,14 @@
+{
+  "name": "bell_soft",
+  "description": "铃声：高频长音",
+  "event": "plip",
+  "layers": [
+    {
+      "tones": [
+        1318
+      ],
+      "decay": 1.5,
+      "gain": 0.18
+    }
+  ]
+}

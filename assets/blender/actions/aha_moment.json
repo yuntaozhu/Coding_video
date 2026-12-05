@@ -1,0 +1,13 @@
+{
+  "name": "aha_moment",
+  "description": "豁然开朗：眨眼 + 微后仰 + 抬头看前方/镜头 + 笑容展开",
+  "default_dur": 2.0,
+  "steps": [
+    {"offset": 0.0, "do": "blink"},
+    {"offset": 0.1, "do": "lean", "amount": "recoil", "dur": 0.3},
+    {"offset": 0.15, "do": "look", "target": "ahead", "dur": 0.35},
+    {"offset": 0.2, "do": "expression", "face": "hopeful", "dur": 0.25},
+    {"offset": 0.7, "do": "expression", "face": "grin", "dur": 0.3},
+    {"offset": 1.5, "do": "lean", "amount": "none", "dur": 0.4}
+  ]
+}

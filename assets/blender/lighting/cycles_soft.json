@@ -1,0 +1,8 @@
+{
+  "name": "cycles_soft",
+  "description": "物理柔光：曝光加亮，开光追",
+  "look": {
+    "exposure": -0.7,
+    "raytracing": true
+  }
+}

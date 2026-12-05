@@ -89,6 +89,27 @@ def get_ideogram_api_key() -> str | None:
     return os.getenv("IDEOGRAM_API_KEY")
 
 
+def get_doubao_tts_api_key() -> str | None:
+    """Doubao / Volcengine Seed-TTS API Key (X-Api-Key header)."""
+    from dotenv import load_dotenv
+    load_dotenv()
+    return os.getenv("DOUBAO_TTS_API_KEY") or os.getenv("DOUBAO_API_KEY")
+
+
+def get_doubao_tts_resource_id() -> str | None:
+    """Doubao TTS X-Api-Resource-Id (e.g. seed-tts-2.0)."""
+    from dotenv import load_dotenv
+    load_dotenv()
+    return os.getenv("DOUBAO_TTS_RESOURCE_ID")
+
+
+def get_doubao_tts_voice() -> str | None:
+    """Default Doubao speaker id."""
+    from dotenv import load_dotenv
+    load_dotenv()
+    return os.getenv("DOUBAO_TTS_VOICE")
+
+
 def get_youtube_client_secrets_file() -> str | None:
     """Path to the OAuth 2.0 'Desktop app' client_secret JSON used for YouTube uploads.
 

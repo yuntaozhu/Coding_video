@@ -1,0 +1,46 @@
+{
+  "name": "chalk_stroke_draw",
+  "description": "粉笔描线：抬手→落板→短划，留给 rough.js / Two 板书叠层",
+  "default_dur": 2.0,
+  "handoff": {
+    "look": ["remotion_2d", "pixi_2d"],
+    "js_examples": ["examples/remotion-rough", "examples/remotion-two"]
+  },
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "look",
+      "target": "down",
+      "dur": 0.25
+    },
+    {
+      "offset": 0.2,
+      "do": "gesture",
+      "kind": "open",
+      "hand": "right",
+      "dur": 0.5
+    },
+    {
+      "offset": 0.45,
+      "do": "expression",
+      "face": "determined",
+      "dur": 0.3
+    },
+    {
+      "offset": 0.65,
+      "do": "lean",
+      "amount": "forward",
+      "dur": 0.45
+    },
+    {
+      "offset": 1.0,
+      "do": "look_at",
+      "target": {"board": [960, 420]},
+      "dur": 0.5
+    },
+    {
+      "offset": 1.6,
+      "do": "blink"
+    }
+  ]
+}

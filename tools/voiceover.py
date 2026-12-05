@@ -185,7 +185,7 @@ Examples:
         "--provider",
         type=str,
         default="elevenlabs",
-        choices=["elevenlabs", "qwen3", "60db"],
+        choices=["elevenlabs", "qwen3", "60db", "doubao"],
         help="TTS provider (default: elevenlabs)",
     )
 
@@ -681,6 +681,41 @@ def generate_single_audio_60db(
     _apply_pacing_qc(result, script, max_wpm)
     return result
 
+
+def generate_single_audio_doubao(
+    script: str,
+    output_path: Path,
+    speaker: str | None = None,
+    resource_id: str | None = None,
+    speech_rate: int = 0,
+    max_wpm: float | None = None,
+) -> dict:
+    """Generate a single audio file with Doubao / Volcengine Seed-TTS."""
+    from doubao_tts import generate_audio
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        raw = generate_audio(
+            text=script,
+            output_path=output_path,
+            speaker=speaker,
+            resource_id=resource_id,
+            speech_rate=speech_rate,
+        )
+        result = {
+            "success": True,
+            "path": raw["path"],
+            "duration_seconds": raw.get("duration"),
+            "speaker": raw.get("speaker"),
+            "resource_id": raw.get("resource_id"),
+            "character_count": raw.get("chars", len(script)),
+        }
+    except Exception as e:
+        result = {"success": False, "error": str(e), "path": str(output_path)}
+    _apply_pacing_qc(result, script, max_wpm)
+    return result
+
+
 def generate_single_audio_qwen3(
     script: str,
     output_path: Path,
@@ -936,6 +971,13 @@ def process_scene_directory(
                 enhance=enhance,
                 transport=transport,
                 api_key=sixtydb_api_key,
+                max_wpm=max_wpm,
+            )
+        elif provider == "doubao":
+            result = generate_single_audio_doubao(
+                script=s["script"],
+                output_path=s["mp3_file"],
+                speaker=speaker or None,
                 max_wpm=max_wpm,
             )
         else:
@@ -1457,7 +1499,11 @@ def main():
 
     # Generate voiceover
     if not args.json:
-        provider_label = {"qwen3": "Qwen3-TTS", "60db": "60db"}.get(provider, "ElevenLabs")
+        provider_label = {
+            "qwen3": "Qwen3-TTS",
+            "60db": "60db",
+            "doubao": "Doubao",
+        }.get(provider, "ElevenLabs")
         print(f"Generating voiceover ({len(script)} chars, {provider_label})...", file=sys.stderr)
 
     if provider == "qwen3":
@@ -1486,6 +1532,13 @@ def main():
             enhance=args.enhance,
             transport=args.transport,
             api_key=sixtydb_api_key,
+            max_wpm=args.max_wpm,
+        )
+    elif provider == "doubao":
+        result = generate_single_audio_doubao(
+            script=script,
+            output_path=output_path,
+            speaker=args.speaker or None,
             max_wpm=args.max_wpm,
         )
     else:

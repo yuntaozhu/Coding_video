@@ -1,0 +1,14 @@
+{
+  "name": "nordic_minimal",
+  "description": "北欧极简书房：浅桦木与灰白墙，鼠尾草绿点缀",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#F5F5F2",
+    "wall2": "#E5E5DF",
+    "floor": "#D6CFC2",
+    "desk": "#E2D2B8",
+    "accent1": "#6B8E78",
+    "accent2": "#2F3E46",
+    "rug": "#C9C5BA"
+  }
+}

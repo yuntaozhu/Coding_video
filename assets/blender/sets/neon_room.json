@@ -1,0 +1,14 @@
+{
+  "name": "neon_room",
+  "description": "neon 霓虹夜：深蓝墙，荧光粉青点",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#14172E",
+    "wall2": "#0D0F24",
+    "floor": "#232030",
+    "desk": "#2E2A4A",
+    "accent1": "#FF5DA2",
+    "accent2": "#00E5FF",
+    "rug": "#1A1830"
+  }
+}

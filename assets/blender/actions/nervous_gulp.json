@@ -1,0 +1,34 @@
+{
+  "name": "nervous_gulp",
+  "description": "紧张咽口水：担忧神情 + 眼珠微斜 + 咽口水后坚定",
+  "default_dur": 2.2,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "expression",
+      "face": "worried",
+      "dur": 0.25
+    },
+    {
+      "offset": 0.2,
+      "do": "glance",
+      "yaw": 14,
+      "pitch": -4,
+      "dur": 0.4
+    },
+    {
+      "offset": 0.75,
+      "do": "gulp"
+    },
+    {
+      "offset": 1.3,
+      "do": "blink"
+    },
+    {
+      "offset": 1.5,
+      "do": "expression",
+      "face": "determined",
+      "dur": 0.35
+    }
+  ]
+}

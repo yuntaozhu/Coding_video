@@ -1,0 +1,14 @@
+{
+  "name": "ocean_room",
+  "description": "海洋房间：海天蓝墙，白沙点",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#D6EAF8",
+    "wall2": "#B8D8F0",
+    "floor": "#C4A574",
+    "desk": "#9C7552",
+    "accent1": "#1A6FA0",
+    "accent2": "#93C5FD",
+    "rug": "#5B8DB8"
+  }
+}

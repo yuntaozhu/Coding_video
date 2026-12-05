@@ -1,0 +1,30 @@
+{
+  "id": "artist_ruo",
+  "kind": "clay_person",
+  "description": "画家若若：白色T恤，长发，耳环",
+  "seed": 115,
+  "body": {
+    "build": "slim",
+    "skin": "pale"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "hazel",
+    "brows": "thin",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "long",
+    "color": "chestnut"
+  },
+  "clothes": {
+    "top": "tee",
+    "top_color": "#F0F0EC",
+    "pants": "#2E7D5B",
+    "shoes": "#8A5A3C"
+  },
+  "accessories": [
+    "earrings"
+  ]
+}

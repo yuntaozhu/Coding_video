@@ -1,0 +1,13 @@
+{
+  "name": "hall_classic",
+  "description": "经典讲堂：米墙，绿黑板",
+  "kind": "lecture_hall",
+  "palette": {
+    "wall": "#CFC6B2",
+    "wall2": "#BDB29C",
+    "floor": "#6E5540",
+    "desk": "#8A6444",
+    "board": "#2F4A3C",
+    "trim": "#5B3F2A"
+  }
+}

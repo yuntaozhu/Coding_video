@@ -1,0 +1,157 @@
+{
+  "version": 1,
+  "description": "Map scene_plan.look → JS stack example → Blender library presets → Remotion mount. Not a new render_runtime.",
+  "entries": [
+    {
+      "look": "remotion_2d",
+      "js": [
+        "remotion springs",
+        "lib/components",
+        "examples/remotion-lottie",
+        "examples/remotion-gsap",
+        "examples/remotion-anime",
+        "examples/remotion-p5",
+        "examples/remotion-konva",
+        "examples/remotion-zdog",
+        "examples/remotion-two",
+        "examples/remotion-d3",
+        "examples/remotion-paper",
+        "examples/remotion-svg",
+        "examples/remotion-rough"
+      ],
+      "blender": {
+        "sets": ["remotion_handoff_desk", "minimal_white", "gis_sandtable_desk", "hall_classic", "ident_dark_stage"],
+        "cameras": ["remotion_plate_lock", "lockoff_wide", "hud_screen_lock", "gis_aerial_overview", "gis_to_remotion_pull", "board_to_remotion", "mark_plate_lock"],
+        "lighting": ["remotion_match_bone", "flat_ui", "hud_cyan_rim", "chalkboard_rim", "ident_key_hit"],
+        "actions": ["hold_for_matchcut", "point_to_hud", "reveal_board_hold", "mark_present_hold", "chalk_stroke_draw"],
+        "sounds": ["whoosh_to_hud", "radar_blip_soft", "chalk_scratch_soft", "ident_hit_tick"],
+        "props": ["hero_matchcut_slate", "standard_hud_bezel", "standard_chalk_stick", "logo_gloss"]
+      },
+      "mount": "code_motion in Remotion; optional BlenderClip underlay with alpha"
+    },
+    {
+      "look": "remotion_3d",
+      "js": ["examples/remotion-three", "projects/*/remotion CosmosThree"],
+      "blender": {
+        "sets": ["cyber_room", "scifi_bridge", "gis_sandtable_desk"],
+        "cameras": ["orbit_hero_fast", "drone_establish", "gis_to_remotion_pull"],
+        "lighting": ["blue_hour", "vfx_ember_contrast"],
+        "actions": ["eureka_lean_in", "showcase_present"],
+        "sounds": ["ambient_whoosh_calm"]
+      },
+      "mount": "ThreeCanvas in Remotion; Blender for character/volume plates only"
+    },
+    {
+      "look": "babylon_3d",
+      "js": ["examples/remotion-babylon"],
+      "blender": {
+        "sets": ["industrial_fluent_lab"],
+        "cameras": ["product_hero_tight", "turntable_showcase"],
+        "lighting": ["photographer_studio", "clay_clean"],
+        "actions": ["showcase_present"],
+        "sounds": ["shutter_click"]
+      },
+      "mount": "Babylon engine in Remotion; Blender product hero when PBR film grade needed"
+    },
+    {
+      "look": "pixi_2d",
+      "js": ["examples/remotion-pixi", "ChaosWritePixi"],
+      "blender": {
+        "sets": ["anime_classroom", "hall_classic"],
+        "cameras": ["insert_hands", "remotion_plate_lock"],
+        "lighting": ["warm_golden", "remotion_match_bone"],
+        "actions": ["frustrated_desk_tap", "hold_for_matchcut"],
+        "sounds": ["page_turn_soft", "whoosh_to_hud"]
+      },
+      "mount": "Pixi canvas over Remotion slate; Blender chalk/hand inserts then wipe"
+    },
+    {
+      "look": "sim_bake",
+      "js": ["examples/remotion-sim-bake", "bake-converge.mjs"],
+      "blender": {
+        "sets": ["volcanic_rbd_arena", "industrial_fluent_lab"],
+        "cameras": ["vfx_impact_push", "low_hero_dramatic"],
+        "lighting": ["vfx_ember_contrast"],
+        "actions": ["destruction_flinch", "camera_shake_react"],
+        "sounds": ["error_buzz_soft"]
+      },
+      "mount": "Rapier JSON sample in Remotion; Blender RBD only when film debris needed"
+    },
+    {
+      "look": "offline_clip",
+      "js": ["lib/components/BlenderClip.tsx", "examples/blender-in-remotion", "examples/blender-ident"],
+      "blender": {
+        "sets": ["*"],
+        "cameras": ["*"],
+        "lighting": ["*"],
+        "actions": ["*"],
+        "sounds": ["*"]
+      },
+      "mount": "blender_render.py --clips [--alpha] → public/blender + BlenderClip / OffthreadVideo; ident → brands/*/ident"
+    },
+    {
+      "look": "shader_bg",
+      "js": ["examples/remotion-three (shader plane)", "CosmosThree"],
+      "blender": {
+        "sets": ["cyber_room"],
+        "cameras": ["remotion_plate_lock"],
+        "lighting": ["flat_ui"],
+        "actions": ["hold_for_matchcut"],
+        "sounds": ["ambient_whoosh_calm"]
+      },
+      "mount": "Prefer Remotion/Three shader; Blender plate only if volume/fog must be film"
+    },
+    {
+      "look": "audio_bake",
+      "js": ["examples/tone-offline", "tools/audio_features.py", "lib/audio/features.ts"],
+      "blender": {
+        "sets": [],
+        "cameras": [],
+        "lighting": [],
+        "actions": [],
+        "sounds": ["whoosh_to_hud", "notification_ping", "celebrate_fanfare", "radar_blip_soft"]
+      },
+      "mount": "WAV → audio_features / addmusic; Blender sounds_preset for on-set SFX only"
+    }
+  ],
+  "project_hooks": {
+    "gauss-mirror": [
+      {
+        "shot": "s02→s03",
+        "look": "offline_clip → remotion_2d",
+        "js": "examples/remotion-two / remotion-rough (board glyphs) / Fold",
+        "blender": "teacher.json board_to_remotion + chalk_stroke_draw / reveal_board_hold + chalk_scratch_soft"
+      },
+      {
+        "shot": "s04",
+        "look": "pixi_2d",
+        "js": "remotion/src/ChaosWritePixi.tsx",
+        "blender": "classroom slate inserts via teacher/gauss specs"
+      },
+      {
+        "shot": "s09→s10",
+        "look": "offline_clip → remotion_2d",
+        "js": "Main MatchCut",
+        "blender": "cameras remotion_plate_lock + actions hold_for_matchcut + sounds whoosh_to_hud"
+      },
+      {
+        "shot": "s12 / s16",
+        "look": "remotion_2d",
+        "js": "FitReport / TriPane (Konva-ready HUD)",
+        "blender": "lab.json hud_screen_lock + point_to_hud + radar_blip_soft + standard_hud_bezel"
+      },
+      {
+        "shot": "s20",
+        "look": "sim_bake",
+        "js": "ConvergeSim + bake-converge.mjs",
+        "blender": "optional volcanic_rbd_arena if film debris wanted"
+      },
+      {
+        "shot": "s23",
+        "look": "remotion_3d",
+        "js": "CosmosThree",
+        "blender": "gis_aerial_overview → gis_to_remotion_pull optional under Three"
+      }
+    ]
+  }
+}

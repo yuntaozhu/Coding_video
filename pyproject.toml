@@ -7,6 +7,7 @@
 #   uv sync --extra modal        # + Modal CLI for self-hosted cloud GPU fallback
 #   uv sync --extra youtube      # + Google API client for tools/youtube_upload.py / /publish
 #   uv sync --extra mcp          # + FastMCP for tools/video_mcp.py (agents without a shell)
+#   uv sync --extra audio        # + librosa for tools/audio_features.py (per-frame band energy)
 #   uv sync --all-extras         # everything
 #
 # Then run any tool through the project environment:
@@ -70,4 +71,8 @@ youtube = [
     "google-api-python-client>=2.100.0",
     "google-auth-oauthlib>=1.2.0",
     "google-auth-httplib2>=0.2.0",
+]
+# Per-frame band energy and onsets (tools/audio_features.py). Not imported by core tools.
+audio = [
+    "librosa>=0.10.2",
 ]

@@ -1,0 +1,12 @@
+{
+  "name": "cheer_celebrate",
+  "description": "开怀庆祝：露齿笑 + 双臂举起摇摆 + 轻微后仰 + 眨眼收尾",
+  "default_dur": 2.8,
+  "steps": [
+    {"offset": 0.0, "do": "expression", "face": "grin", "dur": 0.25},
+    {"offset": 0.1, "do": "lean", "amount": "back", "dur": 0.4},
+    {"offset": 0.15, "do": "celebrate", "until_offset": 2.4},
+    {"offset": 2.45, "do": "blink"},
+    {"offset": 2.5, "do": "lean", "amount": "none", "dur": 0.3}
+  ]
+}

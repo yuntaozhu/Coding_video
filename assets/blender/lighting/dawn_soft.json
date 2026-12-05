@@ -1,0 +1,8 @@
+{
+  "name": "dawn_soft",
+  "description": "黎明微光：柔和偏暗，清冷过渡",
+  "look": {
+    "exposure": -0.5,
+    "raytracing": false
+  }
+}

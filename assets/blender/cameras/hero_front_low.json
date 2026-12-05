@@ -1,0 +1,11 @@
+{
+  "name": "hero_front_low",
+  "description": "低机位正面英雄镜：28mm 仰拍增强气势",
+  "shot": {
+    "type": "front_wide",
+    "lens": 28,
+    "dist": 2.6,
+    "elev": -5,
+    "push": 0.08
+  }
+}

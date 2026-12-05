@@ -1,0 +1,28 @@
+{
+  "id": "mecha_pilot_kai",
+  "kind": "clay_person",
+  "description": "机甲驾驶员凯：深灰与橙色驾驶服，短发利落，眼神坚定",
+  "seed": 318,
+  "body": {
+    "build": "slim",
+    "skin": "light"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "brown",
+    "brows": "thick",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "short",
+    "color": "dark"
+  },
+  "clothes": {
+    "top": "hoodie",
+    "top_color": "#EA580C",
+    "pants": "#1E293B",
+    "shoes": "#0F172A"
+  },
+  "accessories": []
+}

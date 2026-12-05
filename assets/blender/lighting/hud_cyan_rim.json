@@ -1,0 +1,16 @@
+{
+  "name": "hud_cyan_rim",
+  "description": "HUD 青边光：冷边+暗底，对齐 Konva/赛博屏叠层",
+  "look": {
+    "exposure": -0.85,
+    "raytracing": false
+  },
+  "handoff": {
+    "look": ["remotion_2d", "pixi_2d"],
+    "palette_hint": {
+      "cyan": "#5AB8FF",
+      "gold": "#FFD777",
+      "ink": "#0A1018"
+    }
+  }
+}

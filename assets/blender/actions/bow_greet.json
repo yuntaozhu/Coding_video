@@ -1,0 +1,34 @@
+{
+  "name": "bow_greet",
+  "description": "鞠躬问候：低头前倾，双手下垂，点头",
+  "default_dur": 2.4,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "look",
+      "target": "down",
+      "dur": 0.5
+    },
+    {
+      "offset": 0.1,
+      "do": "lean",
+      "amount": "forward",
+      "dur": 0.6
+    },
+    {
+      "offset": 0.2,
+      "do": "pose",
+      "pose": "down",
+      "dur": 0.7
+    },
+    {
+      "offset": 0.8,
+      "do": "head_bob",
+      "until_offset": 1.8
+    },
+    {
+      "offset": 2.0,
+      "do": "blink"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "standard_plant",
+  "description": "标准道具绿植：50 厘米中景",
+  "prop": {
+    "kind": "model",
+    "size": 0.5
+  }
+}

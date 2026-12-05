@@ -1,0 +1,35 @@
+{
+  "name": "determined_type",
+  "description": "下定决心快打：坚定表情，前倾，快速打字",
+  "default_dur": 2.8,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "expression",
+      "face": "determined",
+      "dur": 0.3
+    },
+    {
+      "offset": 0.05,
+      "do": "lean",
+      "amount": "forward",
+      "dur": 0.45
+    },
+    {
+      "offset": 0.1,
+      "do": "look",
+      "target": "screen",
+      "dur": 0.35
+    },
+    {
+      "offset": 0.2,
+      "do": "type",
+      "speed": "frantic",
+      "until_offset": 2.5
+    },
+    {
+      "offset": 2.6,
+      "do": "blink"
+    }
+  ]
+}

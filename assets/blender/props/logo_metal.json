@@ -1,0 +1,11 @@
+{
+  "name": "logo_metal",
+  "description": "拉丝金属立体标志：厚重质感工业风标识",
+  "prop": {
+    "kind": "logo",
+    "material": "metal",
+    "size": 0.35,
+    "depth": 0.04,
+    "bevel": 0.008
+  }
+}

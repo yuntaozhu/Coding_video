@@ -1,0 +1,13 @@
+{
+  "name": "tech_auditorium",
+  "description": "科技演讲厅：深靛岩板墙配冷银讲台与荧光白板",
+  "kind": "lecture_hall",
+  "palette": {
+    "wall": "#181C26",
+    "wall2": "#222836",
+    "floor": "#141720",
+    "desk": "#30384A",
+    "board": "#E6EEF8",
+    "trim": "#4F8EF7"
+  }
+}

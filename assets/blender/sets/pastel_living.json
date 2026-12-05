@@ -1,0 +1,16 @@
+{
+  "name": "pastel_living",
+  "description": "梦幻客厅：粉雾墙，马卡龙沙发",
+  "kind": "living_room",
+  "palette": {
+    "wall": "#F4E3F2",
+    "wall2": "#E8D0F0",
+    "floor": "#B89B9B",
+    "sofa": "#A0D8EF",
+    "cushion": "#FFB703",
+    "rug": "#F8F0E3",
+    "wood": "#C4A574",
+    "lamp": "#FFE8B1",
+    "window": "#FFF7FA"
+  }
+}

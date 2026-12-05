@@ -1,0 +1,31 @@
+{
+  "id": "musician_qin",
+  "kind": "clay_person",
+  "description": "独立音乐人阿琴：红色长发，纯黑T恤，耳机与耳饰",
+  "seed": 139,
+  "body": {
+    "build": "slim",
+    "skin": "light"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "hazel",
+    "brows": "thin",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "long",
+    "color": "red"
+  },
+  "clothes": {
+    "top": "tee",
+    "top_color": "#1F1F24",
+    "pants": "#2A2A32",
+    "shoes": "#2A2A2E"
+  },
+  "accessories": [
+    "headphones",
+    "earrings"
+  ]
+}

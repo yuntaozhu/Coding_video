@@ -1,0 +1,30 @@
+{
+  "id": "architect_lin",
+  "kind": "clay_person",
+  "description": "建筑师/BIM 工程师：黑短发，深灰衬衫，眼镜（呼应 archipack/Bonsai）",
+  "seed": 402,
+  "body": {
+    "build": "average",
+    "skin": "light"
+  },
+  "face": {
+    "shape": "square",
+    "eyes": "brown",
+    "brows": "medium",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "short",
+    "color": "black"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#3A4A5C",
+    "pants": "#3B3B3F",
+    "shoes": "#252B45"
+  },
+  "accessories": [
+    "glasses"
+  ]
+}

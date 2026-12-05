@@ -1,0 +1,10 @@
+{
+  "name": "insert_hands",
+  "description": "手部插入：敲键特写",
+  "shot": {
+    "type": "insert",
+    "lens": 50,
+    "dist": 1.27,
+    "push": 0.15
+  }
+}

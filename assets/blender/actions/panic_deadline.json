@@ -1,0 +1,41 @@
+{
+  "name": "panic_deadline",
+  "description": "赶工截止焦虑：狂敲键盘 + 冒汗 + 双手抱头颤抖",
+  "default_dur": 3.0,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "expression",
+      "face": "worried",
+      "dur": 0.25
+    },
+    {
+      "offset": 0.1,
+      "do": "type",
+      "speed": "frantic",
+      "until_offset": 1.2
+    },
+    {
+      "offset": 0.4,
+      "do": "sweat",
+      "until_offset": 1.8
+    },
+    {
+      "offset": 1.3,
+      "do": "pose",
+      "pose": "hands_on_head",
+      "dur": 0.45
+    },
+    {
+      "offset": 1.5,
+      "do": "tremble",
+      "until_offset": 2.6
+    },
+    {
+      "offset": 2.65,
+      "do": "pose",
+      "pose": "rest",
+      "dur": 0.35
+    }
+  ]
+}

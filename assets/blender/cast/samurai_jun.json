@@ -1,0 +1,28 @@
+{
+  "id": "samurai_jun",
+  "kind": "clay_person",
+  "description": "武士俊俊：白衬衫，束发，八字胡",
+  "seed": 309,
+  "body": {
+    "build": "slim",
+    "skin": "light"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "brown",
+    "brows": "thin",
+    "nose": "small",
+    "beard": "moustache"
+  },
+  "hair": {
+    "style": "bun",
+    "color": "black"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#F0F0EC",
+    "pants": "#1A1A1A",
+    "shoes": "#1A1A1A"
+  },
+  "accessories": []
+}

@@ -1,0 +1,17 @@
+{
+  "name": "ident_hit_tick",
+  "description": "标识落点轻击：SVG/Paper 描边完成或 ident clap 的短 tick",
+  "event": "hit",
+  "handoff": {
+    "look": ["remotion_2d", "offline_clip", "audio_bake"],
+    "js_examples": ["examples/remotion-svg", "examples/remotion-paper"]
+  },
+  "layers": [
+    {
+      "tones": [1600, 2400],
+      "decay": 0.18,
+      "gain": 0.14,
+      "lowpass": 5000
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "teal_pub",
+  "description": "蓝调酒吧：墨绿墙，铜灯",
+  "kind": "pub",
+  "palette": {
+    "wall": "#D8E8E0",
+    "panel": "#1E4D4A",
+    "floor": "#5B4636",
+    "desk": "#3D3228",
+    "bar": "#2E4B3F",
+    "accent1": "#0E4D5C",
+    "lamp": "#FFC98A",
+    "window": "#FFF0D0"
+  }
+}

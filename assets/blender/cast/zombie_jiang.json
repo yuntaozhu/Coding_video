@@ -1,0 +1,28 @@
+{
+  "id": "zombie_jiang",
+  "kind": "clay_person",
+  "description": "僵尸僵僵：绿灰皮肤，灰T恤，呆滞",
+  "seed": 304,
+  "body": {
+    "build": "slim",
+    "skin": "#A8C686"
+  },
+  "face": {
+    "shape": "round",
+    "eyes": "brown",
+    "brows": "thin",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "tufts",
+    "color": "dark"
+  },
+  "clothes": {
+    "top": "tee",
+    "top_color": "#5E667A",
+    "pants": "#3D3D3D",
+    "shoes": "#1A1A1A"
+  },
+  "accessories": []
+}

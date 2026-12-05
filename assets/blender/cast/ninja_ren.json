@@ -1,0 +1,28 @@
+{
+  "id": "ninja_ren",
+  "kind": "clay_person",
+  "description": "忍者忍忍：全黑卫衣，短发，敏捷",
+  "seed": 307,
+  "body": {
+    "build": "slim",
+    "skin": "tan"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "brown",
+    "brows": "thin",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "short",
+    "color": "black"
+  },
+  "clothes": {
+    "top": "hoodie",
+    "top_color": "#1A1A1A",
+    "pants": "#1A1A1A",
+    "shoes": "#1A1A1A"
+  },
+  "accessories": []
+}

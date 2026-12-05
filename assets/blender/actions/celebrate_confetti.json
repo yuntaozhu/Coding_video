@@ -1,0 +1,38 @@
+{
+  "name": "celebrate_confetti",
+  "description": "撒花庆祝：露齿笑，庆祝动作，彩带落下",
+  "default_dur": 3.2,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "expression",
+      "face": "grin",
+      "dur": 0.3
+    },
+    {
+      "offset": 0.1,
+      "do": "lean",
+      "amount": "back",
+      "dur": 0.4
+    },
+    {
+      "offset": 0.15,
+      "do": "celebrate",
+      "until_offset": 2.6
+    },
+    {
+      "offset": 0.3,
+      "do": "confetti",
+      "count": 40,
+      "colors": [
+        "#FFB703",
+        "#3771E0",
+        "#FFFFFF"
+      ]
+    },
+    {
+      "offset": 2.8,
+      "do": "blink"
+    }
+  ]
+}

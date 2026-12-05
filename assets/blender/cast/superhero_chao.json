@@ -1,0 +1,28 @@
+{
+  "id": "superhero_chao",
+  "kind": "clay_person",
+  "description": "超级英雄超超：红色卫衣，宽肩，短发",
+  "seed": 308,
+  "body": {
+    "build": "broad",
+    "skin": "tan"
+  },
+  "face": {
+    "shape": "square",
+    "eyes": "brown",
+    "brows": "medium",
+    "nose": "round",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "short",
+    "color": "dark"
+  },
+  "clothes": {
+    "top": "hoodie",
+    "top_color": "#B23A48",
+    "pants": "#252B45",
+    "shoes": "#1A1A1A"
+  },
+  "accessories": []
+}

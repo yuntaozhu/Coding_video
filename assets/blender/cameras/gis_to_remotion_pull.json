@@ -1,0 +1,17 @@
+{
+  "name": "gis_to_remotion_pull",
+  "description": "GIS 鸟瞰缓拉：从沙盘俯视拉起，切 Remotion 地图/星空叠层",
+  "shot": {
+    "type": "product",
+    "az": -30,
+    "elev": 42,
+    "lens": 28,
+    "fill": 0.7,
+    "push": -0.35
+  },
+  "handoff": {
+    "look": ["remotion_2d", "remotion_3d"],
+    "js_examples": ["examples/remotion-konva", "examples/remotion-three"],
+    "pair_camera": "gis_aerial_overview"
+  }
+}

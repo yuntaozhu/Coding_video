@@ -1,0 +1,15 @@
+{
+  "name": "pop_in",
+  "description": "放下轻响：圆润弹音",
+  "event": "put_down",
+  "layers": [
+    {
+      "tones": [
+        400,
+        600
+      ],
+      "decay": 0.25,
+      "gain": 0.25
+    }
+  ]
+}

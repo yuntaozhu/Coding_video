@@ -1,0 +1,11 @@
+{
+  "name": "handheld_doc",
+  "description": "手持纪录：略侧纪录感，亲近",
+  "shot": {
+    "type": "medium",
+    "az": 18,
+    "lens": 35,
+    "dist": 2.4,
+    "push": 0.03
+  }
+}

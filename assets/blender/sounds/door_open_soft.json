@@ -1,0 +1,15 @@
+{
+  "name": "door_open_soft",
+  "description": "开门：插销加铰链",
+  "event": "door_open",
+  "layers": [
+    {
+      "tones": [
+        900,
+        300
+      ],
+      "decay": 0.8,
+      "gain": 0.15
+    }
+  ]
+}

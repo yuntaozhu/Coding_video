@@ -1,0 +1,35 @@
+{
+  "name": "warm_farewell",
+  "description": "温暖告别：面带满足微笑 + 舒展致意手势 + 眨眼收尾",
+  "default_dur": 2.4,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "look",
+      "target": "camera",
+      "dur": 0.35
+    },
+    {
+      "offset": 0.1,
+      "do": "expression",
+      "face": "content",
+      "dur": 0.3
+    },
+    {
+      "offset": 0.4,
+      "do": "gesture",
+      "kind": "open",
+      "dur": 1.3
+    },
+    {
+      "offset": 1.2,
+      "do": "expression",
+      "face": "happy",
+      "dur": 0.3
+    },
+    {
+      "offset": 1.9,
+      "do": "blink"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "id": "alien_kema",
+  "kind": "clay_person",
+  "description": "外星人可玛：绿皮肤，光头，衬衫",
+  "seed": 305,
+  "body": {
+    "build": "slim",
+    "skin": "#7FB069"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "brown",
+    "brows": "thin",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "bald",
+    "color": "black"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#93B4F2",
+    "pants": "#252B45",
+    "shoes": "#F0F0EC"
+  },
+  "accessories": []
+}

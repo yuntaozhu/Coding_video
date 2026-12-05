@@ -1,0 +1,8 @@
+{
+  "name": "clay_clean",
+  "description": "素模白棚：均匀中亮平光，关光追加速预览",
+  "look": {
+    "exposure": -0.5,
+    "raytracing": false
+  }
+}

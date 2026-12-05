@@ -69,6 +69,25 @@ No API keys needed. Edit `src/config/sprint-config.ts` to customize content.
 
    Or configure manually: `cp .env.example .env` and edit with your API keys.
 
+## Optional: Cursor Setup
+
+If you use [Cursor](https://cursor.com/) instead of Claude Code, install repo-local skill wrappers and rules:
+
+```bash
+uv run scripts/migrate_to_cursor.py --force
+```
+
+This writes command wrappers into `.cursor/skills/`, the `ai-coding-video` overview skill, always-on routing in
+`.cursor/rules/ai-coding-video.mdc`, and `.cursor/mcp.json.example`. Domain skills stay under `.claude/skills/`
+(not copied). Open this repository in Cursor Agent mode, then ask for a video or name a workflow such as `video`
+or `setup`. See [docs/cursor.md](cursor.md).
+
+To remove the generated Cursor files later:
+
+```bash
+uv run scripts/migrate_to_cursor.py --reset
+```
+
 ## Optional: Codex Setup
 
 If you use Codex instead of Claude Code, install the toolkit's Codex-compatible wrappers and regenerate `AGENTS.md` from `CLAUDE.md`:

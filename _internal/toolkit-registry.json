@@ -21,6 +21,13 @@
       "created": "2025-12-04",
       "updated": "2026-10-28"
     },
+    "render-layers": {
+      "path": ".cursor/skills/render-layers/",
+      "description": "Shot look and JS/Python engine router: Three/R3F, Babylon, Pixi, Rapier bake, Tone offline, Blender/Manim. Bake stateful work, then sample by frame.",
+      "status": "beta",
+      "created": "2026-12-04",
+      "updated": "2026-12-05"
+    },
     "video-design": {
       "path": ".claude/skills/video-design/",
       "description": "Visual design for videos: colour fields by act (two or three, ordered by lightness), one data accent, five type steps, two-line titles, chart and layout rules; a design.md handoff any design source can fill; a contact-sheet critique with a weighted score and caps",
@@ -131,7 +138,7 @@
     },
     "blender": {
       "path": ".claude/skills/blender/",
-      "description": "3D scenes, character acting and product shots from a shot spec, as a film, as clips for any build, or as elements of a Remotion video: spec format, the cast schema (build, face, hair, clothes, accessories, seed, a character file per kit), sets (desk_room, desk, lecture_hall with an optional dressed hall of rows, windows and lights, kitchen with a mug carried by its handle, picked up and drunk from, a lid opened by hand and Claude the CRT, living_room with a sofa, pub with a pint held, let go of and drunk from, a phone held up for a video call with a camera that looks back from it, a finger wag, studio with phone, card and model props), shot types and camera moves (a move from one framing to another, keyed to a walk), acting verbs, narration cues, the check/contact-sheet loop, BlenderClip compositing, brief-to-beats shot grammar, Blender Python vs MCP, Blender 5 gotchas",
+      "description": "3D scenes, character acting and product shots from a shot spec, as a film, as clips for any build, or as elements of a Remotion video: spec format, the cast schema (build, face, hair, clothes, accessories, seed, a character file per kit), reusable libraries under assets/blender (cast 56, actions 40, sets/cameras/props/sounds/lighting presets 22/24/21/22/6, listed by tools/blender_render.py library and adopted by name via preset/palette_preset/sounds_preset/look_preset), external asset library integration (MPFB2/HumGen/MetaHuman characters, Mixamo/Rokoko/Cascadeur mocap, BlenderKit/Poly Haven/Megascans, Botaniq/KitBash3D/Traffiq, via the fitted-model/prop/macro pipeline), sets (desk_room, desk, lecture_hall with an optional dressed hall of rows, windows and lights, kitchen with a mug carried by its handle, picked up and drunk from, a lid opened by hand and Claude the CRT, living_room with a sofa, pub with a pint held, let go of and drunk from, a phone held up for a video call with a camera that looks back from it, a finger wag, studio with phone, card and model props), shot types and camera moves (a move from one framing to another, keyed to a walk), acting verbs, narration cues, the check/contact-sheet loop, BlenderClip compositing, brief-to-beats shot grammar, Blender Python vs MCP, Blender 5 gotchas",
       "status": "beta",
       "created": "2026-11-11"
     }
@@ -424,10 +431,20 @@
     "verify_setup": {
       "path": "tools/verify_setup.py",
       "description": "Verify toolkit setup - check prerequisites, optional components (Blender), cloud GPU, R2, and voice configuration",
-      "usage": "uv run tools/verify_setup.py [--test] [--json]",
+      "usage": "uv run tools/verify_setup.py [--test] [--json] [--ecosystem]",
       "status": "beta",
       "created": "2026-03-23",
-      "updated": "2026-10-12",
+      "updated": "2026-12-01",
+      "category": "setup"
+    },
+    "cursor_ecosystem_doctor": {
+      "path": "tools/cursor_ecosystem_doctor.py",
+      "description": "Check Cursor four-lane add-ons on this machine: sibling clones, .agents skills, .cursor/mcp.json entries, OpenKatana doctor, HyperFrames CLI; never prints secret values",
+      "usage": "uv run tools/cursor_ecosystem_doctor.py [--json]",
+      "status": "beta",
+      "documentation": "docs/cursor-ecosystem-install.md",
+      "created": "2026-12-01",
+      "updated": "2026-12-01",
       "category": "setup"
     },
     "modal_setup": {
@@ -747,6 +764,106 @@
       "status": "beta",
       "created": "2026-11-04",
       "category": "qc"
+    },
+    "pipeline_gate": {
+      "path": "tools/pipeline_gate.py",
+      "description": "OpenMontage-adapted production gates: render_runtime lock, brands/, artifacts/scene_plan.json, slideshow risk (incl. plate_overreliance), visual_mode hints, delivery promise, VO↔scene sync, style playbook, frame purity for Remotion, sim_bake assets, final contact sheet newer than render, loudnorm master before phase complete; writes artifacts/checkpoint_<stage>.json",
+      "usage": "uv run tools/pipeline_gate.py --project projects/my-video --stage compose|qc|complete",
+      "status": "beta",
+      "category": "qc",
+      "requires": "ffprobe for VO duration; lib/production/*",
+      "created": "2026-12-01",
+      "updated": "2026-12-04"
+    },
+    "frame_purity": {
+      "path": "tools/frame_purity.py",
+      "description": "Reject Date.now, performance.now, Math.random, useFrame, and random(null) in a Remotion project's picture source. pipeline_gate runs this when render_runtime is remotion.",
+      "usage": "uv run tools/frame_purity.py --project projects/my-video",
+      "status": "beta",
+      "category": "qc",
+      "created": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "look_crosswalk": {
+      "path": "tools/look_crosswalk.py",
+      "description": "List/validate look ↔ JS example ↔ Blender preset associations (lib/production/look_crosswalk.json).",
+      "usage": "uv run tools/look_crosswalk.py [--check] [--project projects/gauss-mirror] [--json]",
+      "status": "stable"
+    },
+    "render_engines_doctor": {
+      "path": "tools/render_engines_doctor.py",
+      "description": "Advisory readiness for Three/R3F, Babylon, Pixi, Rapier bake, Tone, Lottie, GSAP, p5, anime.js, Blender bpy, and Manim. Maps each stack to a scene_plan look; see also look_crosswalk.",
+      "usage": "uv run tools/render_engines_doctor.py [--project projects/my-video] [--json] [--strict]",
+      "status": "beta",
+      "category": "qc",
+      "created": "2026-12-05",
+      "updated": "2026-12-05"
+    },
+    "audio_features": {
+      "path": "tools/audio_features.py",
+      "description": "Bake per-frame low, mid, and high band energy plus onset times to artifacts/audio_features.json. Requires uv sync --extra audio (librosa).",
+      "usage": "uv run tools/audio_features.py --input music.wav --fps 30 --out projects/my-video/artifacts/audio_features.json",
+      "status": "beta",
+      "category": "audio",
+      "requires": "uv sync --extra audio",
+      "created": "2026-12-04",
+      "updated": "2026-12-04"
+    },
+    "init_pipeline": {
+      "path": "tools/init_pipeline.py",
+      "description": "Scaffold pipeline.yaml, artifacts/scene_plan.json stub, lock render_runtime/playbook/promise on project.json, append decision_log; --def teacher-explainer|clean-explainer|screen-demo|hybrid|documentary-stills|whiteboard-explainer",
+      "usage": "uv run tools/init_pipeline.py --project projects/my-video --def teacher-explainer",
+      "status": "beta",
+      "category": "project",
+      "created": "2026-12-02",
+      "updated": "2026-12-02"
+    },
+    "motion_to_scene_plan": {
+      "path": "tools/motion_to_scene_plan.py",
+      "description": "Parse MOTION.md beats + measured public/audio sN.* into artifacts/scene_plan.json (--apply to write)",
+      "usage": "uv run tools/motion_to_scene_plan.py --project projects/my-video --apply",
+      "status": "beta",
+      "category": "project",
+      "requires": "ffprobe for VO durations",
+      "created": "2026-12-02",
+      "updated": "2026-12-02"
+    },
+    "asset_manifest_check": {
+      "path": "tools/asset_manifest_check.py",
+      "description": "Verify named documentary/image pack files listed in artifacts/asset_manifest.json exist on disk",
+      "usage": "uv run tools/asset_manifest_check.py --project projects/my-doc",
+      "status": "beta",
+      "category": "qc",
+      "created": "2026-12-02",
+      "updated": "2026-12-02"
+    },
+    "documentary_pack": {
+      "path": "tools/documentary_pack.py",
+      "description": "YouTube documentary-autopilot helpers: topics, research_brief stub, asset_manifest from VOICEOVER-SCRIPT.md cues, readiness status",
+      "usage": "uv run tools/documentary_pack.py topics|research|assets|status --project projects/my-doc [--topic …] [--apply]",
+      "status": "beta",
+      "category": "project",
+      "created": "2026-12-02",
+      "updated": "2026-12-02"
+    },
+    "chunk_concat": {
+      "path": "tools/chunk_concat.py",
+      "description": "FFmpeg concat of ≤120s documentary part renders into a master mp4",
+      "usage": "uv run tools/chunk_concat.py --parts out/part01.mp4 out/part02.mp4 --out out/storyfilm.mp4",
+      "status": "beta",
+      "category": "ffmpeg",
+      "requires": "ffmpeg",
+      "created": "2026-12-02",
+      "updated": "2026-12-02"
+    },
+    "archive_still_pack": {
+      "path": "tools/archive_still_pack.py",
+      "description": "From asset_manifest search terms, write Wikimedia/Archive/Europeana/Openverse hunt URLs (artifacts/archive_hunt.md); human downloads only",
+      "usage": "uv run tools/archive_still_pack.py --project projects/my-doc --apply",
+      "status": "beta",
+      "category": "project",
+      "created": "2026-12-02",
+      "updated": "2026-12-02"
     },
     "align_captions": {
       "path": "tools/align_captions.py",
@@ -1575,6 +1692,28 @@
       "note": "The compositor tools/video_job.py drives; jobs copy it into jobs/<id>/project/",
       "agentSupport": "job"
     },
+    "documentary-stills": {
+      "path": "templates/documentary-stills/",
+      "description": "Faceless documentary from researched stills + VO; Ken Burns moviepy compose; research_brief + asset_manifest required (YouTube P3foBOgR3EQ route)",
+      "stack": "python-moviepy",
+      "status": "beta",
+      "created": "2026-12-02",
+      "updated": "2026-12-02",
+      "skill": "documentary-bridge",
+      "pipelineDef": "documentary-stills",
+      "agentSupport": "session"
+    },
+    "whiteboard-explainer": {
+      "path": "templates/whiteboard-explainer/",
+      "description": "Whiteboard / kinetic diagram explainer shorts; PIL write-on boards with optional Manim overrides (YouTube g0x8YZQsgJY route)",
+      "stack": "python-moviepy",
+      "status": "beta",
+      "created": "2026-12-02",
+      "updated": "2026-12-02",
+      "skill": "whiteboard-bridge",
+      "pipelineDef": "whiteboard-explainer",
+      "agentSupport": "session"
+    },
     "ds-release-notes": {
       "path": "templates/ds-release-notes/",
       "description": "Synthetic release-notes video for Digital Samba: room, dashboard and account-center screens rebuilt from source, scripted cursor and camera (Stage), sentence-level cloned narration picked by pace and pitch, an optional Blender card for one item. Ships as the release 650 build",
@@ -1799,6 +1938,13 @@
       "created": "2026-02-19",
       "updated": "2026-02-19"
     },
+    "audioFeatures": {
+      "path": "lib/audio/features.ts",
+      "description": "energyAt() reads a baked audio_features.json row for the current frame. Missing data stays silent. Does not decode audio during render.",
+      "status": "beta",
+      "created": "2026-12-04",
+      "updated": "2026-12-04"
+    },
     "Terminal": {
       "path": "lib/components/Terminal.tsx",
       "description": "Terminal window that types commands and prints output (ok, error, dim), plus select menus, each line on a narration cue; scrolls once full, blinking prompt at the end. terminalTheme(brand) reads a brand's colors.terminal block; typedUntil() gives the frame a command finishes typing. For CLI and Claude Code demos, nothing screen-recorded",
@@ -1853,6 +1999,159 @@
       "complexity": "beginner",
       "created": "2026-02-24"
     },
+    "remotion-three": {
+      "path": "examples/remotion-three/",
+      "description": "3s Remotion shot (look remotion_3d): Three.js + R3F/drei, troika Chinese title, Bloom, frame-driven grid shader. Dependencies stay in this example.",
+      "template": null,
+      "stack": "remotion",
+      "complexity": "intermediate",
+      "created": "2026-12-04",
+      "updated": "2026-12-05"
+    },
+    "remotion-babylon": {
+      "path": "examples/remotion-babylon/",
+      "description": "3s Remotion shot (look babylon_3d): Babylon.js PBR sphere, frame-driven orbit, no runRenderLoop motion. Dependencies stay in this example.",
+      "template": null,
+      "stack": "remotion",
+      "complexity": "intermediate",
+      "created": "2026-12-05",
+      "updated": "2026-12-05"
+    },
+    "remotion-pixi": {
+      "path": "examples/remotion-pixi/",
+      "description": "3s Remotion shot (look pixi_2d): PixiJS seeded particle field driven by useCurrentFrame.",
+      "template": null,
+      "stack": "remotion",
+      "complexity": "intermediate",
+      "created": "2026-12-05",
+      "updated": "2026-12-05"
+    },
+    "remotion-sim-bake": {
+      "path": "examples/remotion-sim-bake/",
+      "description": "Rapier offline bake (npm run bake → public/sim.json) then Remotion samples poses (look sim_bake).",
+      "template": null,
+      "stack": "remotion",
+      "complexity": "intermediate",
+      "created": "2026-12-05",
+      "updated": "2026-12-05"
+    },
+    "tone-offline": {
+      "path": "examples/tone-offline/",
+      "description": "Offline kick/pad WAV bake (npm run bake via OfflineAudioContext; bake-browser.html for Tone.Offline). Mix with addmusic or analyse with audio_features. Not live Transport in Remotion.",
+      "template": null,
+      "stack": "node",
+      "complexity": "beginner",
+      "created": "2026-12-05",
+      "updated": "2026-12-05"
+    },
+    "remotion-lottie": {
+      "path": "examples/remotion-lottie/",
+      "description": "3s Remotion shot (look remotion_2d): @remotion/lottie with a local Bodymovin mark.",
+      "template": null,
+      "stack": "remotion",
+      "complexity": "beginner",
+      "created": "2026-12-05",
+      "updated": "2026-12-05"
+    },
+    "remotion-gsap": {
+      "path": "examples/remotion-gsap/",
+      "description": "3s Remotion shot (look remotion_2d): GSAP timeline seeked from useCurrentFrame (no ticker/play).",
+      "template": null,
+      "stack": "remotion",
+      "complexity": "beginner",
+      "created": "2026-12-05",
+      "updated": "2026-12-05"
+    },
+    "remotion-p5": {
+      "path": "examples/remotion-p5/",
+      "description": "3s Remotion shot (look remotion_2d): p5.js sketch redrawn from useCurrentFrame.",
+      "template": null,
+      "stack": "remotion",
+      "complexity": "beginner",
+      "created": "2026-12-05",
+      "updated": "2026-12-05"
+    },
+    "remotion-anime": {
+      "path": "examples/remotion-anime/",
+      "description": "3s Remotion shot (look remotion_2d): anime.js timeline seeked in ms from useCurrentFrame.",
+      "template": null,
+      "stack": "remotion",
+      "complexity": "beginner",
+      "created": "2026-12-05",
+      "updated": "2026-12-05"
+    },
+    "blender-remotion-handoff": {
+      "path": "examples/blender-remotion-handoff/",
+      "description": "Recipe linking Blender handoff presets (remotion_plate_lock, hold_for_matchcut, hud_screen_lock, gis_*, …) to Remotion JS looks via look_crosswalk.json.",
+      "template": null,
+      "stack": "blender+remotion",
+      "complexity": "beginner",
+      "created": "2026-12-05",
+      "updated": "2026-12-05"
+    },
+    "remotion-konva": {
+      "path": "examples/remotion-konva/",
+      "description": "3s Remotion shot (look remotion_2d): Konva HUD radar overlay driven by useCurrentFrame.",
+      "template": null,
+      "stack": "remotion",
+      "complexity": "beginner",
+      "created": "2026-12-05",
+      "updated": "2026-12-05"
+    },
+    "remotion-zdog": {
+      "path": "examples/remotion-zdog/",
+      "description": "3s Remotion shot (look remotion_2d): Zdog pseudo-3D box rotated from useCurrentFrame.",
+      "template": null,
+      "stack": "remotion",
+      "complexity": "beginner",
+      "created": "2026-12-05",
+      "updated": "2026-12-05"
+    },
+    "remotion-two": {
+      "path": "examples/remotion-two/",
+      "description": "3s Remotion shot (look remotion_2d): Two.js vector chalkboard arcs driven by useCurrentFrame.",
+      "template": null,
+      "stack": "remotion",
+      "complexity": "beginner",
+      "created": "2026-12-05",
+      "updated": "2026-12-05"
+    },
+    "remotion-d3": {
+      "path": "examples/remotion-d3/",
+      "description": "3s Remotion shot (look remotion_2d): D3 scales + SVG path grown from useCurrentFrame.",
+      "template": null,
+      "stack": "remotion",
+      "complexity": "beginner",
+      "created": "2026-12-05",
+      "updated": "2026-12-05"
+    },
+    "remotion-paper": {
+      "path": "examples/remotion-paper/",
+      "description": "3s Remotion shot (look remotion_2d): Paper.js bezier stroke driven by useCurrentFrame.",
+      "template": null,
+      "stack": "remotion",
+      "complexity": "beginner",
+      "created": "2026-12-05",
+      "updated": "2026-12-05"
+    },
+    "remotion-svg": {
+      "path": "examples/remotion-svg/",
+      "description": "3s Remotion shot (look remotion_2d): @svgdotjs/svg.js flat mark posed from useCurrentFrame.",
+      "template": null,
+      "stack": "remotion",
+      "complexity": "beginner",
+      "created": "2026-12-05",
+      "updated": "2026-12-05"
+    },
+    "remotion-rough": {
+      "path": "examples/remotion-rough/",
+      "description": "3s Remotion shot (look remotion_2d): rough.js chalk strokes seeded from useCurrentFrame.",
+      "template": null,
+      "stack": "remotion",
+      "complexity": "beginner",
+      "created": "2026-12-05",
+      "updated": "2026-12-05"
+    },
     "digital-samba-skill-demo": {
       "path": "examples/digital-samba-skill-demo/",
       "description": "Marketing video for Claude Code skill",
@@ -1875,6 +2174,15 @@
       "demo": "https://demos.digitalsamba.com/video/the-space-between.mp4",
       "created": "2026-03-15",
       "showcaseOnly": true
+    },
+    "youtube-routes-smoke": {
+      "path": "examples/youtube-routes-smoke/",
+      "description": "Smoke for documentary-stills + whiteboard-explainer (Ken Burns / PIL boards); run smoke.py",
+      "template": "documentary-stills",
+      "complexity": "beginner",
+      "stack": "python-moviepy",
+      "created": "2026-12-02",
+      "updated": "2026-12-02"
     },
     "quick-spot": {
       "path": "examples/quick-spot/",

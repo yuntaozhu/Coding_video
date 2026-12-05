@@ -1,0 +1,8 @@
+{
+  "name": "standard_terrain_chunk",
+  "description": "标准地形沙盘模型：80 厘米（呼应 ANT Landscape/BlenderGIS）",
+  "prop": {
+    "kind": "model",
+    "size": 0.8
+  }
+}

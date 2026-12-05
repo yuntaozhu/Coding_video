@@ -1,0 +1,8 @@
+{
+  "name": "background_window_frame",
+  "description": "远景窗框结构：1.2 米",
+  "prop": {
+    "kind": "model",
+    "size": 1.2
+  }
+}

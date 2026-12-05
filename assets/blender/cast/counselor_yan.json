@@ -1,0 +1,31 @@
+{
+  "id": "counselor_yan",
+  "kind": "clay_person",
+  "description": "升学顾问颜老师：棕色波波头，鼠尾草绿衬衫，眼镜耳饰",
+  "seed": 134,
+  "body": {
+    "build": "average",
+    "skin": "light"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "brown",
+    "brows": "thin",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "bob",
+    "color": "brown"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#3E6B5C",
+    "pants": "#2F3640",
+    "shoes": "#F0F0EC"
+  },
+  "accessories": [
+    "glasses",
+    "earrings"
+  ]
+}

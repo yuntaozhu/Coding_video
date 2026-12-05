@@ -1,0 +1,14 @@
+{
+  "name": "switch_soft",
+  "description": "开关：短硬点击",
+  "event": "switch",
+  "layers": [
+    {
+      "tones": [
+        2400
+      ],
+      "decay": 0.06,
+      "gain": 0.25
+    }
+  ]
+}

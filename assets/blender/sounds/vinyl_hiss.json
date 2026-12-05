@@ -1,0 +1,15 @@
+{
+  "name": "vinyl_hiss",
+  "description": "唱片底噪：低通高频",
+  "event": "whoosh",
+  "layers": [
+    {
+      "tones": [
+        7000
+      ],
+      "decay": 1.0,
+      "gain": 0.05,
+      "lowpass": 1000
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "chair_soft",
+  "description": "椅子响：摩擦短音",
+  "event": "chair",
+  "layers": [
+    {
+      "tones": [
+        280,
+        340
+      ],
+      "decay": 0.4,
+      "gain": 0.15
+    }
+  ]
+}

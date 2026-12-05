@@ -25,7 +25,8 @@ templates, components, their status) in [`toolkit-registry.json`](toolkit-regist
 | Tutorials for a product: a `screen` scene kind in the `howto` template, `Stage` changes, a brand's house style | `feat/howto-screens` | Built on a sample tutorial series, with an example screen and the series' scripts brought in; waiting on review |
 | Thai explainers: a script skill and a `font` and caption language for `concept-explainer-short` | #253 | Split requested |
 | Kit design layer (fonts, layouts, motif, logo) | #188 | Parked draft |
-| Working in other coding agents | #240 | Discussion. The name stays; first step is the same brief in Claude Code and Codex, compared |
+| Working in other coding agents | #240 | Name stays. Cursor migration ships (`scripts/migrate_to_cursor.py`, `docs/cursor.md`); same-brief Claude Code vs Codex comparison still open |
+| Cursor four-lane ecosystem (OpenMotion Studio, video-use, Timeline MCP bridges) | `docs/cursor-ecosystem.md`, `.cursor/skills/*-bridge` | Bridges + siblings + MCP wired; `cursor_ecosystem_doctor.py` green on required checks; tanqi story proof deferred |
 
 ---
 
@@ -78,7 +79,7 @@ Roughly in priority order within each group. Each item is sized to one session o
 - [ ] **`video_job.py wait`:** block for a few minutes streaming stage lines, for agents with a per-call time limit.
 - [ ] **Release-notes jobs.** A `ds-release-notes` path in `video_job.py`: scenes as "screen, action, target,
   narration" over the template's screen kits. Build it once a few hand-made release briefs show which scenes recur.
-- [ ] **Other coding agents (#240).** Run one brief through Claude Code and Codex and write down what differs.
+- [ ] **Other coding agents (#240).** Cursor migration is in (`migrate_to_cursor.py`). Still open: run one brief through Claude Code and Codex and write down what differs.
 
 ### 3D with Blender (optional)
 

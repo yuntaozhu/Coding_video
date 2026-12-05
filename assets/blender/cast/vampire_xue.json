@@ -1,0 +1,28 @@
+{
+  "id": "vampire_xue",
+  "kind": "clay_person",
+  "description": "吸血鬼雪雪：血红眼，黑长发，白皮肤，黑卫衣",
+  "seed": 303,
+  "body": {
+    "build": "slim",
+    "skin": "#E8DCC8"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "#C62828",
+    "brows": "thin",
+    "nose": "long",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "long",
+    "color": "black"
+  },
+  "clothes": {
+    "top": "hoodie",
+    "top_color": "#1A1A1A",
+    "pants": "#1A1A1A",
+    "shoes": "#1A1A1A"
+  },
+  "accessories": []
+}

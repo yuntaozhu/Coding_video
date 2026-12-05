@@ -1,0 +1,10 @@
+{
+  "name": "push_tension",
+  "description": "推近紧张：从屏幕推向人物",
+  "shot": {
+    "type": "push_in",
+    "lens": 28,
+    "dist": 2.6,
+    "elev": 20
+  }
+}

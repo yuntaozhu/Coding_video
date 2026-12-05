@@ -1,0 +1,8 @@
+{
+  "name": "card_ui",
+  "description": "浮动卡片：放界面截图或场景",
+  "prop": {
+    "kind": "card",
+    "width": 0.7
+  }
+}

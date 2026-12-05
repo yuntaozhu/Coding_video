@@ -1,0 +1,12 @@
+{
+  "name": "turntable_showcase",
+  "description": "标准转台环绕展示：50mm 均衡透视大弧环绕，适合道具与模型展示",
+  "shot": {
+    "type": "orbit",
+    "az": -60,
+    "az_to": 60,
+    "elev": 14,
+    "lens": 50,
+    "fill": 0.72
+  }
+}

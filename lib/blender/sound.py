@@ -147,6 +147,8 @@ def play_layers(mix, layers, t, until=None, cache={}):
             xs = tones(layer["tones"], length, float(layer.get("attack", 0.005)), float(layer.get("decay", 0.5)),
                        float(layer.get("hold", 0.0)), float(layer.get("beat", 0.0)),
                        None if until is None else until - t)
+            if layer.get("lowpass"):
+                xs = lowpass(xs, float(layer["lowpass"]))
             mix.add_samples(t, xs, gain)
 
 

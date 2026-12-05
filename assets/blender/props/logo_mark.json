@@ -1,0 +1,11 @@
+{
+  "name": "logo_mark",
+  "description": "标志立体字：缎面材质",
+  "prop": {
+    "kind": "logo",
+    "material": "satin",
+    "size": 0.35,
+    "depth": 0.04,
+    "bevel": 0.01
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "chair_model",
+  "description": "椅子模型：90厘米展示",
+  "prop": {
+    "kind": "model",
+    "size": 0.9
+  }
+}

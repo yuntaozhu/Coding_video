@@ -1,0 +1,8 @@
+{
+  "name": "book_model",
+  "description": "书模型：25厘米展示",
+  "prop": {
+    "kind": "model",
+    "size": 0.25
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "name": "noir",
+  "description": "黑色电影：曝光最暗，开光追",
+  "look": {
+    "exposure": -1.8,
+    "raytracing": true
+  }
+}

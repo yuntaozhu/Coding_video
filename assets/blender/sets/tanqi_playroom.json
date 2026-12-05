@@ -1,0 +1,14 @@
+{
+  "name": "tanqi_playroom",
+  "description": "探奇科学屋：暖米白配珊瑚橙与薄荷青科学角",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#F5EFE6",
+    "wall2": "#EAE0D0",
+    "floor": "#C89F74",
+    "desk": "#D9B382",
+    "accent1": "#E86A4A",
+    "accent2": "#3FA796",
+    "rug": "#F2C572"
+  }
+}

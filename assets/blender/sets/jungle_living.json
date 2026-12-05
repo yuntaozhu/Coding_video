@@ -1,0 +1,16 @@
+{
+  "name": "jungle_living",
+  "description": "丛林客厅：藤绿墙，莎莎沙发",
+  "kind": "living_room",
+  "palette": {
+    "wall": "#D9E4C5",
+    "wall2": "#C4D6A8",
+    "floor": "#6E5540",
+    "sofa": "#4E6B3A",
+    "cushion": "#E85D04",
+    "rug": "#8A9A5B",
+    "wood": "#5B4636",
+    "lamp": "#FFE8B1",
+    "window": "#FFF7D0"
+  }
+}

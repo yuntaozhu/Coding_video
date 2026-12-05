@@ -1,0 +1,14 @@
+{
+  "name": "alpine_gis_terrain",
+  "description": "地理高程山体：岩石灰与冰川蓝点缀（呼应 BlenderGIS/ANT Landscape）",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#D6DEE5",
+    "wall2": "#B8C5D0",
+    "floor": "#6B7278",
+    "desk": "#5A534C",
+    "accent1": "#3A7CA5",
+    "accent2": "#81C3D7",
+    "rug": "#4D575E"
+  }
+}

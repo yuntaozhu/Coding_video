@@ -1,0 +1,16 @@
+{
+  "name": "living_warm",
+  "description": "暖色客厅：米墙，绿沙发",
+  "kind": "living_room",
+  "palette": {
+    "wall": "#C7B9A6",
+    "wall2": "#B7A893",
+    "floor": "#7A5B45",
+    "sofa": "#4F6F73",
+    "cushion": "#C9773F",
+    "rug": "#A9967C",
+    "wood": "#7A5236",
+    "lamp": "#FFC486",
+    "window": "#FFF1D6"
+  }
+}

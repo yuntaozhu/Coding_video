@@ -1,0 +1,39 @@
+{
+  "name": "hold_for_matchcut",
+  "description": "匹配转场定格：看道具→微顿→持姿留给 Remotion 溶入（石板→机柜等）",
+  "default_dur": 2.0,
+  "handoff": {
+    "look": ["offline_clip", "remotion_2d", "pixi_2d"],
+    "next_js": "MatchCut / AbsoluteFill wipe"
+  },
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "look",
+      "target": "down",
+      "dur": 0.35
+    },
+    {
+      "offset": 0.3,
+      "do": "expression",
+      "face": "neutral",
+      "dur": 0.4
+    },
+    {
+      "offset": 0.5,
+      "do": "lean",
+      "amount": "none",
+      "dur": 0.3
+    },
+    {
+      "offset": 0.9,
+      "do": "look",
+      "target": "ahead",
+      "dur": 0.5
+    },
+    {
+      "offset": 1.5,
+      "do": "blink"
+    }
+  ]
+}

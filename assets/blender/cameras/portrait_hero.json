@@ -1,0 +1,10 @@
+{
+  "name": "portrait_hero",
+  "description": "人像主视觉：长焦压缩",
+  "shot": {
+    "type": "closeup",
+    "lens": 85,
+    "dist": 2.6,
+    "push": 0.1
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "grandpa_yuan",
+  "kind": "clay_person",
+  "description": "爷爷源源：光头，八字胡，灰色衬衫，眼镜",
+  "seed": 111,
+  "body": {
+    "build": "slim",
+    "skin": "tan"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "brown",
+    "brows": "thin",
+    "nose": "long",
+    "beard": "moustache"
+  },
+  "hair": {
+    "style": "bald",
+    "color": "white"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#8A8F98",
+    "pants": "#3D3D3D",
+    "shoes": "#1A1A1A"
+  },
+  "accessories": [
+    "glasses"
+  ]
+}

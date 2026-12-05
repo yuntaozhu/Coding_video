@@ -169,7 +169,7 @@ def build(args) -> dict:
     duration = duration_of(video)
 
     scripts = scene_scripts(Path(args.scenes) if args.scenes else project / "public" / "audio" / "scenes")
-    scene_words = [spoken_text(p.read_text(encoding="utf-8")).split() for p in scripts]
+    scene_words = [cap.tokenize_script(spoken_text(p.read_text(encoding="utf-8"))) for p in scripts]
     all_words = [w for ws in scene_words for w in ws]
 
     saved = out_dir / ("video" + cap.SUFFIX)

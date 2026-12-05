@@ -1,0 +1,30 @@
+{
+  "id": "cyber_runner_z",
+  "kind": "clay_person",
+  "description": "赛博跑者零号：荧光青短发，深蓝夜行卫衣，未来感配色",
+  "seed": 141,
+  "body": {
+    "build": "slim",
+    "skin": "#C99E82"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "blue",
+    "brows": "thin",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "short",
+    "color": "#00E5FF"
+  },
+  "clothes": {
+    "top": "hoodie",
+    "top_color": "#141A29",
+    "pants": "#1A2236",
+    "shoes": "#00B4D8"
+  },
+  "accessories": [
+    "headphones"
+  ]
+}

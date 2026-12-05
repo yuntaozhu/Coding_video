@@ -1,0 +1,16 @@
+{
+  "name": "kitchen_homey",
+  "description": "家常厨房：绿橱柜，暖灯",
+  "kind": "kitchen",
+  "palette": {
+    "wall": "#C9BBA3",
+    "wall2": "#B4A68E",
+    "floor": "#6B5443",
+    "desk": "#9A7550",
+    "units": "#4E6B66",
+    "worktop": "#D9D2C3",
+    "accent1": "#B5562F",
+    "night": "#0E1A2C",
+    "lamp": "#FFC98A"
+  }
+}

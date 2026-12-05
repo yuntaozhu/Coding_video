@@ -1,0 +1,28 @@
+{
+  "id": "dwarf_ben",
+  "kind": "clay_person",
+  "description": "矮人本本：棕发满胡，橙色T恤，宽肩",
+  "seed": 302,
+  "body": {
+    "build": "broad",
+    "skin": "tan"
+  },
+  "face": {
+    "shape": "round",
+    "eyes": "brown",
+    "brows": "thick",
+    "nose": "round",
+    "beard": "full"
+  },
+  "hair": {
+    "style": "tufts",
+    "color": "red"
+  },
+  "clothes": {
+    "top": "tee",
+    "top_color": "#E85D04",
+    "pants": "#5B4636",
+    "shoes": "#3D3D3D"
+  },
+  "accessories": []
+}

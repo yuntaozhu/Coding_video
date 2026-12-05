@@ -1,0 +1,49 @@
+{
+  "spelling": "zh-CN",
+  "sources": [
+    "brands/shixing/copy.md",
+    "brands/shixing/brand.json"
+  ],
+  "names": [
+    {
+      "avoid": "拾心学堂",
+      "use": "拾心教育",
+      "why": "copy.md: 统一称「拾心教育」，勿写「拾心学堂」混称"
+    },
+    {
+      "avoid": "拾心学院",
+      "use": "拾心教育",
+      "why": "copy.md: 品牌全称为「拾心教育」"
+    }
+  ],
+  "prefer": [
+    {
+      "avoid": "有温度有力量有质量",
+      "use": "有温度 · 有力量 · 有质量",
+      "level": "check",
+      "why": "copy.md: 书面标语建议用间隔号分隔；旁白读音场景可忽略"
+    }
+  ],
+  "avoid": [
+    {
+      "phrase": "保录取",
+      "why": "教育合规与可信度风险：避免绝对化升学承诺"
+    },
+    {
+      "phrase": "百分之百录取",
+      "why": "教育合规与可信度风险：避免绝对化升学承诺"
+    },
+    {
+      "phrase": "最强师资",
+      "why": "copy.md: 避免营销空话"
+    },
+    {
+      "phrase": "赋能",
+      "why": "copy.md: 避免营销空话与 AI 套话"
+    },
+    {
+      "phrase": "重磅推出",
+      "why": "copy.md: 避免营销空话"
+    }
+  ]
+}

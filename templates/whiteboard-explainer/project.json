@@ -1,0 +1,8 @@
+{
+  "name": "whiteboard-explainer",
+  "phase": "planning",
+  "template": "whiteboard-explainer",
+  "render_runtime": "ffmpeg",
+  "delivery_promise": "data_explainer",
+  "style_playbook": "whiteboard-explainer"
+}

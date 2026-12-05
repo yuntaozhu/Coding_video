@@ -1,0 +1,31 @@
+{
+  "id": "programmer_linus",
+  "kind": "clay_person",
+  "description": "极客程序员林纳：凌乱黑发，深灰极客T恤，耳机加眼镜",
+  "seed": 136,
+  "body": {
+    "build": "slim",
+    "skin": "pale"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "grey",
+    "brows": "medium",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "tufts",
+    "color": "black"
+  },
+  "clothes": {
+    "top": "tee",
+    "top_color": "#2D313A",
+    "pants": "#1E2229",
+    "shoes": "#3B3B3F"
+  },
+  "accessories": [
+    "glasses",
+    "headphones"
+  ]
+}

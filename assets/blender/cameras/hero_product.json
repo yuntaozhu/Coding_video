@@ -1,0 +1,11 @@
+{
+  "name": "hero_product",
+  "description": "产品主视觉：大占比，微推近",
+  "shot": {
+    "type": "product",
+    "fill": 0.85,
+    "lens": 55,
+    "az": -20,
+    "elev": 10
+  }
+}

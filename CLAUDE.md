@@ -213,8 +213,15 @@ subjects. Old text is fixed when it's next touched. Web pages also go through ta
 9. **Iterate** - Adjust timing, content, styling with Claude Code
 10. **QC** - `uv run tools/qc.py --project projects/my-video` before rendering
 11. **Render** - `npm run render`, then `qc.py --render out/video.mp4 [--fix]` for loudness
-12. **Thumbnail** - Run `/thumbnail` for a 1280×720 Ideogram 4 thumbnail (hook phrase + brand colours)
-13. **Publish** - Run `/publish` to upload the render to YouTube (metadata and thumbnail auto-filled from `project.json`)
+12. **Production gate (OpenMontage-adapted)** - Story/session projects: scaffold with `uv run tools/init_pipeline.py --project projects/<name> --def teacher-explainer` (or `clean-explainer` / `screen-demo` / `hybrid` / `documentary-stills` / `whiteboard-explainer`). Before compose and before `phase: complete`:
+ ```bash
+ uv run tools/pipeline_gate.py --project projects/<name> --stage compose
+ uv run tools/contact_sheet.py out/storyfilm.mp4
+ uv run tools/pipeline_gate.py --project projects/<name> --stage complete
+ ```
+ See `docs/project-pipeline.md` and `.cursor/skills/openmontage-patterns`. Remotion films: keep Studio open, one motion tweak per turn (`remotion-iteration-protocol.md`), tag `visual_mode` (`code_motion` / `generated_plate` / `hybrid`).
+13. **Thumbnail** - Run `/thumbnail` for a 1280×720 Ideogram 4 thumbnail (hook phrase + brand colours)
+14. **Publish** - Run `/publish` to upload the render to YouTube (metadata and thumbnail auto-filled from `project.json`)
 
 ## Project Lifecycle
 

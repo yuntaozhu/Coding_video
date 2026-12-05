@@ -1,0 +1,14 @@
+{
+  "name": "alpine_meadow_scatter",
+  "description": "高山草甸生态：晴空浅蓝墙面，草绿与暖木点缀（呼应 GScatter/True-Terrain）",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#DCEAF2",
+    "wall2": "#C4DCEB",
+    "floor": "#5F7A4D",
+    "desk": "#8B6F4E",
+    "accent1": "#4E8C45",
+    "accent2": "#E9C46A",
+    "rug": "#6F8B58"
+  }
+}

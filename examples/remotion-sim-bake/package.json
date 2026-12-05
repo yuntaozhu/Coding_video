@@ -1,0 +1,23 @@
+{
+  "name": "remotion-sim-bake",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Rapier offline bake → sim.json → Remotion samples poses (look: sim_bake)",
+  "scripts": {
+    "bake": "node bake.mjs",
+    "studio": "npm run bake && remotion studio",
+    "render": "npm run bake && remotion render src/index.ts SimShot out/video.mp4",
+    "upgrade": "remotion upgrade"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.14.0",
+    "@remotion/cli": "4.0.544",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "remotion": "4.0.544"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "typescript": "^5.0.0"
+  }
+}

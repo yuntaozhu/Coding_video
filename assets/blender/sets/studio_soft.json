@@ -1,0 +1,14 @@
+{
+  "name": "studio_soft",
+  "description": "浅灰影棚：白墙，品牌蓝点缀",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#F1F2F4",
+    "wall2": "#E3E5EA",
+    "floor": "#C9BBA3",
+    "desk": "#9A7550",
+    "accent1": "#3771E0",
+    "accent2": "#93B4F2",
+    "rug": "#B7A893"
+  }
+}

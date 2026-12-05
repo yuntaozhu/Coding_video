@@ -1,0 +1,62 @@
+# Default playbook for clay / desk teacher films (shixing, tanqi-planet class).
+identity:
+  name: "Teacher Explainer"
+  category: clay
+  mood: warm, clear, human
+  pace: deliberate
+  best_for: "Education story films, desk-room clay, brand explainers with VO"
+
+visual_language:
+  color_palette:
+    primary: ["#1B5E3B"]
+    accent: ["#1B5E3B"]
+    background: "#FFF8F1"
+    text: "#1A1A1A"
+    muted: "#6B756F"
+  composition: "desk hero left or center; captions lower-third; one overlay max"
+  texture: "clay soft light, no glow cards"
+
+typography:
+  headings:
+    font: "Microsoft YaHei"
+    weight: 700
+  body:
+    font: "Microsoft YaHei"
+    weight: 400
+  scale_system: "major_third"
+  weight_matrix:
+    title: 700
+    heading: 700
+    body: 400
+    caption: 500
+
+motion:
+  transitions: [hard_cut, wipe]
+  animation_style: "hold then cut; no bounce titles"
+  pacing_rules:
+    min_scene_hold_seconds: 2.0
+    max_scene_hold_seconds: 14
+    text_card_hold_seconds: 2.5
+    stat_card_hold_seconds: 3.0
+    transition_duration_seconds: 0.2
+
+audio:
+  voice_style: "clear Mandarin, warm guide, ~2.4 chars/s"
+  music_mood: "soft piano or ambient bed under speech"
+  music_volume: 0.1
+  ducking_threshold_db: -12
+
+asset_generation:
+  consistency_anchors:
+    - "One brand accent colour on narrated numbers only"
+    - "Screen content legible; no full-frame JPG Ken Burns as hero"
+    - "End card is bone/cream field with brand rule, not flat colour fill"
+
+quality_rules:
+  - "VO duration drives scene span (±1.5s)"
+  - "Every scene has shot_intent"
+  - "One data accent colour only"
+  - "Final contact sheet newer than render before complete"
+  - "No pure flat colour end card"
+
+brand_bridge: null

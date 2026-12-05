@@ -1,0 +1,30 @@
+{
+  "id": "robot_tie",
+  "kind": "clay_person",
+  "description": "机器人铁铁：灰皮肤，耳机当触角",
+  "seed": 306,
+  "body": {
+    "build": "average",
+    "skin": "#9AA5B1"
+  },
+  "face": {
+    "shape": "square",
+    "eyes": "blue",
+    "brows": "thin",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "short",
+    "color": "dark"
+  },
+  "clothes": {
+    "top": "hoodie",
+    "top_color": "#5E667A",
+    "pants": "#1A1A1A",
+    "shoes": "#1A1A1A"
+  },
+  "accessories": [
+    "headphones"
+  ]
+}

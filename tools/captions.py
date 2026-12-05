@@ -60,8 +60,42 @@ SUFFIX = ".captions.json"
 MIN_MATCH_RATIO = 0.6
 
 
+_CJK_CHARS = r"\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af"
+_CJK_CHAR = re.compile(rf"[{_CJK_CHARS}]")
+_SCRIPT_TOKEN = re.compile(
+    rf"(?:[“‘（【《「『\(\[\"']*)?"
+    rf"(?:[{_CJK_CHARS}][，。！？、；：”’）】》」』,.?!\"'\)\]\—…·]*|[^\s{_CJK_CHARS}]+)"
+)
+
+
 def norm(w: str) -> str:
-    return re.sub(r"[^a-z0-9']", "", w.lower())
+    return re.sub(r"[^\w']|_", "", w.lower())
+
+
+def tokenize_script(text: str) -> list[str]:
+    """Split script text into alignment tokens (whitespace for Latin, char+punct for CJK)."""
+    if not _CJK_CHAR.search(text):
+        return text.split()
+    return _SCRIPT_TOKEN.findall(text)
+
+
+def _needs_space(prev: str, curr: str) -> bool:
+    p, c = prev.strip(), curr.strip()
+    if not p or not c:
+        return False
+    if not (_CJK_CHAR.search(p) or _CJK_CHAR.search(c)):
+        return True
+    return (p[-1].isascii() and p[-1].isalnum()) or (c[0].isascii() and c[0].isalnum())
+
+
+def _join_tokens(tokens: list[str]) -> str:
+    out = ""
+    for tok in tokens:
+        t = tok.strip()
+        if not t:
+            continue
+        out = t if not out else (f"{out} {t}" if _needs_space(out, t) else f"{out}{t}")
+    return out
 
 
 # ─── Transcription ──────────────────────────────────────────
@@ -102,11 +136,34 @@ def transcribe_whisper(model, audio: Path, language: str | None) -> list[dict]:
 
 # ─── Script alignment ───────────────────────────────────────
 
-def align(script_words: list[str], heard: list[dict]) -> tuple[list[dict], float]:
-    """Map script words onto heard-word timings; interpolate unmatched runs.
+def _expand_cjk_heard(heard: list[dict]) -> list[dict]:
+    """Split multi-character CJK transcript chunks into char-level timings for alignment."""
+    expanded: list[dict] = []
+    for h in heard:
+        text = str(h.get("w") or "").strip()
+        if not text:
+            continue
+        if not _CJK_CHAR.search(text):
+            expanded.append(h)
+            continue
+        parts = tokenize_script(text)
+        if len(parts) <= 1:
+            expanded.append(h)
+            continue
+        s, e = float(h["s"]), float(h["e"])
+        span = max(0.0, e - s)
+        weights = [max(1, len(norm(p)) or 1) for p in parts]
+        total_w = sum(weights)
+        cur = s
+        for idx, (part, wt) in enumerate(zip(parts, weights)):
+            nxt = e if idx == len(parts) - 1 else cur + span * (wt / total_w)
+            expanded.append({"w": part, "s": cur, "e": nxt})
+            cur = nxt
+    return expanded
 
-    Returns the timed script words and the share of them matched directly.
-    """
+
+def _align_flat(script_words: list[str], heard: list[dict]) -> tuple[list[dict], float]:
+    """Map flat script tokens onto heard-word timings; interpolate unmatched runs."""
     sm = difflib.SequenceMatcher(
         a=[norm(w) for w in script_words],
         b=[norm(h["w"]) for h in heard],
@@ -140,8 +197,45 @@ def align(script_words: list[str], heard: list[dict]) -> tuple[list[dict], float
     return words, matched / max(len(script_words), 1)
 
 
+def align(script_words: list[str], heard: list[dict]) -> tuple[list[dict], float]:
+    """Map script words onto heard-word timings; interpolate unmatched runs.
+
+    Returns the timed script words and the share of them matched directly.
+    Supports both space-delimited scripts and CJK scripts/transcripts.
+    """
+    has_cjk = any(_CJK_CHAR.search(w) for w in script_words) or any(
+        _CJK_CHAR.search(str(h.get("w") or "")) for h in heard
+    )
+    if not has_cjk:
+        return _align_flat(script_words, heard)
+
+    heard_exp = _expand_cjk_heard(heard)
+    flat_tokens: list[str] = []
+    owners: list[int] = []
+    for idx, word in enumerate(script_words):
+        parts = tokenize_script(word) if _CJK_CHAR.search(word) else [word]
+        if not parts:
+            parts = [word]
+        for part in parts:
+            flat_tokens.append(part)
+            owners.append(idx)
+
+    if len(flat_tokens) == len(script_words):
+        return _align_flat(script_words, heard_exp)
+
+    aligned_flat, ratio = _align_flat(flat_tokens, heard_exp)
+    grouped: list[list[dict]] = [[] for _ in script_words]
+    for tok, owner in zip(aligned_flat, owners):
+        grouped[owner].append(tok)
+    words = [
+        {"w": w, "s": grouped[i][0]["s"], "e": grouped[i][-1]["e"]}
+        for i, w in enumerate(script_words)
+    ]
+    return words, ratio
+
+
 def to_remotion(words: list[dict], *, offset_ms: Fraction | int = 0, clip_end_ms: int | None = None) -> list[dict]:
-    """@remotion/captions Caption[]: one token per word, leading space after the first."""
+    """@remotion/captions Caption[]: one token per word, space-joined when needed."""
     out = []
     for k, w in enumerate(words):
         start = round(w["s"] * 1000 + offset_ms)
@@ -151,8 +245,9 @@ def to_remotion(words: list[dict], *, offset_ms: Fraction | int = 0, clip_end_ms
         end = max(round(w["e"] * 1000 + offset_ms), start + 1)
         if clip_end_ms is not None:
             end = min(end, clip_end_ms)
+        text = w["w"] if (k == 0 or not _needs_space(words[k - 1]["w"], w["w"])) else f" {w['w']}"
         out.append({
-            "text": w["w"] if k == 0 else f" {w['w']}",
+            "text": text,
             "startMs": start,
             "endMs": end,
             "timestampMs": (start + end) // 2,
@@ -189,7 +284,7 @@ def join_captions(clips: list[tuple[list[dict], Fraction]], gap_ms: int) -> list
         if round(end_ms) <= round(offset_ms):
             raise ValueError("a narration clip is shorter than one caption millisecond")
         captions = to_remotion(words, offset_ms=offset_ms, clip_end_ms=round(end_ms))
-        if merged and captions:
+        if merged and captions and _needs_space(merged[-1]["text"], captions[0]["text"]):
             captions[0]["text"] = " " + captions[0]["text"]
         merged.extend(captions)
         offset_ms = end_ms + gap_ms
@@ -237,7 +332,7 @@ def export_subtitles(words: object, *, format: str = 'srt', max_words: int = 7) 
         groups.append(pending)
     blocks = []
     for group in groups:
-        content = ' '.join(word['text'] for word in group).replace('-->', '→')
+        content = _join_tokens([word['text'] for word in group]).replace('-->', '→')
         if format == 'vtt':
             content = content.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
         start = group[0]['startMs']
@@ -401,7 +496,7 @@ def main(argv=None) -> None:
         words = heard
         try:
             if script_path:
-                script_words = spoken_text(script_path.read_text(encoding="utf-8-sig")).split()
+                script_words = tokenize_script(spoken_text(script_path.read_text(encoding="utf-8-sig")))
                 if script_words:
                     words, match_ratio = align(script_words, heard)
             if args.joined:

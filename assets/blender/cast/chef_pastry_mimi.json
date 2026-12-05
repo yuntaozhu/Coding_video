@@ -1,0 +1,28 @@
+{
+  "id": "chef_pastry_mimi",
+  "kind": "clay_person",
+  "description": "甜点师米米：奶油粉衬衫，丸子头，温柔治愈",
+  "seed": 320,
+  "body": {
+    "build": "average",
+    "skin": "light"
+  },
+  "face": {
+    "shape": "round",
+    "eyes": "brown",
+    "brows": "thin",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "bun",
+    "color": "chestnut"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#F9A8D4",
+    "pants": "#F8FAFC",
+    "shoes": "#9D174D"
+  },
+  "accessories": []
+}

@@ -1,0 +1,15 @@
+{
+  "name": "standard_hud_bezel",
+  "description": "HUD 屏框：中景边框留给 Remotion/Konva 内嵌读数",
+  "prop": {
+    "kind": "card",
+    "material": "metal",
+    "size": 0.55,
+    "depth": 0.02,
+    "bevel": 0.005
+  },
+  "handoff": {
+    "look": ["remotion_2d", "offline_clip"],
+    "js_examples": ["examples/remotion-konva"]
+  }
+}

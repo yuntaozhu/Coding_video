@@ -1,0 +1,14 @@
+{
+  "name": "night_blue",
+  "description": "夜蓝房间：藏青墙，浅蓝点缀",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#232D49",
+    "wall2": "#1B2340",
+    "floor": "#3A3F55",
+    "desk": "#5B4636",
+    "accent1": "#93B4F2",
+    "accent2": "#3771E0",
+    "rug": "#323E66"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "dream_room",
+  "description": "梦境房间：薰衣紫墙，浮云点",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#F0E6FA",
+    "wall2": "#E0D0F2",
+    "floor": "#C9B8E8",
+    "desk": "#A88FD0",
+    "accent1": "#B79CE8",
+    "accent2": "#F4A7C3",
+    "rug": "#D9C8F0"
+  }
+}

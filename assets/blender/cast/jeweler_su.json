@@ -1,0 +1,30 @@
+{
+  "id": "jeweler_su",
+  "kind": "clay_person",
+  "description": "珠宝设计师苏苏：栗色波波头，墨绿衬衫，耳环（呼应 jewelcraft）",
+  "seed": 406,
+  "body": {
+    "build": "slim",
+    "skin": "pale"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "hazel",
+    "brows": "thin",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "bob",
+    "color": "chestnut"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#2E7D5B",
+    "pants": "#252B45",
+    "shoes": "#F0F0EC"
+  },
+  "accessories": [
+    "earrings"
+  ]
+}

@@ -336,6 +336,117 @@ def load_scenes_json(project: Path, report: Report):
     return audio_dir, [], narration
 
 
+def _project_runtime(project: Path) -> str | None:
+    pj = project / "project.json"
+    if not pj.is_file():
+        return None
+    try:
+        return json.loads(pj.read_text(encoding="utf-8-sig")).get("render_runtime")
+    except (OSError, ValueError):
+        return None
+
+
+def _script_sections(project: Path) -> list[tuple[str, str]]:
+    """Extract (heading, body) pairs from VOICEOVER-SCRIPT.md for scene pacing."""
+    path = project / "VOICEOVER-SCRIPT.md"
+    if not path.is_file():
+        return []
+    sections: list[tuple[str, str]] = []
+    heading: str | None = None
+    buf: list[str] = []
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        if line.startswith("## "):
+            if heading is not None:
+                sections.append((heading, "\n".join(buf).strip()))
+            heading = line[3:].strip()
+            buf = []
+        elif heading is not None and not line.startswith("#"):
+            buf.append(line)
+    if heading is not None:
+        sections.append((heading, "\n".join(buf).strip()))
+    return sections
+
+
+def load_scene_plan(project: Path, report: Report):
+    """artifacts/scene_plan.json projects (ffmpeg / documentary / whiteboard)."""
+    plan_path = project / "artifacts" / "scene_plan.json"
+    data = json.loads(plan_path.read_text(encoding="utf-8-sig"))
+    report.data["config"] = str(plan_path)
+    report.data["template_type"] = "scene_plan"
+
+    pj_path = project / "project.json"
+    vo_deferred = False
+    if pj_path.is_file():
+        try:
+            pj = json.loads(pj_path.read_text(encoding="utf-8-sig"))
+            vo_deferred = str(((pj.get("audio") or {}).get("voiceover") or {}).get("status") or "").lower() == "deferred"
+        except (OSError, ValueError):
+            pass
+
+    scenes = data.get("scenes") or []
+    sections = _script_sections(project)
+    audio_dir = project / "public" / "audio"
+    checked = 0
+    timed: list[dict] = []
+    files: list[Path] = []
+    seen_files: set[Path] = set()
+    narration: dict[Path, str] = {}
+
+    for idx, scene in enumerate(scenes):
+        if not isinstance(scene, dict):
+            continue
+        sid = str(scene.get("id") or f"s{idx + 1}")
+        is_end = sid in ("end", "end_card") or scene.get("type") == "end_card"
+
+        for key in ("visual", "overlay", "vo"):
+            ref = scene.get(key)
+            if not ref or not isinstance(ref, str):
+                continue
+            if is_end and key == "visual" and "/" not in ref and "." not in ref:
+                continue
+            checked += 1
+            if not (project / ref).exists():
+                report.add("error", "assets", f"{ref}: referenced in scene_plan.json ({sid}), not found", file=ref)
+
+        vo_path: Path | None = None
+        if isinstance(scene.get("vo"), str) and (project / scene["vo"]).is_file():
+            vo_path = project / scene["vo"]
+        else:
+            for base in (audio_dir, audio_dir / "scenes"):
+                for ext in (".mp3", ".wav", ".m4a"):
+                    cand = base / f"{sid}{ext}"
+                    if cand.is_file():
+                        vo_path = cand
+                        break
+                if vo_path is not None:
+                    break
+
+        if vo_path is not None and not is_end:
+            if vo_path not in seen_files:
+                seen_files.add(vo_path)
+                files.append(vo_path)
+            dur = scene.get("duration_sec") or scene.get("duration")
+            if dur is None and "start_sec" in scene and "end_sec" in scene:
+                dur = float(scene["end_sec"]) - float(scene["start_sec"])
+            if not vo_deferred and dur is not None:
+                timed.append({
+                    "label": f"{idx + 1:02d} {sid}",
+                    "audio_path": vo_path,
+                    "audio_seconds": get_audio_duration(str(vo_path)),
+                    "config_seconds": float(dur),
+                })
+            if not vo_path.with_suffix(".txt").is_file() and idx < len(sections):
+                # Match VO script section by index when sections align with scenes
+                body = sections[idx][1]
+                if body:
+                    narration[vo_path] = body
+
+    report.data["assets_checked"] = checked
+    if vo_deferred:
+        report.add("info", "timing", "scene_plan VO timing check skipped (voiceover deferred)")
+    return audio_dir, timed, narration, files
+
+
 # ─── Checks ──────────────────────────────────────────────────
 
 def check_timing(timed: list[dict], report: Report):
@@ -1129,6 +1240,14 @@ Examples:
                         help=f"Seconds between --layout samples (default: {LAYOUT_EVERY:.0f})")
     parser.add_argument("--strict", action="store_true", help="Exit 1 on warnings too")
     parser.add_argument("--json", action="store_true", help="Output JSON for scripting")
+    parser.add_argument(
+        "--pipeline-gate",
+        choices=("compose", "qc", "complete"),
+        nargs="?",
+        const="compose",
+        help="Also run OpenMontage-style pipeline_gate for this project "
+             "(default stage: compose). Requires --project.",
+    )
     args = parser.parse_args()
 
     if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
@@ -1147,9 +1266,13 @@ Examples:
         elif (project / "scenes.json").is_file() and not args.config:
             audio_dir, timed, narration = load_scenes_json(project, report)
             files = scene_audio_files(audio_dir, timed)
+        elif not args.config and (project / "artifacts" / "scene_plan.json").is_file() and _project_runtime(project) not in (None, "remotion"):
+            audio_dir, timed, narration, files = load_scene_plan(project, report)
         elif (loaded := load_remotion(project, report, args.config)) is not None:
             audio_dir, timed = loaded
             files = scene_audio_files(audio_dir, timed)
+        elif (project / "artifacts" / "scene_plan.json").is_file() and not args.config:
+            audio_dir, timed, narration, files = load_scene_plan(project, report)
         elif args.config:
             report.add("error", "assets", f"{args.config}: config file not found")
         elif args.project or not (args.render or args.layout):
@@ -1197,6 +1320,24 @@ Examples:
         layout = run_layout_audit(project, args.composition, args.layout_every, report)
         if layout:
             check_layout(layout, report)
+
+    if args.pipeline_gate is not None:
+        if not args.project:
+            report.add("error", "pipeline", "--pipeline-gate requires --project")
+        else:
+            try:
+                from pipeline_gate import check_project as run_pipeline_gate
+
+                gate_errors, gate_warnings, gate_report = run_pipeline_gate(
+                    project, args.pipeline_gate
+                )
+                report.data["pipeline_gate"] = gate_report
+                for w in gate_warnings:
+                    report.add("warn", "pipeline", w)
+                for e in gate_errors:
+                    report.add("error", "pipeline", e)
+            except Exception as error:  # noqa: BLE001 — surface gate import/runtime issues
+                report.add("error", "pipeline", f"pipeline_gate failed: {error}")
 
     failed = report.count("error") > 0 or (args.strict and report.count("warn") > 0)
     if args.json:

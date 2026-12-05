@@ -77,6 +77,14 @@ When adding or modifying commands, skills, or templates, update these files:
 | New component | `CLAUDE.md` (Shared Components table) |
 | New transition | `README.md` (Scene Transitions), `lib/transitions/README.md` |
 
+If your change affects Cursor compatibility, also update:
+
+| What Changed | Update These Files |
+|--------------|-------------------|
+| Cursor migration flow | `README.md` ("Using with Cursor"), `docs/cursor.md`, `docs/getting-started.md`, `scripts/migrate_to_cursor.py` |
+| New or renamed commands | Re-run `uv run scripts/migrate_to_cursor.py --force` to refresh `.cursor/skills/` and `.cursor/rules/ai-coding-video.mdc` |
+| Claude guidance source | `CLAUDE.md` (Cursor loads it directly; no Cursor re-run required for guidance text) |
+
 If your change affects Codex compatibility, also update:
 
 | What Changed | Update These Files |

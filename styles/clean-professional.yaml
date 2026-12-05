@@ -1,0 +1,61 @@
+# Adapted from OpenMontage styles/clean-professional.yaml
+identity:
+  name: "Clean Professional"
+  category: motion-graphics
+  mood: polished, trustworthy, clear
+  pace: moderate
+  best_for: "Corporate explainers, SaaS demos, sprint reviews"
+
+visual_language:
+  color_palette:
+    primary: ["#3771e0", "#2f63c9"]
+    accent: ["#3771e0"]
+    background: "#ffffff"
+    text: "#121418"
+    muted: "#5e667a"
+  composition: "centered, generous whitespace, rule-of-thirds for key visuals"
+  texture: "clean flat, no grain"
+
+typography:
+  headings:
+    font: "system-ui"
+    weight: 700
+  body:
+    font: "system-ui"
+    weight: 400
+  scale_system: "major_third"
+  weight_matrix:
+    title: 700
+    heading: 700
+    body: 400
+    caption: 400
+
+motion:
+  transitions: [hard_cut, wipe, fade]
+  animation_style: "ease-out springs for titles; no drift after land"
+  pacing_rules:
+    min_scene_hold_seconds: 2.5
+    max_scene_hold_seconds: 12
+    text_card_hold_seconds: 3.5
+    stat_card_hold_seconds: 3.0
+    transition_duration_seconds: 0.4
+
+audio:
+  voice_style: "professional, clear, moderate pace"
+  music_mood: "ambient corporate, quiet under speech"
+  music_volume: 0.08
+  ducking_threshold_db: -12
+
+asset_generation:
+  consistency_anchors:
+    - "Brand primary as the one accent"
+    - "Light grounds unless act turn to dark field"
+    - "Five type sizes max"
+
+quality_rules:
+  - "Minimum contrast ratio 4.5:1 for all text"
+  - "No more than 3 colours on screen at once (excluding background)"
+  - "Hold establishing shots for 2.5s minimum"
+  - "pipeline_gate must pass before phase complete"
+
+brand_bridge: video-toolkit

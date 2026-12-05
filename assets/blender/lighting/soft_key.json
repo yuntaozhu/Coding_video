@@ -1,0 +1,8 @@
+{
+  "name": "soft_key",
+  "description": "柔光主光：曝光加亮，关光追",
+  "look": {
+    "exposure": -0.6,
+    "raytracing": false
+  }
+}

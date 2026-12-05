@@ -1,0 +1,34 @@
+{
+  "name": "type_burst",
+  "description": "打字爆发：前倾快打，出汗，结束定格",
+  "default_dur": 3.0,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "lean",
+      "amount": "forward",
+      "dur": 0.45
+    },
+    {
+      "offset": 0.1,
+      "do": "type",
+      "speed": "frantic",
+      "until_offset": 2.5
+    },
+    {
+      "offset": 0.4,
+      "do": "sweat",
+      "until_offset": 2.4
+    },
+    {
+      "offset": 2.6,
+      "do": "expression",
+      "face": "determined",
+      "dur": 0.3
+    },
+    {
+      "offset": 2.8,
+      "do": "blink"
+    }
+  ]
+}

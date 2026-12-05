@@ -1,0 +1,38 @@
+{
+  "name": "sprint_finish",
+  "description": "冲刺收官欢呼：疾速敲完最后几键 + 敲桌定音 + 举臂庆祝",
+  "default_dur": 3.0,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "expression",
+      "face": "determined",
+      "dur": 0.25
+    },
+    {
+      "offset": 0.05,
+      "do": "type",
+      "speed": "frantic",
+      "until_offset": 1.0
+    },
+    {
+      "offset": 1.05,
+      "do": "tap"
+    },
+    {
+      "offset": 1.25,
+      "do": "expression",
+      "face": "grin",
+      "dur": 0.25
+    },
+    {
+      "offset": 1.35,
+      "do": "celebrate",
+      "until_offset": 2.6
+    },
+    {
+      "offset": 2.65,
+      "do": "blink"
+    }
+  ]
+}

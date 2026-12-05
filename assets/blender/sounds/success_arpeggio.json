@@ -1,0 +1,17 @@
+{
+  "name": "success_arpeggio",
+  "description": "成功琶音：四音上行",
+  "event": "success",
+  "layers": [
+    {
+      "tones": [
+        659,
+        830,
+        988,
+        1318
+      ],
+      "decay": 1.5,
+      "gain": 0.18
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "tight_reaction",
+  "description": "微距情绪反应：85mm 浅景深捕捉细微表情",
+  "shot": {
+    "type": "closeup",
+    "lens": 85,
+    "az": 12,
+    "dist": 1.6,
+    "push": 0.12
+  }
+}

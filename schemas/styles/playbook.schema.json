@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-video-toolkit/styles/playbook",
+  "title": "Style Playbook (OpenMontage-adapted)",
+  "description": "Visual style for gated toolkit projects. Adapted from OpenMontage playbook.schema.json for local non-commercial use.",
+  "type": "object",
+  "required": ["identity", "visual_language", "typography", "motion", "audio", "quality_rules"],
+  "properties": {
+    "identity": {
+      "type": "object",
+      "required": ["name", "category", "mood", "pace"],
+      "properties": {
+        "name": { "type": "string" },
+        "category": {
+          "type": "string",
+          "enum": ["motion-graphics", "whiteboard", "cinematic", "minimalist", "clay", "custom"]
+        },
+        "mood": { "type": "string" },
+        "pace": {
+          "type": "string",
+          "enum": ["slow", "deliberate", "moderate", "fast", "rapid"]
+        },
+        "best_for": { "type": "string" }
+      }
+    },
+    "visual_language": {
+      "type": "object",
+      "required": ["color_palette", "composition"],
+      "properties": {
+        "color_palette": {
+          "type": "object",
+          "required": ["primary", "accent", "background", "text"],
+          "properties": {
+            "primary": { "type": "array", "items": { "type": "string" } },
+            "accent": { "type": "array", "items": { "type": "string" } },
+            "background": { "type": "string" },
+            "text": { "type": "string" },
+            "muted": { "type": "string" }
+          }
+        },
+        "composition": { "type": "string" },
+        "texture": { "type": "string" }
+      }
+    },
+    "typography": {
+      "type": "object",
+      "required": ["headings", "body"],
+      "properties": {
+        "headings": { "type": "object" },
+        "body": { "type": "object" },
+        "scale_system": { "type": "string" },
+        "weight_matrix": { "type": "object" }
+      }
+    },
+    "motion": {
+      "type": "object",
+      "required": ["transitions", "animation_style", "pacing_rules"],
+      "properties": {
+        "transitions": { "type": "array", "items": { "type": "string" } },
+        "animation_style": { "type": "string" },
+        "pacing_rules": {
+          "type": "object",
+          "properties": {
+            "min_scene_hold_seconds": { "type": "number" },
+            "max_scene_hold_seconds": { "type": "number" },
+            "text_card_hold_seconds": { "type": "number" },
+            "stat_card_hold_seconds": { "type": "number" },
+            "transition_duration_seconds": { "type": "number" }
+          }
+        }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "required": ["voice_style", "music_mood", "music_volume"],
+      "properties": {
+        "voice_style": { "type": "string" },
+        "music_mood": { "type": "string" },
+        "music_volume": { "type": "number" },
+        "ducking_threshold_db": { "type": "number" }
+      }
+    },
+    "asset_generation": { "type": "object" },
+    "quality_rules": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1
+    },
+    "brand_bridge": {
+      "type": "string",
+      "description": "Optional brands/<name> to pull palette overrides from"
+    }
+  }
+}

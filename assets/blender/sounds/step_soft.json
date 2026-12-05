@@ -1,0 +1,14 @@
+{
+  "name": "step_soft",
+  "description": "脚步：低频闷响",
+  "event": "step",
+  "layers": [
+    {
+      "tones": [
+        110
+      ],
+      "decay": 0.25,
+      "gain": 0.3
+    }
+  ]
+}

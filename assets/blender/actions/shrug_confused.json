@@ -1,0 +1,29 @@
+{
+  "name": "shrug_confused",
+  "description": "耸肩困惑：双手展开，担忧，看镜头",
+  "default_dur": 2.4,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "gesture",
+      "kind": "shrug",
+      "dur": 1.4
+    },
+    {
+      "offset": 0.1,
+      "do": "expression",
+      "face": "worried",
+      "dur": 0.3
+    },
+    {
+      "offset": 0.2,
+      "do": "look",
+      "target": "camera",
+      "dur": 0.4
+    },
+    {
+      "offset": 1.9,
+      "do": "blink"
+    }
+  ]
+}

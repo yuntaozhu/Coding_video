@@ -1,0 +1,35 @@
+{
+  "name": "greeting_nod",
+  "description": "点头打招呼：看镜头，微笑，点头加单手招呼",
+  "default_dur": 2.2,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "look",
+      "target": "camera",
+      "dur": 0.35
+    },
+    {
+      "offset": 0.05,
+      "do": "expression",
+      "face": "happy",
+      "dur": 0.3
+    },
+    {
+      "offset": 0.1,
+      "do": "head_bob",
+      "until_offset": 1.8
+    },
+    {
+      "offset": 0.2,
+      "do": "gesture",
+      "kind": "open",
+      "hand": "right",
+      "dur": 1.2
+    },
+    {
+      "offset": 1.9,
+      "do": "blink"
+    }
+  ]
+}

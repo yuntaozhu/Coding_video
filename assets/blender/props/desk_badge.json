@@ -1,0 +1,11 @@
+{
+  "name": "desk_badge",
+  "description": "哑光桌面徽标：28厘米小巧品牌铭牌",
+  "prop": {
+    "kind": "logo",
+    "material": "matte",
+    "size": 0.28,
+    "depth": 0.03,
+    "bevel": 0.006
+  }
+}

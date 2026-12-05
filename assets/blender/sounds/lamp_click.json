@@ -1,0 +1,14 @@
+{
+  "name": "lamp_click",
+  "description": "开灯：低频闷响",
+  "event": "lamp_on",
+  "layers": [
+    {
+      "tones": [
+        140
+      ],
+      "decay": 0.35,
+      "gain": 0.3
+    }
+  ]
+}

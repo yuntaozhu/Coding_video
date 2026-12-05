@@ -1,0 +1,57 @@
+{
+  "identity": {
+    "name": "Whiteboard Explainer",
+    "category": "whiteboard",
+    "mood": "curious, clear, kinetic but calm",
+    "pace": "moderate",
+    "best_for": "Concept explainers, After School–style shorts, token/AI mechanics"
+  },
+  "visual_language": {
+    "color_palette": {
+      "primary": ["#111111"],
+      "accent": ["#2b6cb0", "#e53e3e"],
+      "background": "#f7f7f5",
+      "text": "#111111",
+      "muted": "#6b7280"
+    },
+    "composition": "whiteboard field; one diagram hero; labels hand-drawn feel; no photo collage",
+    "texture": "paper/whiteboard, ink lines, light marker smear ok"
+  },
+  "typography": {
+    "headings": { "font": "system-ui", "weight": 700 },
+    "body": { "font": "system-ui", "weight": 400 },
+    "scale_system": "major_third",
+    "weight_matrix": { "title": 700, "heading": 700, "body": 400, "caption": 500 }
+  },
+  "motion": {
+    "transitions": ["hard_cut", "wipe"],
+    "animation_style": "diagram builds on VO words; stroke draws; no 3D clay",
+    "pacing_rules": {
+      "min_scene_hold_seconds": 2.0,
+      "max_scene_hold_seconds": 10,
+      "text_card_hold_seconds": 2.5,
+      "stat_card_hold_seconds": 2.5,
+      "transition_duration_seconds": 0.25
+    }
+  },
+  "audio": {
+    "voice_style": "friendly teacher, brisk but clear",
+    "music_mood": "light curiosity bed or none",
+    "music_volume": 0.08,
+    "ducking_threshold_db": -12
+  },
+  "asset_generation": {
+    "consistency_anchors": [
+      "One idea per beat",
+      "Diagrams over stock photos",
+      "Prefer Manim/Remotion in-repo over locked SaaS"
+    ]
+  },
+  "quality_rules": [
+    "Hook question in first 3s",
+    "Every beat advances the explanation",
+    "Avoid clay desk repetition for pure concept films",
+    "pipeline_gate complete before phase complete"
+  ],
+  "brand_bridge": null
+}

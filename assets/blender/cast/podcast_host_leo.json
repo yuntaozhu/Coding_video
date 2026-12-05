@@ -1,0 +1,30 @@
+{
+  "id": "podcast_host_leo",
+  "kind": "clay_person",
+  "description": "播客主播里奥：栗色卷发，藏蓝连帽衫，头戴耳机",
+  "seed": 133,
+  "body": {
+    "build": "average",
+    "skin": "light"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "hazel",
+    "brows": "medium",
+    "nose": "round",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "curly",
+    "color": "chestnut"
+  },
+  "clothes": {
+    "top": "hoodie",
+    "top_color": "#263859",
+    "pants": "#22262E",
+    "shoes": "#E8E4DA"
+  },
+  "accessories": [
+    "headphones"
+  ]
+}

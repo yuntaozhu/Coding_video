@@ -1,0 +1,16 @@
+{
+  "name": "remotion_plate_lock",
+  "description": "Remotion 交接锁机：固定中景，轮廓留给匹配转场/HUD 叠层",
+  "shot": {
+    "type": "medium",
+    "az": 0,
+    "lens": 50,
+    "dist": 3.2,
+    "push": 0.0,
+    "fill": 0.35
+  },
+  "handoff": {
+    "look": ["remotion_2d", "pixi_2d", "shader_bg"],
+    "mount": "BlenderClip alpha → Remotion AbsoluteFill"
+  }
+}

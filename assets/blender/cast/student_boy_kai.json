@@ -1,0 +1,28 @@
+{
+  "id": "student_boy_kai",
+  "kind": "clay_person",
+  "description": "高中男生阿凯：灰色T恤，短发，爱运动",
+  "seed": 102,
+  "body": {
+    "build": "average",
+    "skin": "tan"
+  },
+  "face": {
+    "shape": "round",
+    "eyes": "brown",
+    "brows": "medium",
+    "nose": "round",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "short",
+    "color": "black"
+  },
+  "clothes": {
+    "top": "tee",
+    "top_color": "#5E667A",
+    "pants": "#1A1A1A",
+    "shoes": "#3771E0"
+  },
+  "accessories": []
+}

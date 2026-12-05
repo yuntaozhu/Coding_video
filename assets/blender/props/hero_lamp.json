@@ -1,0 +1,8 @@
+{
+  "name": "hero_lamp",
+  "description": "英雄道具台灯：40 厘米主视觉",
+  "prop": {
+    "kind": "model",
+    "size": 0.4
+  }
+}

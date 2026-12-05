@@ -1,0 +1,15 @@
+{
+  "name": "dust_soft",
+  "description": "掸灰：柔和两音",
+  "event": "dust",
+  "layers": [
+    {
+      "tones": [
+        700,
+        500
+      ],
+      "decay": 0.35,
+      "gain": 0.2
+    }
+  ]
+}

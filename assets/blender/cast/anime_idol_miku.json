@@ -1,0 +1,30 @@
+{
+  "id": "anime_idol_miku",
+  "kind": "clay_person",
+  "description": "二次元风格偶像：青绿长发，白衬衫，耳机（呼应 VRoid/AnimeHair 生态）",
+  "seed": 401,
+  "body": {
+    "build": "slim",
+    "skin": "pale"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "#3C6C9E",
+    "brows": "thin",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "long",
+    "color": "#2EC4B6"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#E8E4DA",
+    "pants": "#252B45",
+    "shoes": "#F0F0EC"
+  },
+  "accessories": [
+    "headphones"
+  ]
+}

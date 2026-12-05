@@ -1,0 +1,18 @@
+{
+  "name": "gis_aerial_overview",
+  "description": "地理/城市鸟瞰俯拍：24mm 高机位大广角沙盘俯瞰（呼应 BlenderGIS/Blosm）",
+  "shot": {
+    "type": "product",
+    "az": -38,
+    "elev": 36,
+    "lens": 24,
+    "fill": 0.78,
+    "push": 0.05
+  },
+  "handoff": {
+    "look": ["remotion_2d", "remotion_3d"],
+    "next_camera": "gis_to_remotion_pull",
+    "js_examples": ["examples/remotion-konva", "examples/remotion-three"],
+    "set": "gis_sandtable_desk"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "orbit_full_360",
+  "description": "大弧度环绕展示：120度高机位环拍主体",
+  "shot": {
+    "type": "orbit",
+    "fill": 0.72,
+    "lens": 50,
+    "az": -60,
+    "az_to": 60,
+    "elev": 12
+  }
+}

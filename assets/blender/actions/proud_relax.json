@@ -1,0 +1,11 @@
+{
+  "name": "proud_relax",
+  "description": "释然放松：双手枕脑后 + 满足微笑 + 舒缓眨眼",
+  "default_dur": 2.5,
+  "steps": [
+    {"offset": 0.0, "do": "pose", "pose": "hands_behind_head", "dur": 0.65},
+    {"offset": 0.15, "do": "expression", "face": "content", "dur": 0.35},
+    {"offset": 0.2, "do": "look", "target": "ahead", "dur": 0.4},
+    {"offset": 1.4, "do": "blink"}
+  ]
+}

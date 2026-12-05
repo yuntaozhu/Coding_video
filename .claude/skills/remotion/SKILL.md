@@ -35,6 +35,13 @@ choosing an ease by what the move does, springs by damping ratio, read time for 
 doesn't drift, transitions with a cause, and the defaults that make a video look generated (several of which
 toolkit components produce unless you choose otherwise).
 
+## AI-first inventory + Studio loop
+
+- Building blocks → toolkit components: [kickstart-inventory.md](kickstart-inventory.md)
+- Short iteration (one motion tweak per turn, Studio always open):
+  `.cursor/skills/openmontage-patterns/remotion-iteration-protocol.md`
+- Docs: `/remotion-docs` or `https://www.remotion.dev/docs/<page>.md` — Remotion MCP is shut down
+
 ## Custom Transitions
 
 The toolkit includes a transitions library at `lib/transitions/` for scene-to-scene effects beyond the official `@remotion/transitions` package.

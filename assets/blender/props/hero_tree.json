@@ -1,0 +1,8 @@
+{
+  "name": "hero_tree",
+  "description": "主视觉树木/植被模型：1.8 米（呼应 Sapling/The Grove/botaniq）",
+  "prop": {
+    "kind": "model",
+    "size": 1.8
+  }
+}

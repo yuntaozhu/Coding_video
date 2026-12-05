@@ -1,0 +1,8 @@
+{
+  "name": "nature_meadow_sun",
+  "description": "自然草甸日光：明亮通透户外漫反射，开启光追（呼应 GScatter/True-Terrain）",
+  "look": {
+    "exposure": -0.4,
+    "raytracing": true
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "ambient_whoosh_calm",
+  "description": "低通轻风转场：柔和过场扫风声",
+  "event": "whoosh",
+  "layers": [
+    {
+      "tones": [
+        420,
+        280
+      ],
+      "decay": 0.85,
+      "gain": 0.14,
+      "lowpass": 750
+    }
+  ]
+}

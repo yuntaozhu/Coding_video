@@ -1,0 +1,8 @@
+{
+  "name": "photographer_studio",
+  "description": "摄影棚物理布光：高通透光影质感，开启光追（呼应 Photographer）",
+  "look": {
+    "exposure": -0.3,
+    "raytracing": true
+  }
+}

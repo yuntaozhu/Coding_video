@@ -1,0 +1,8 @@
+{
+  "name": "hero_guitar",
+  "description": "英雄道具吉他：1 米主视觉",
+  "prop": {
+    "kind": "model",
+    "size": 1.0
+  }
+}

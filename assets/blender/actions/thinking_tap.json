@@ -1,0 +1,43 @@
+{
+  "name": "thinking_tap",
+  "description": "思考敲桌：低头担忧，敲桌两下，转坚定看屏",
+  "default_dur": 2.6,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "look",
+      "target": "down",
+      "dur": 0.4
+    },
+    {
+      "offset": 0.05,
+      "do": "expression",
+      "face": "worried",
+      "dur": 0.25
+    },
+    {
+      "offset": 0.8,
+      "do": "tap"
+    },
+    {
+      "offset": 1.4,
+      "do": "tap"
+    },
+    {
+      "offset": 1.6,
+      "do": "expression",
+      "face": "determined",
+      "dur": 0.3
+    },
+    {
+      "offset": 1.8,
+      "do": "look",
+      "target": "screen",
+      "dur": 0.35
+    },
+    {
+      "offset": 2.3,
+      "do": "blink"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "vfx_impact_push",
+  "description": "特效冲击快推：24mm 广角强推进，适合破碎/爆破冲击瞬间",
+  "shot": {
+    "type": "front_wide",
+    "az": 6,
+    "lens": 24,
+    "dist": 3.0,
+    "push": 0.18
+  }
+}

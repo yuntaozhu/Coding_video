@@ -6,6 +6,14 @@ description: Scene-by-scene review in Remotion Studio (before voiceover)
 
 Interactive scene-by-scene review using Remotion Studio. Critical quality gate before voiceover generation.
 
+Follow the **Remotion short-iteration protocol**: keep Studio open; approve or fix **one scene
+at a time**; prefer one motion tweak per turn. Full rules:
+`.cursor/skills/openmontage-patterns/remotion-iteration-protocol.md`.
+
+Before approving a scene, confirm `artifacts/scene_plan.json` has `shot_intent` and
+`visual_mode` (`code_motion` | `generated_plate` | `hybrid` | …). Docs via `/remotion-docs`
+or `….md` URLs — not Remotion MCP.
+
 ## Quick Start
 
 ```

@@ -1,0 +1,16 @@
+{
+  "name": "mint_kitchen",
+  "description": "薄荷厨房：薄荷绿橱柜，奶白台面",
+  "kind": "kitchen",
+  "palette": {
+    "wall": "#E4F2E4",
+    "wall2": "#CDE4CD",
+    "floor": "#8A6B55",
+    "desk": "#9C7552",
+    "units": "#7FBEA0",
+    "worktop": "#F4F1EA",
+    "accent1": "#E85D04",
+    "night": "#0E1A2C",
+    "lamp": "#FFF1D6"
+  }
+}

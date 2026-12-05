@@ -1,0 +1,13 @@
+{
+  "name": "castle_hall",
+  "description": "城堡大厅：石墙，绿黑板",
+  "kind": "lecture_hall",
+  "palette": {
+    "wall": "#8A867F",
+    "wall2": "#6E6A63",
+    "floor": "#57534D",
+    "desk": "#4A423A",
+    "board": "#2F4A3C",
+    "trim": "#3A332C"
+  }
+}

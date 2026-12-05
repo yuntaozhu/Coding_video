@@ -1,0 +1,28 @@
+{
+  "id": "botanist_ye",
+  "kind": "clay_person",
+  "description": "植物生态学家：棕色卷发，森林绿T恤（呼应 botaniq/Geo-Scatter）",
+  "seed": 403,
+  "body": {
+    "build": "slim",
+    "skin": "tan"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "hazel",
+    "brows": "medium",
+    "nose": "round",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "curly",
+    "color": "brown"
+  },
+  "clothes": {
+    "top": "tee",
+    "top_color": "#2E7D5B",
+    "pants": "#5B4636",
+    "shoes": "#F0F0EC"
+  },
+  "accessories": []
+}

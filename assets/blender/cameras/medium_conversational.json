@@ -1,0 +1,12 @@
+{
+  "name": "medium_conversational",
+  "description": "50mm 叙事对话中景：自然人眼透视",
+  "shot": {
+    "type": "medium",
+    "az": 25,
+    "h": 0.12,
+    "lens": 50,
+    "dist": 2.6,
+    "push": 0.03
+  }
+}

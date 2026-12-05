@@ -1,0 +1,10 @@
+{
+  "name": "feet_follow",
+  "description": "足部跟随：步伐特写",
+  "shot": {
+    "type": "feet",
+    "lens": 50,
+    "dist": 1.9,
+    "push": 0.05
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "liminal_corridor",
+  "description": "阈限空间办公室：冷荧光黄灰墙与旧地毯，诡异平静",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#D8D2B8",
+    "wall2": "#C2BC9E",
+    "floor": "#8C8468",
+    "desk": "#9E9780",
+    "accent1": "#E6D87A",
+    "accent2": "#5C6B5E",
+    "rug": "#787054"
+  }
+}

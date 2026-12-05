@@ -1,0 +1,34 @@
+{
+  "name": "frustrated_desk_tap",
+  "description": "焦躁敲桌否定：紧锁眉头 + 敲桌 + 摇头归位",
+  "default_dur": 2.2,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "expression",
+      "face": "determined",
+      "dur": 0.25
+    },
+    {
+      "offset": 0.25,
+      "do": "tap"
+    },
+    {
+      "offset": 0.5,
+      "do": "shake_head",
+      "until_offset": 1.55
+    },
+    {
+      "offset": 1.6,
+      "do": "expression",
+      "face": "worried",
+      "dur": 0.3
+    },
+    {
+      "offset": 1.8,
+      "do": "pose",
+      "pose": "rest",
+      "dur": 0.35
+    }
+  ]
+}

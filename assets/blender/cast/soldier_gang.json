@@ -1,0 +1,28 @@
+{
+  "id": "soldier_gang",
+  "kind": "clay_person",
+  "description": "士兵王刚：军绿T恤，短发，方脸，挺拔",
+  "seed": 203,
+  "body": {
+    "build": "broad",
+    "skin": "tan"
+  },
+  "face": {
+    "shape": "square",
+    "eyes": "brown",
+    "brows": "thick",
+    "nose": "round",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "short",
+    "color": "black"
+  },
+  "clothes": {
+    "top": "tee",
+    "top_color": "#4E6B3A",
+    "pants": "#2E3B2A",
+    "shoes": "#1A1A1A"
+  },
+  "accessories": []
+}

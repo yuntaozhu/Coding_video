@@ -1,0 +1,47 @@
+{
+  "name": "eureka_lean_in",
+  "description": "灵光一现前倾：眨眼微顿 + 惊喜前倾 + 露齿笑看镜头",
+  "default_dur": 2.2,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "blink"
+    },
+    {
+      "offset": 0.1,
+      "do": "lean",
+      "amount": "recoil",
+      "dur": 0.25
+    },
+    {
+      "offset": 0.2,
+      "do": "expression",
+      "face": "hopeful",
+      "dur": 0.25
+    },
+    {
+      "offset": 0.55,
+      "do": "lean",
+      "amount": "forward",
+      "dur": 0.4
+    },
+    {
+      "offset": 0.7,
+      "do": "expression",
+      "face": "grin",
+      "dur": 0.3
+    },
+    {
+      "offset": 0.8,
+      "do": "look",
+      "target": "camera",
+      "dur": 0.35
+    },
+    {
+      "offset": 1.75,
+      "do": "lean",
+      "amount": "none",
+      "dur": 0.4
+    }
+  ]
+}

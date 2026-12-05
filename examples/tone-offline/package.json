@@ -1,0 +1,16 @@
+{
+  "name": "tone-offline",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline kick/pad WAV bake for Remotion/FFmpeg (not live Transport)",
+  "type": "module",
+  "scripts": {
+    "bake": "node bake.mjs",
+    "doctor": "node -e \"import('tone').then(()=>console.log('tone ok')).catch(e=>{console.error(e);process.exit(1)})\""
+  },
+  "dependencies": {
+    "node-web-audio-api": "^1.0.3",
+    "tone": "^15.0.4",
+    "wavefile": "^11.0.0"
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "relieved_sigh",
+  "description": "松一口气：释然表情，后仰，双手枕脑后",
+  "default_dur": 2.6,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "expression",
+      "face": "relieved",
+      "dur": 0.3
+    },
+    {
+      "offset": 0.1,
+      "do": "lean",
+      "amount": "back",
+      "dur": 0.5
+    },
+    {
+      "offset": 0.2,
+      "do": "pose",
+      "pose": "hands_behind_head",
+      "dur": 0.65
+    },
+    {
+      "offset": 1.2,
+      "do": "expression",
+      "face": "content",
+      "dur": 0.35
+    },
+    {
+      "offset": 1.6,
+      "do": "blink"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "chalkboard_rim",
+  "description": "黑板侧光：暗场+暖边，对齐 Remotion 粉笔/矢量叠层",
+  "look": {
+    "exposure": -1.0,
+    "raytracing": false
+  },
+  "handoff": {
+    "look": ["remotion_2d", "pixi_2d"],
+    "palette_hint": {
+      "slate": "#14100A",
+      "chalk": "#E8E0C8",
+      "gold": "#FFD777"
+    }
+  }
+}

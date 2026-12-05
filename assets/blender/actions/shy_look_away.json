@@ -1,0 +1,38 @@
+{
+  "name": "shy_look_away",
+  "description": "害羞躲闪：开心微笑 + 眼神斜移低头 + 俏皮眨眼",
+  "default_dur": 2.2,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "expression",
+      "face": "happy",
+      "dur": 0.25
+    },
+    {
+      "offset": 0.2,
+      "do": "glance",
+      "yaw": 20,
+      "pitch": 6,
+      "dur": 0.55
+    },
+    {
+      "offset": 0.75,
+      "do": "look",
+      "target": "down",
+      "dur": 0.45
+    },
+    {
+      "offset": 1.1,
+      "do": "wink",
+      "side": "right",
+      "dur": 0.3
+    },
+    {
+      "offset": 1.65,
+      "do": "look",
+      "target": "ahead",
+      "dur": 0.4
+    }
+  ]
+}

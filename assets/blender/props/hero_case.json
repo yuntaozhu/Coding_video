@@ -1,0 +1,8 @@
+{
+  "name": "hero_case",
+  "description": "英雄道具公文包：45 厘米",
+  "prop": {
+    "kind": "model",
+    "size": 0.45
+  }
+}

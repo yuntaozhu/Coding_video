@@ -135,6 +135,25 @@ class BrandRulesTest(unittest.TestCase):
         for path in (ROOT / "brands").glob("*/copy.json"):
             self.assertTrue(copy_lint.brand_rules(path.parent.name))
 
+    def test_chinese_brand_rules_match_without_spaces(self):
+        shixing = copy_lint.brand_rules("shixing")
+        self.assertEqual(copy_lint.failing([
+            {"reason": why}
+            for _, why in copy_lint.lint_text("拾心教育做有温度有力量有质量的教育。", shixing)
+        ]), [])
+        hits = [m for m, _ in copy_lint.lint_text("欢迎来到拾心学堂报名，全链路赋能。", shixing)]
+        self.assertIn("拾心学堂", hits)
+        self.assertIn("全链路赋能", hits)
+
+        tanqi = copy_lint.brand_rules("tanqi-planet")
+        self.assertEqual(copy_lint.failing([
+            {"reason": why}
+            for _, why in copy_lint.lint_text("探奇星球，会玩 · 爱创造。", tanqi)
+        ]), [])
+        tanqi_hits = [m for m, _ in copy_lint.lint_text("探奇科技颠覆传统。", tanqi)]
+        self.assertIn("探奇科技", tanqi_hits)
+        self.assertIn("颠覆传统", tanqi_hits)
+
 
 if __name__ == "__main__":
     unittest.main()

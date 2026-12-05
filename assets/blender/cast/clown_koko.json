@@ -1,0 +1,30 @@
+{
+  "id": "clown_koko",
+  "kind": "clay_person",
+  "description": "小丑可可：红卷发，黄卫衣，耳环",
+  "seed": 310,
+  "body": {
+    "build": "slim",
+    "skin": "#F4A7C3"
+  },
+  "face": {
+    "shape": "round",
+    "eyes": "hazel",
+    "brows": "medium",
+    "nose": "round",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "curly",
+    "color": "red"
+  },
+  "clothes": {
+    "top": "hoodie",
+    "top_color": "#FFB703",
+    "pants": "#3771E0",
+    "shoes": "#B23A48"
+  },
+  "accessories": [
+    "earrings"
+  ]
+}

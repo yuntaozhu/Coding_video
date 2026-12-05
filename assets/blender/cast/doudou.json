@@ -1,0 +1,10 @@
+{
+  "id": "doudou",
+  "kind": "clay_person",
+  "description": "豆豆（5-6岁学龄前儿童）：暖橙卫衣，好奇爱探索",
+  "seed": 41,
+  "body": {"build": "slim", "skin": "light"},
+  "face": {"shape": "round", "eyes": "brown", "brows": "medium", "nose": "round", "beard": "none"},
+  "hair": {"style": "short", "color": "black"},
+  "clothes": {"top": "hoodie", "top_color": "#FFB703", "pants": "#1A1A1A", "shoes": "#E85D04"}
+}

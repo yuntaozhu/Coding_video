@@ -1,0 +1,40 @@
+{
+  "name": "listening_nod",
+  "description": "认真听点头：看屏前倾，轻点头，眼神转有希望",
+  "default_dur": 2.4,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "look",
+      "target": "screen",
+      "dur": 0.35
+    },
+    {
+      "offset": 0.05,
+      "do": "lean",
+      "amount": "forward",
+      "dur": 0.45
+    },
+    {
+      "offset": 0.2,
+      "do": "head_bob",
+      "until_offset": 2.0
+    },
+    {
+      "offset": 0.8,
+      "do": "expression",
+      "face": "hopeful",
+      "dur": 0.3
+    },
+    {
+      "offset": 1.8,
+      "do": "blink"
+    },
+    {
+      "offset": 2.0,
+      "do": "lean",
+      "amount": "none",
+      "dur": 0.3
+    }
+  ]
+}

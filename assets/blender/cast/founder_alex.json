@@ -1,0 +1,30 @@
+{
+  "id": "founder_alex",
+  "kind": "clay_person",
+  "description": "创业者亚历克斯：干练深灰衬衫，黑发微胡茬，眼镜，适合产品发布",
+  "seed": 131,
+  "body": {
+    "build": "broad",
+    "skin": "tan"
+  },
+  "face": {
+    "shape": "square",
+    "eyes": "brown",
+    "brows": "thick",
+    "nose": "round",
+    "beard": "moustache"
+  },
+  "hair": {
+    "style": "short",
+    "color": "dark"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#2B303A",
+    "pants": "#1B1E24",
+    "shoes": "#2A2A2E"
+  },
+  "accessories": [
+    "glasses"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "chime_resolve",
+  "description": "庆祝铃声：明亮三音",
+  "event": "confetti",
+  "layers": [
+    {
+      "tones": [
+        880,
+        1108,
+        1318
+      ],
+      "decay": 1.2,
+      "gain": 0.18
+    }
+  ]
+}

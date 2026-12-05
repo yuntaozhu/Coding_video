@@ -329,7 +329,7 @@ def cycles_gpu():
 
 
 def setup_render(fps, res, engine="eevee", exposure=-0.9, look="AgX - Punchy", samples=32, world=(0.05, 0.055, 0.07),
-                 view="AgX", transparent=False, raytracing=True):
+                 view="AgX", transparent=False, raytracing=True, environment=None):
     global FPS
     FPS = fps
     sc = scene()
@@ -362,7 +362,18 @@ def setup_render(fps, res, engine="eevee", exposure=-0.9, look="AgX - Punchy", s
     w = D.worlds.new("World")
     sc.world = w
     w.use_nodes = True
-    w.node_tree.nodes["Background"].inputs[0].default_value = (*world, 1)
+    if environment:  # an HDRI/EXR environment image lighting the world, as (path, strength)
+        path, strength = environment
+        img = D.images.load(path)
+        if path.lower().endswith((".exr", ".hdr")):
+            img.colorspace_settings.name = "Linear"
+        tex = w.node_tree.nodes.new("ShaderNodeTexImage")
+        tex.image = img
+        bg = w.node_tree.nodes["Background"]
+        w.node_tree.links.new(tex.outputs["Color"], bg.inputs["Color"])
+        bg.inputs["Strength"].default_value = float(strength)
+    else:
+        w.node_tree.nodes["Background"].inputs[0].default_value = (*world, 1)
 
 
 def bloom(cfg) -> str | None:

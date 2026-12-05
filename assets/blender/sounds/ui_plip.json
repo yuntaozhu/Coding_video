@@ -1,0 +1,14 @@
+{
+  "name": "ui_plip",
+  "description": "界面音：高频短音",
+  "event": "plip",
+  "layers": [
+    {
+      "tones": [
+        1600
+      ],
+      "decay": 0.12,
+      "gain": 0.2
+    }
+  ]
+}

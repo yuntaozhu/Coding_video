@@ -1,0 +1,8 @@
+{
+  "name": "standard_jewel",
+  "description": "标准珠宝首饰模型：12 厘米微观展示（呼应 jewelcraft）",
+  "prop": {
+    "kind": "model",
+    "size": 0.12
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "identity": {
+    "name": "Documentary Stills",
+    "category": "cinematic",
+    "mood": "serious, elegiac, factual",
+    "pace": "deliberate",
+    "best_for": "Historical essays, faceless documentary, researched stills + VO"
+  },
+  "visual_language": {
+    "color_palette": {
+      "primary": ["#1a1a1a", "#3d2914"],
+      "accent": ["#c4a35a"],
+      "background": "#0d0d0d",
+      "text": "#f2eee6",
+      "muted": "#9a9184"
+    },
+    "composition": "full-bleed still with slow push/pan; titles sparse; one accent on dates/names",
+    "texture": "film grain light, period photo, archival feel"
+  },
+  "typography": {
+    "headings": { "font": "Georgia", "weight": 600 },
+    "body": { "font": "system-ui", "weight": 400 },
+    "scale_system": "perfect_fourth",
+    "weight_matrix": { "title": 600, "heading": 600, "body": 400, "caption": 400 }
+  },
+  "motion": {
+    "transitions": ["hard_cut", "fade", "dissolve"],
+    "animation_style": "Ken Burns slow; no bounce; wipe only at act turns",
+    "pacing_rules": {
+      "min_scene_hold_seconds": 2.5,
+      "max_scene_hold_seconds": 14,
+      "text_card_hold_seconds": 3.0,
+      "stat_card_hold_seconds": 3.5,
+      "transition_duration_seconds": 0.5
+    }
+  },
+  "audio": {
+    "voice_style": "documentary narrator, measured, intimate",
+    "music_mood": "low strings / ambient bed, ducks under speech",
+    "music_volume": 0.12,
+    "ducking_threshold_db": -14
+  },
+  "asset_generation": {
+    "consistency_anchors": [
+      "Every fact cited in research_brief",
+      "Named stills match asset_manifest ids",
+      "Cold open before exposition",
+      "Moral/creed close, not CTA spam"
+    ]
+  },
+  "quality_rules": [
+    "research_brief required before script",
+    "No unsourced historical claims",
+    "Chunk VO parts ≤120s when session risk is high",
+    "One chat per film recommended",
+    "pipeline_gate complete before phase complete"
+  ],
+  "brand_bridge": null
+}

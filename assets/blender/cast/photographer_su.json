@@ -1,0 +1,28 @@
+{
+  "id": "photographer_su",
+  "kind": "clay_person",
+  "description": "摄影导演老苏：暗色卷发，橄榄绿工装衬衫，胡须",
+  "seed": 140,
+  "body": {
+    "build": "average",
+    "skin": "tan"
+  },
+  "face": {
+    "shape": "square",
+    "eyes": "brown",
+    "brows": "thick",
+    "nose": "round",
+    "beard": "full"
+  },
+  "hair": {
+    "style": "curly",
+    "color": "dark"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#4F5D3B",
+    "pants": "#3B352D",
+    "shoes": "#5B4636"
+  },
+  "accessories": []
+}

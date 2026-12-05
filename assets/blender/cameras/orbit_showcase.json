@@ -1,0 +1,11 @@
+{
+  "name": "orbit_showcase",
+  "description": "环绕展示：半圈环绕产品",
+  "shot": {
+    "type": "orbit",
+    "fill": 0.75,
+    "lens": 55,
+    "az": -40,
+    "az_to": 40
+  }
+}

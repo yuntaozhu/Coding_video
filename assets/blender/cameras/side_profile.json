@@ -1,0 +1,10 @@
+{
+  "name": "side_profile",
+  "description": "侧脸特写：正侧面",
+  "shot": {
+    "type": "side",
+    "az": -88,
+    "lens": 40,
+    "push": 0.05
+  }
+}

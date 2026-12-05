@@ -1,0 +1,31 @@
+{
+  "id": "singer_xia",
+  "kind": "clay_person",
+  "description": "歌手夏夏：红色卫衣，耳机，卷发",
+  "seed": 118,
+  "body": {
+    "build": "slim",
+    "skin": "light"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "brown",
+    "brows": "medium",
+    "nose": "small",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "curly",
+    "color": "red"
+  },
+  "clothes": {
+    "top": "hoodie",
+    "top_color": "#B23A48",
+    "pants": "#1A1A1A",
+    "shoes": "#F0F0EC"
+  },
+  "accessories": [
+    "headphones",
+    "earrings"
+  ]
+}

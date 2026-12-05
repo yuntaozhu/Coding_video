@@ -1,0 +1,8 @@
+{
+  "name": "moonlight_night",
+  "description": "月夜深影：极低曝光与实灯高反差，开光追",
+  "look": {
+    "exposure": -1.7,
+    "raytracing": true
+  }
+}

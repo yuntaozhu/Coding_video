@@ -54,6 +54,16 @@ _MARKUP = re.compile(
     re.IGNORECASE | re.MULTILINE,
 )
 
+# CJK unified ideographs + extensions + Hiragana/Katakana + Hangul syllables.
+# Counting each CJK character as 1 spoken unit matches the ~140-160 wpm band
+# (144 chars/min == 2.4 chars/s, the Mandarin target in styles/teacher-explainer.json).
+_CJK_CHAR = re.compile(
+    r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff"
+    r"\u3040-\u30ff\uac00-\ud7af]"
+)
+_CJK_PUNCT = re.compile(r"[，。！？、；：“”‘’（）【】《》—…·「」『』]")
+_NON_CJK_WORD = re.compile(r"[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*")
+
 
 def spoken_text(text: str) -> str:
     """Script text with pause markers, SSML breaks and tone headers removed."""
@@ -61,8 +71,19 @@ def spoken_text(text: str) -> str:
 
 
 def count_words(text: str) -> int:
-    """Spoken-word count: ignores pause markers, SSML breaks, tone headers."""
-    return len(spoken_text(text).split())
+    """Spoken-word count: ignores pause markers, SSML breaks, tone headers.
+
+    For CJK text (which has no spaces), counts each CJK character plus any
+    Latin/numeric tokens so pace_label() and clamp_pace() apply cleanly.
+    """
+    cleaned = spoken_text(text)
+    if not _CJK_CHAR.search(cleaned):
+        return len(cleaned.split())
+    cjk_count = len(_CJK_CHAR.findall(cleaned))
+    rest = _CJK_CHAR.sub(" ", cleaned)
+    rest = _CJK_PUNCT.sub(" ", rest)
+    latin_count = len(_NON_CJK_WORD.findall(rest))
+    return cjk_count + latin_count
 
 
 def measure_wpm(text: str, duration_seconds: float | None) -> float | None:

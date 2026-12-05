@@ -1,0 +1,15 @@
+{
+  "name": "pop_soft",
+  "description": "轻弹气泡音：卡片/角标轻量弹出",
+  "event": "plip",
+  "layers": [
+    {
+      "tones": [
+        740,
+        1110
+      ],
+      "decay": 0.14,
+      "gain": 0.2
+    }
+  ]
+}

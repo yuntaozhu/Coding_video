@@ -54,3 +54,53 @@ class StandaloneProjectTest(unittest.TestCase):
         code, report = self.check("--config", str(self.project / "missing.ts"))
         self.assertEqual(code, 1)
         self.assertIn("config file not found", report["findings"][0]["message"])
+
+    def test_scene_plan_project_checks_assets_timing_and_chinese_pacing(self):
+        (self.project / "artifacts").mkdir()
+        (self.project / "public" / "audio").mkdir(parents=True)
+        (self.project / "public" / "blender").mkdir(parents=True)
+        (self.project / "public" / "blender" / "room.mp4").write_bytes(b"fake")
+        wav = self.project / "public" / "audio" / "s1.wav"
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=330:duration=2", str(wav)],
+            check=True,
+            capture_output=True,
+        )
+        (self.project / "VOICEOVER-SCRIPT.md").write_text(
+            "## 01 开场\n重拾初心，有温度有力量有质量。\n",
+            encoding="utf-8",
+        )
+        (self.project / "artifacts" / "scene_plan.json").write_text(
+            json.dumps(
+                {
+                    "delivery_promise": "teacher_explainer",
+                    "scenes": [
+                        {
+                            "id": "s1",
+                            "type": "blender",
+                            "start_sec": 0.0,
+                            "end_sec": 1.0,
+                            "shot_intent": "hook",
+                            "visual": "public/blender/room.mp4",
+                            "vo": "public/audio/s1.wav",
+                        },
+                        {
+                            "id": "end",
+                            "type": "end_card",
+                            "start_sec": 1.0,
+                            "end_sec": 4.0,
+                            "shot_intent": "brand",
+                            "visual": "brand",
+                        },
+                    ],
+                }
+            ),
+            encoding="utf-8",
+        )
+        code, report = self.check("--skip-loudness")
+        self.assertEqual(code, 1)
+        self.assertEqual(report["template_type"], "scene_plan")
+        self.assertEqual(report["scenes_timed"], 1)
+        self.assertEqual(report["pacing_measured"], 1)
+        errors = [f["message"] for f in report["findings"] if f["level"] == "error"]
+        self.assertTrue(any("will be cut off" in m for m in errors), errors)

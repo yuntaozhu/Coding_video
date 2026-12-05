@@ -1,0 +1,28 @@
+{
+  "id": "wizard_archmage_mo",
+  "kind": "clay_person",
+  "description": "大法师墨：靛蓝长袍，银白长须发，智慧沉稳",
+  "seed": 319,
+  "body": {
+    "build": "broad",
+    "skin": "pale"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "blue",
+    "brows": "thick",
+    "nose": "long",
+    "beard": "full"
+  },
+  "hair": {
+    "style": "long",
+    "color": "white"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#312E81",
+    "pants": "#1E1B4B",
+    "shoes": "#3F2E21"
+  },
+  "accessories": []
+}

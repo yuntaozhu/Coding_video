@@ -1,0 +1,18 @@
+{
+  "name": "mark_plate_lock",
+  "description": "标识板锁机：正对 logo / 键帽，留给 SVG.js / Paper 平面叠层或 Zdog 伪三维",
+  "shot": {
+    "type": "product",
+    "az": 0,
+    "elev": 8,
+    "lens": 55,
+    "dist": 2.4,
+    "push": 0.0,
+    "fill": 0.5
+  },
+  "handoff": {
+    "look": ["remotion_2d", "offline_clip"],
+    "js_examples": ["examples/remotion-svg", "examples/remotion-paper", "examples/remotion-zdog"],
+    "blender_example": "examples/blender-ident"
+  }
+}

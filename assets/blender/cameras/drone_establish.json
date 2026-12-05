@@ -1,0 +1,11 @@
+{
+  "name": "drone_establish",
+  "description": "航拍定场：高位全景",
+  "shot": {
+    "type": "full",
+    "az": -24,
+    "lens": 28,
+    "dist": 5.2,
+    "push": 0.05
+  }
+}

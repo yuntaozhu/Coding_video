@@ -1,0 +1,15 @@
+{
+  "name": "gulp_deep",
+  "description": "紧张深咽口水：低沉双脉冲喉音",
+  "event": "gulp",
+  "layers": [
+    {
+      "tones": [
+        180,
+        140
+      ],
+      "decay": 0.55,
+      "gain": 0.25
+    }
+  ]
+}

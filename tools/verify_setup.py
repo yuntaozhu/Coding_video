@@ -332,12 +332,30 @@ def check_optional() -> list[dict]:
     candidates += ["/usr/bin/blender", "/usr/local/bin/blender", "/snap/bin/blender", "/opt/blender/blender"]
     binary = next((str(c) for c in candidates if c and Path(c).exists()), None)
     ok, version = check_command([binary, "--version"]) if binary else (False, "")
-    return [{
+    results = [{
         "name": "Blender",
         "required": False,
         "ok": ok,
         "detail": f"{version} at {binary}" if ok else "not installed (3D shots with tools/blender_render.py; docs/blender.md)",
     }]
+    root = Path(__file__).resolve().parent.parent
+    gate = root / "tools" / "pipeline_gate.py"
+    prod = root / "lib" / "production" / "slideshow_risk.py"
+    results.append({
+        "name": "OpenMontage gates",
+        "required": False,
+        "ok": gate.is_file() and prod.is_file(),
+        "detail": "tools/pipeline_gate.py + lib/production (session projects)"
+        if gate.is_file() and prod.is_file()
+        else "missing lib/production or tools/pipeline_gate.py",
+    })
+    results.append({
+        "name": "Style playbooks",
+        "required": False,
+        "ok": (root / "styles" / "teacher-explainer.json").is_file(),
+        "detail": "styles/*.json",
+    })
+    return results
 
 
 def main():
@@ -348,6 +366,11 @@ def main():
                         help="Also check Modal apps, SoulX weights, and R2 connectivity")
     parser.add_argument("--test", action="store_true",
                         help="Include --remote and run cloud GPU smoke tests (costs ~$0.01)")
+    parser.add_argument(
+        "--ecosystem",
+        action="store_true",
+        help="Also run tools/cursor_ecosystem_doctor.py (Cursor four-lane siblings/MCP)",
+    )
     parser.add_argument("--json", action="store_true", help="Output as JSON in any mode")
     args = parser.parse_args()
 
@@ -432,6 +455,39 @@ def main():
         print(f"  {'[x]' if voice['qwen3_tts']['ok'] else '[ ]'} Qwen3-TTS: {voice['qwen3_tts']['detail']}")
         print(f"  {'[x]' if voice['elevenlabs']['ok'] else '[ ]'} ElevenLabs: {voice['elevenlabs']['detail']}")
         print()
+
+    # 5b. Cursor four-lane ecosystem (optional)
+    if args.ecosystem:
+        eco_script = Path(__file__).resolve().parent / "cursor_ecosystem_doctor.py"
+        eco_cmd = [sys.executable, str(eco_script)]
+        if args.json:
+            eco_cmd.append("--json")
+        try:
+            eco = subprocess.run(
+                eco_cmd,
+                cwd=str(Path(__file__).resolve().parent.parent),
+                capture_output=True,
+                text=True,
+                timeout=180,
+                check=False,
+            )
+            if args.json:
+                try:
+                    results["cursor_ecosystem"] = json.loads(eco.stdout or "{}")
+                except json.JSONDecodeError:
+                    results["cursor_ecosystem"] = {
+                        "ok": eco.returncode == 0,
+                        "raw": (eco.stdout or eco.stderr or "")[:500],
+                    }
+            else:
+                print("Cursor ecosystem:")
+                print(eco.stdout or eco.stderr or "(no output)")
+                results["cursor_ecosystem"] = {"ok": eco.returncode == 0}
+        except Exception as exc:  # noqa: BLE001
+            results["cursor_ecosystem"] = {"ok": False, "detail": str(exc)[:200]}
+            if verbose:
+                print(f"Cursor ecosystem: [ ] {exc}")
+                print()
 
     # 6. Smoke tests (optional)
     if args.test:

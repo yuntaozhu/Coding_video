@@ -1,0 +1,8 @@
+{
+  "name": "bright_stage",
+  "description": "明亮舞台：曝光最亮，关光追",
+  "look": {
+    "exposure": -0.3,
+    "raytracing": false
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "orbit_slow",
+  "description": "慢速环绕：半圈展示主体",
+  "shot": {
+    "type": "orbit",
+    "fill": 0.7,
+    "lens": 55,
+    "az": -30,
+    "az_to": 30,
+    "elev": 8
+  }
+}

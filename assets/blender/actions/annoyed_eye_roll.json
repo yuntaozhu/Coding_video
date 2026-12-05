@@ -1,0 +1,46 @@
+{
+  "name": "annoyed_eye_roll",
+  "description": "无奈翻白眼：眨眼 + 嫌弃摇头 + 后仰叹气",
+  "default_dur": 2.0,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "blink"
+    },
+    {
+      "offset": 0.1,
+      "do": "expression",
+      "face": "worried",
+      "dur": 0.25
+    },
+    {
+      "offset": 0.25,
+      "do": "look",
+      "target": "up",
+      "dur": 0.35
+    },
+    {
+      "offset": 0.7,
+      "do": "lean",
+      "amount": "back",
+      "dur": 0.4
+    },
+    {
+      "offset": 0.9,
+      "do": "shake_head",
+      "dur": 0.5
+    },
+    {
+      "offset": 1.5,
+      "do": "look",
+      "target": "camera",
+      "dur": 0.35
+    },
+    {
+      "offset": 1.6,
+      "do": "lean",
+      "amount": "none",
+      "dur": 0.35
+    }
+  ]
+}

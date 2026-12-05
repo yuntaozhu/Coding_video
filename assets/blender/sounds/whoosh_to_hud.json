@@ -1,0 +1,16 @@
+{
+  "name": "whoosh_to_hud",
+  "description": "交接扫风：人物镜切 Remotion HUD 时的短 whoosh",
+  "event": "whoosh",
+  "handoff": {
+    "look": ["remotion_2d", "pixi_2d", "audio_bake"]
+  },
+  "layers": [
+    {
+      "tones": [880, 440, 220],
+      "decay": 0.45,
+      "gain": 0.16,
+      "lowpass": 1200
+    }
+  ]
+}

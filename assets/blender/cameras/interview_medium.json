@@ -1,0 +1,10 @@
+{
+  "name": "interview_medium",
+  "description": "访谈中景：正对，稳定构图",
+  "shot": {
+    "type": "medium",
+    "az": 0,
+    "lens": 42,
+    "push": 0.05
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "remotion_handoff_desk",
+  "description": "Remotion 交接桌：近黑墙、骨色桌、金强调，方便叠 HUD / Pixi / Three",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#0C1018",
+    "wall2": "#12161F",
+    "floor": "#0A0D14",
+    "desk": "#1C2433",
+    "accent1": "#FFD777",
+    "accent2": "#5AB8FF",
+    "rug": "#141820"
+  },
+  "handoff": {
+    "look": ["remotion_2d", "remotion_3d", "pixi_2d"],
+    "js_examples": ["examples/remotion-pixi", "examples/remotion-three"]
+  }
+}

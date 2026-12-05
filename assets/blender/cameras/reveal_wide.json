@@ -1,0 +1,9 @@
+{
+  "name": "reveal_wide",
+  "description": "由屏拉开：从屏幕拉到全景",
+  "shot": {
+    "type": "pull_out",
+    "lens": 28,
+    "dist": 2.8
+  }
+}

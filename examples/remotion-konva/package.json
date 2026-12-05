@@ -1,0 +1,23 @@
+{
+  "name": "remotion-konva",
+  "version": "1.0.0",
+  "private": true,
+  "description": "3s Remotion shot with Konva stage driven by useCurrentFrame (look: remotion_2d)",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render src/index.ts KonvaShot out/video.mp4",
+    "upgrade": "remotion upgrade"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.544",
+    "konva": "^9.3.18",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-konva": "^18.2.10",
+    "remotion": "4.0.544"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "typescript": "^5.0.0"
+  }
+}

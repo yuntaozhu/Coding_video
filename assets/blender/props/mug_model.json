@@ -1,0 +1,8 @@
+{
+  "name": "mug_model",
+  "description": "杯子模型：12厘米展示",
+  "prop": {
+    "kind": "model",
+    "size": 0.12
+  }
+}

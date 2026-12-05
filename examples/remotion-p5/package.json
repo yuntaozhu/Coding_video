@@ -1,0 +1,23 @@
+{
+  "name": "remotion-p5",
+  "version": "1.0.0",
+  "private": true,
+  "description": "3s Remotion shot with p5.js driven by useCurrentFrame (look: remotion_2d)",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render src/index.ts P5Shot out/video.mp4",
+    "upgrade": "remotion upgrade"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.544",
+    "p5": "^1.11.3",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "remotion": "4.0.544"
+  },
+  "devDependencies": {
+    "@types/p5": "^1.7.6",
+    "@types/react": "^18.2.0",
+    "typescript": "^5.0.0"
+  }
+}

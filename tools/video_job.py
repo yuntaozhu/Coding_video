@@ -1964,6 +1964,58 @@ def step_qc(job: dict, render: Path) -> tuple[Path, dict]:
     return final, summary
 
 
+def _maybe_pipeline_gate(job: dict, render: Path) -> dict | None:
+    """Run OpenMontage-adapted pipeline_gate when the job project is gated.
+
+    Skips quietly when pipeline.yaml or scene_plan are absent (typical brief→job
+    templates). On gated projects: ensure a contact sheet, then --stage complete.
+    """
+    proj = Path(job.get("project_dir") or "")
+    if not proj.is_dir():
+        return None
+    if not (proj / "pipeline.yaml").is_file():
+        return None
+    if not (proj / "artifacts" / "scene_plan.json").is_file():
+        return None
+
+    sheet = render.with_name(render.stem + ".sheet.png")
+    if not sheet.exists() or sheet.stat().st_mtime + 1 < render.stat().st_mtime:
+        try:
+            run_tool(
+                job,
+                "contact_sheet.py",
+                [str(render)],
+                timeout=300,
+            )
+        except Exception as exc:  # noqa: BLE001
+            return {"ok": False, "errors": [f"contact_sheet failed: {exc}"], "skipped": False}
+
+    # Import locally so brief jobs that never gate stay light at module import.
+    sys.path.insert(0, str(ROOT))
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    try:
+        from pipeline_gate import check_project
+    except ImportError as exc:
+        return {"ok": False, "errors": [f"pipeline_gate import failed: {exc}"], "skipped": False}
+
+    errors, warnings, report = check_project(proj, "complete")
+    ok = len(errors) == 0
+    add_event(
+        job,
+        "pipeline_gate",
+        f"pipeline_gate complete {'OK' if ok else 'FAIL'}: {len(errors)} error(s)",
+        ok=ok,
+        errors=len(errors),
+    )
+    return {
+        "ok": ok,
+        "errors": errors,
+        "warnings": warnings,
+        "checks": report.get("checks"),
+        "skipped": False,
+    }
+
+
 def _probe_duration(path: Path) -> float | None:
     try:
         r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
@@ -2073,6 +2125,15 @@ def run_pipeline(job: dict, spec: dict, steps: dict | None = None) -> dict:
             reason = next((f["message"] for f in qc.get("findings", []) if f["level"] == "error"),
                           "see the job's qc.json")
             raise StepFailed(f"QC failed: {reason}")
+        # OpenMontage-adapted gate when the job project is a gated session project
+        gate = _maybe_pipeline_gate(job, final)
+        if gate is not None:
+            job["steps"]["pipeline_gate"] = gate
+            if not gate.get("ok"):
+                raise StepFailed(
+                    "pipeline_gate failed: "
+                    + "; ".join(gate.get("errors") or ["see steps.pipeline_gate"])
+                )
         set_phase(job, "publish", 98)
         t0 = time.time()
         job["output"] = {**st["publish"](job, spec, final), "qc": qc}
@@ -2819,10 +2880,22 @@ def catalog() -> dict:
     design = {k: {"description": v.get("description"), "skill": v.get("skill"), "default": v.get("default", False),
                   "recommended": v.get("recommended", False)}
               for k, v in reg.get("designSources", {}).items() if not k.startswith("_")}
+    pipeline_defs = []
+    defs_dir = ROOT / "pipeline_defs"
+    if defs_dir.is_dir():
+        for p in sorted(defs_dir.glob("*.yaml")):
+            if p.name.upper() == "README.MD" or p.name == "README.md":
+                continue
+            pipeline_defs.append(p.stem)
     return {
         "version": reg.get("version"),
         "templates": templates,
         "example_builds": builds,
+        "pipeline_defs": pipeline_defs,
+        "reference_cases": [
+            "docs/reference-cases/youtube-documentary-and-whiteboard.md",
+            "docs/reference-cases/remotion-agent-medium.md",
+        ],
         "components": {k: c.get("description") for k, c in reg.get("components", {}).items()},
         "brands": brands,
         "design_sources": design,

@@ -17,9 +17,15 @@ class SpecError(ValueError):
     pass
 
 
+_CJK_CHAR = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af]")
+
+
 def _words(text: str) -> list[str]:
-    """Narration words the way lib/components/cues.ts normalises them."""
-    return re.sub(r"[^a-z0-9']+", " ", text.lower().replace("\u2019", "'").replace("\u2018", "'")).split()
+    """Narration words the way lib/components/cues.ts normalises them (plus CJK char tokens)."""
+    cleaned = text.lower().replace("\u2019", "'").replace("\u2018", "'")
+    if not _CJK_CHAR.search(cleaned):
+        return re.sub(r"[^a-z0-9']+", " ", cleaned).split()
+    return re.findall(r"[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3040-\u30ff\uac00-\ud7af]|[a-z0-9']+", cleaned)
 
 
 class Timeline:

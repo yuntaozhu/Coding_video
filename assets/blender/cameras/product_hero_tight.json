@@ -1,0 +1,11 @@
+{
+  "name": "product_hero_tight",
+  "description": "产品高光特写：65mm 高填充率倾斜精拍",
+  "shot": {
+    "type": "product",
+    "fill": 0.92,
+    "lens": 65,
+    "az": 18,
+    "elev": 14
+  }
+}

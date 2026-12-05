@@ -1,0 +1,30 @@
+{
+  "id": "gamer_streamer_k",
+  "kind": "clay_person",
+  "description": "游戏主播小K：紫霓虹卫衣配头戴耳机，活力十足",
+  "seed": 321,
+  "body": {
+    "build": "average",
+    "skin": "tan"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "hazel",
+    "brows": "medium",
+    "nose": "round",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "tufts",
+    "color": "black"
+  },
+  "clothes": {
+    "top": "hoodie",
+    "top_color": "#7C3AED",
+    "pants": "#18181B",
+    "shoes": "#EC4899"
+  },
+  "accessories": [
+    "headphones"
+  ]
+}

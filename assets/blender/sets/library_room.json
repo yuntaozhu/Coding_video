@@ -1,0 +1,14 @@
+{
+  "name": "library_room",
+  "description": "图书馆：米墙，藏绿点",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#E8DCC8",
+    "wall2": "#D9C8A8",
+    "floor": "#7A5B45",
+    "desk": "#5B4636",
+    "accent1": "#2E4B3F",
+    "accent2": "#8A5A3C",
+    "rug": "#5B4636"
+  }
+}

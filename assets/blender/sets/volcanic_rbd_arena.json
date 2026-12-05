@@ -1,0 +1,14 @@
+{
+  "name": "volcanic_rbd_arena",
+  "description": "火山熔岩破碎场：玄武岩深灰墙体，熔岩橙红点缀（呼应 RBDLab/Cell Fracture）",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#2B2625",
+    "wall2": "#1E1A19",
+    "floor": "#181413",
+    "desk": "#3A312E",
+    "accent1": "#FF4500",
+    "accent2": "#FF9E00",
+    "rug": "#261F1D"
+  }
+}

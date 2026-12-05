@@ -1,0 +1,1 @@
+{"name": "sigh_followthrough", "description": "余波叹气：后仰，释然，慢眨眼", "default_dur": 2.6, "steps": [{"offset": 0.0, "do": "lean", "amount": "back", "dur": 0.5}, {"offset": 0.1, "do": "expression", "face": "relieved", "dur": 0.35}, {"offset": 1.4, "do": "blink"}, {"offset": 2.2, "do": "blink"}]}

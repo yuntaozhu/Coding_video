@@ -1,0 +1,39 @@
+---
+description: Quality gates so Cursor combines Remotion, OpenMotion/HyperFrames, toolkit tools and FFmpeg into a better finished video
+alwaysApply: true
+---
+
+# Better videos in Cursor
+
+Stack: Remotion + optional OpenMotion/HyperFrames Studio + toolkit tools + FFmpeg/`qc.py`.
+Lanes: Generate | Studio+templates | Edit footage | Timeline MCP (see `docs/cursor-ecosystem.md`).
+Machine check: `uv run tools/cursor_ecosystem_doctor.py`.
+Production gates: `docs/project-pipeline.md` + `uv run tools/pipeline_gate.py`.
+
+## Before writing scenes
+
+1. Name the **lane** and engine mix (default Generate via `remotion-bridge`; Studio remakes via `openmotion-bridge`).
+2. Budget narration (~2.4 words/s); hold on-screen lines 0.5s + 0.3s/word (`motion-craft.md`).
+3. Set or update `design.md` via the `design` workflow; story films must add `MOTION.md`, `pipeline.yaml`, and lock `render_runtime` in `project.json`.
+4. Write `artifacts/scene_plan.json` with `delivery_promise`, per-shot `shot_intent`, and `visual_mode`
+   (`code_motion` | `generated_plate` | `hybrid`) before compose.
+5. Remotion: Studio short loop — one motion tweak per turn
+   (`.cursor/skills/openmontage-patterns/remotion-iteration-protocol.md`); docs via `/remotion-docs` or `.md` URLs, not Remotion MCP.
+
+## While building
+
+1. Remotion: springs and eases by role; no title drift after land; hard wipe between acts; keep Studio open while iterating.
+2. OpenMotion/HyperFrames: polish in Studio or HTML preview; prefer toolkit TTS/brands.
+3. Voice and music only through toolkit tools unless the user asks otherwise; duck beds under speech.
+4. Lint public copy with `uv run tools/copy_lint.py`.
+5. Do not silently swap `render_runtime`; if delivery path changes, update `project.json` and `pipeline.yaml` together.
+
+## Before shipping
+
+1. Preview (Remotion Studio, OpenMotion Studio, HyperFrames, or FFmpeg preview frames).
+2. `uv run tools/pipeline_gate.py --project projects/<name> --stage compose`
+3. `uv run tools/qc.py --project projects/<name>` (or the example path).
+4. Render, then `uv run tools/contact_sheet.py <mp4>`, critique, fix, re-render.
+5. `uv run tools/qc.py --render <mp4> --fix`
+6. `uv run tools/pipeline_gate.py --project projects/<name> --stage complete` — **required before `phase: complete`**.
+7. Stitch multi-engine clips with FFmpeg concat (see `.claude/skills/ffmpeg`).

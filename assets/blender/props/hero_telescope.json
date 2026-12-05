@@ -1,0 +1,8 @@
+{
+  "name": "hero_telescope",
+  "description": "英雄道具望远镜：80 厘米",
+  "prop": {
+    "kind": "model",
+    "size": 0.8
+  }
+}

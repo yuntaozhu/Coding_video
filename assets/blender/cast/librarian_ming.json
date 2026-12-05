@@ -1,0 +1,30 @@
+{
+  "id": "librarian_ming",
+  "kind": "clay_person",
+  "description": "图书馆员明明：墨绿衬衫，眼镜，安静",
+  "seed": 116,
+  "body": {
+    "build": "average",
+    "skin": "light"
+  },
+  "face": {
+    "shape": "round",
+    "eyes": "brown",
+    "brows": "thin",
+    "nose": "round",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "bob",
+    "color": "brown"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#2E4B3F",
+    "pants": "#3D3D3D",
+    "shoes": "#1A1A1A"
+  },
+  "accessories": [
+    "glasses"
+  ]
+}

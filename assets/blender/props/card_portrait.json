@@ -1,0 +1,8 @@
+{
+  "name": "card_portrait",
+  "description": "竖版浮动卡片：适合手机/人物立绘展示",
+  "prop": {
+    "kind": "card",
+    "width": 0.45
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "steps_hard",
+  "description": "重步：低频短响",
+  "event": "step",
+  "layers": [
+    {
+      "tones": [
+        90
+      ],
+      "decay": 0.15,
+      "gain": 0.35
+    }
+  ]
+}

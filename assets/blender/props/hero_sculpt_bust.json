@@ -1,0 +1,8 @@
+{
+  "name": "hero_sculpt_bust",
+  "description": "主视觉雕刻半身像模型：60 厘米（呼应雕刻/RetopoFlow 工作流）",
+  "prop": {
+    "kind": "model",
+    "size": 0.6
+  }
+}

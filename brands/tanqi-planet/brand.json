@@ -1,0 +1,40 @@
+{
+  "name": "探奇星球",
+  "description": "探奇星球品牌色：暖橙主色、奶油场地、近褐落幅。数据强调只用品牌橙。",
+  "version": "1.0.0",
+  "colors": {
+    "primary": "#E07A3D",
+    "primaryLight": "#F0A574",
+    "primaryDark": "#B85A22",
+    "accent": "#E07A3D",
+    "cream": "#F7F0E6",
+    "ink": "#2A2118",
+    "textDark": "#2A2118",
+    "textMedium": "#5C4E3F",
+    "textLight": "#8A7A68",
+    "textOnDark": "#F7F0E6",
+    "textOnDarkMuted": "#D9CDBD",
+    "bgLight": "#F7F0E6",
+    "bgAlt": "#EFE4D6",
+    "bgDark": "#1C1611",
+    "divider": "#E0D4C4",
+    "shadow": "rgba(42, 33, 24, 0.18)"
+  },
+  "fonts": {
+    "primary": "\"Microsoft YaHei\", \"PingFang SC\", system-ui, sans-serif",
+    "mono": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace"
+  },
+  "tagline": "会玩 · 爱创造",
+  "spacing": {
+    "xs": 8,
+    "sm": 16,
+    "md": 24,
+    "lg": 48,
+    "xl": 80
+  },
+  "borderRadius": {
+    "sm": 4,
+    "md": 8,
+    "lg": 12
+  }
+}

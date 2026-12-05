@@ -1,0 +1,35 @@
+{
+  "name": "playful_wink",
+  "description": "俏皮眨眼互动：看镜头 + 开心微笑 + 单眼眨眼",
+  "default_dur": 1.8,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "look",
+      "target": "camera",
+      "dur": 0.35
+    },
+    {
+      "offset": 0.1,
+      "do": "expression",
+      "face": "happy",
+      "dur": 0.25
+    },
+    {
+      "offset": 0.55,
+      "do": "wink",
+      "side": "left",
+      "dur": 0.35
+    },
+    {
+      "offset": 1.2,
+      "do": "expression",
+      "face": "content",
+      "dur": 0.3
+    },
+    {
+      "offset": 1.45,
+      "do": "blink"
+    }
+  ]
+}

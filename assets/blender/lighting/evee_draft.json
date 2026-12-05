@@ -1,0 +1,8 @@
+{
+  "name": "evee_draft",
+  "description": "快速草稿：默认曝光，关光追",
+  "look": {
+    "exposure": -0.9,
+    "raytracing": false
+  }
+}

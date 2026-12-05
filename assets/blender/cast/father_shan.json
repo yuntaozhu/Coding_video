@@ -1,0 +1,28 @@
+{
+  "id": "father_shan",
+  "kind": "clay_person",
+  "description": "爸爸山山：深灰衬衫，八字胡，可靠",
+  "seed": 109,
+  "body": {
+    "build": "broad",
+    "skin": "tan"
+  },
+  "face": {
+    "shape": "square",
+    "eyes": "brown",
+    "brows": "medium",
+    "nose": "round",
+    "beard": "moustache"
+  },
+  "hair": {
+    "style": "short",
+    "color": "black"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#5E667A",
+    "pants": "#252B45",
+    "shoes": "#1A1A1A"
+  },
+  "accessories": []
+}

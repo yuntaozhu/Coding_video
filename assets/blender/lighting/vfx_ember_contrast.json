@@ -1,0 +1,8 @@
+{
+  "name": "vfx_ember_contrast",
+  "description": "爆破余烬高对比暗调：低曝光配光追突出自发光与碎片轮廓（呼应 RBDLab）",
+  "look": {
+    "exposure": -1.4,
+    "raytracing": true
+  }
+}

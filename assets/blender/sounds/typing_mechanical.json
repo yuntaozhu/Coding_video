@@ -1,0 +1,15 @@
+{
+  "name": "typing_mechanical",
+  "description": "机械键盘敲击：清脆高频双声峰",
+  "event": "key_click",
+  "layers": [
+    {
+      "tones": [
+        2200,
+        1450
+      ],
+      "decay": 0.06,
+      "gain": 0.24
+    }
+  ]
+}

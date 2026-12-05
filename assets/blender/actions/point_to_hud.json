@@ -1,0 +1,42 @@
+{
+  "name": "point_to_hud",
+  "description": "指向 HUD：看屏→伸指→定格，交给 Remotion/Konva 读数弹出",
+  "default_dur": 2.0,
+  "handoff": {
+    "look": ["offline_clip", "remotion_2d"],
+    "js_examples": ["examples/remotion-konva"]
+  },
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "look",
+      "target": "screen",
+      "dur": 0.4
+    },
+    {
+      "offset": 0.35,
+      "do": "lean",
+      "amount": "forward",
+      "dur": 0.35
+    },
+    {
+      "offset": 0.55,
+      "do": "point",
+      "target": "screen",
+      "hand": "right",
+      "dur": 0.7
+    },
+    {
+      "offset": 1.2,
+      "do": "expression",
+      "face": "determined",
+      "dur": 0.5
+    },
+    {
+      "offset": 1.7,
+      "do": "lean",
+      "amount": "none",
+      "dur": 0.25
+    }
+  ]
+}

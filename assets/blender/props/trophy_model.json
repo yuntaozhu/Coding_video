@@ -1,0 +1,8 @@
+{
+  "name": "trophy_model",
+  "description": "奖杯模型：40厘米展示",
+  "prop": {
+    "kind": "model",
+    "size": 0.4
+  }
+}

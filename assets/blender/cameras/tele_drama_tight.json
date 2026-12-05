@@ -1,0 +1,11 @@
+{
+  "name": "tele_drama_tight",
+  "description": "长焦戏剧特写：135mm 压缩景深，情绪张力",
+  "shot": {
+    "type": "closeup",
+    "az": -6,
+    "lens": 135,
+    "dist": 3.4,
+    "dof": 2.4
+  }
+}

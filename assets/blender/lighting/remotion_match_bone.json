@@ -1,0 +1,16 @@
+{
+  "name": "remotion_match_bone",
+  "description": "Remotion 骨色场：暖骨底+金强调，对齐 toolkit 标题场与 Pixi 粉笔尘",
+  "look": {
+    "exposure": -0.6,
+    "raytracing": false
+  },
+  "handoff": {
+    "look": ["remotion_2d", "pixi_2d"],
+    "palette_hint": {
+      "bone": "#F5F2E8",
+      "gold": "#FFD777",
+      "ink": "#0C1018"
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "hero_matchcut_slate",
+  "description": "匹配转场石板：矩形外轮廓留给 Remotion 溶入机柜/HUD",
+  "prop": {
+    "kind": "card",
+    "material": "matte",
+    "size": 0.42,
+    "depth": 0.025,
+    "bevel": 0.004
+  },
+  "handoff": {
+    "look": ["offline_clip", "remotion_2d"],
+    "js": "MatchCut silhouette"
+  }
+}

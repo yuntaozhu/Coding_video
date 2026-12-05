@@ -1,0 +1,11 @@
+{
+  "name": "ident_square",
+  "description": "标志方正：正对标志居中",
+  "shot": {
+    "type": "ident",
+    "fill": 0.6,
+    "lens": 45,
+    "az": 0,
+    "elev": 3
+  }
+}

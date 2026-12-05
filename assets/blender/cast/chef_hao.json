@@ -1,0 +1,28 @@
+{
+  "id": "chef_hao",
+  "kind": "clay_person",
+  "description": "厨师豪豪：白衬衫，八字胡，宽肩",
+  "seed": 117,
+  "body": {
+    "build": "broad",
+    "skin": "tan"
+  },
+  "face": {
+    "shape": "round",
+    "eyes": "brown",
+    "brows": "thick",
+    "nose": "round",
+    "beard": "moustache"
+  },
+  "hair": {
+    "style": "short",
+    "color": "black"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#F0F0EC",
+    "pants": "#1A1A1A",
+    "shoes": "#1A1A1A"
+  },
+  "accessories": []
+}

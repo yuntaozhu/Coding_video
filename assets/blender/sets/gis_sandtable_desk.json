@@ -1,0 +1,19 @@
+{
+  "name": "gis_sandtable_desk",
+  "description": "地理沙盘桌：灰绿地形底+青强调，对接 gis_aerial_overview / Konva 图斑",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#1A2220",
+    "wall2": "#121816",
+    "floor": "#2A322C",
+    "desk": "#3A4540",
+    "accent1": "#5AB8FF",
+    "accent2": "#7FC28F",
+    "rug": "#1E2822"
+  },
+  "handoff": {
+    "look": ["remotion_2d", "remotion_3d"],
+    "cameras": ["gis_aerial_overview", "gis_to_remotion_pull"],
+    "js_examples": ["examples/remotion-konva"]
+  }
+}

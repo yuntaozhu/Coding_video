@@ -133,3 +133,16 @@ playwright/recordings/*.mp4
 
 # Kiro CLI generated skills/steering (scripts/migrate_to_kiro.py)
 .kiro/
+
+# Universal agent skills CLI install (npx skills add remotion-dev/skills, etc.)
+# Canonical Remotion docs stay in .claude/skills/remotion-official/
+.agents/
+skills-lock.json
+**/skills-lock.json
+
+# Local Cursor MCP (copy from .cursor/mcp.json.example)
+.cursor/mcp.json
+
+# OpenMontage vendor checkout (AGPL; local non-commercial extract)
+_vendor/
+

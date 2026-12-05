@@ -165,6 +165,18 @@ export interface VideoProject {
   /** Current phase */
   phase: ProjectPhase;
 
+  /**
+   * Locked compose runtime (OpenMontage-adapted). Must match pipeline.yaml.
+   * remotion | openmotion | hyperframes | ffmpeg
+   */
+  render_runtime?: 'remotion' | 'openmotion' | 'hyperframes' | 'ffmpeg';
+
+  /** Delivery promise type, e.g. teacher_explainer | motion_led | hybrid */
+  delivery_promise?: string;
+
+  /** styles/<name> playbook id */
+  style_playbook?: string;
+
   /** Scene list with status */
   scenes: Scene[];
 

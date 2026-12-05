@@ -1,0 +1,14 @@
+{
+  "name": "shixing_study",
+  "description": "诗兴书房：深海蓝墙配暖胡桃木与琥珀重点色",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#1B2A3A",
+    "wall2": "#24384D",
+    "floor": "#2E241C",
+    "desk": "#5A3E28",
+    "accent1": "#D9822B",
+    "accent2": "#4A7C8C",
+    "rug": "#384B59"
+  }
+}

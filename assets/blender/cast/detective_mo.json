@@ -1,0 +1,30 @@
+{
+  "id": "detective_mo",
+  "kind": "clay_person",
+  "description": "侦探莫莫：深色衬衫，眼镜，短发，低调",
+  "seed": 201,
+  "body": {
+    "build": "slim",
+    "skin": "light"
+  },
+  "face": {
+    "shape": "square",
+    "eyes": "brown",
+    "brows": "medium",
+    "nose": "long",
+    "beard": "none"
+  },
+  "hair": {
+    "style": "short",
+    "color": "dark"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#2B2B33",
+    "pants": "#1A1A1A",
+    "shoes": "#3D3D3D"
+  },
+  "accessories": [
+    "glasses"
+  ]
+}

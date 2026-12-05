@@ -1,0 +1,35 @@
+{
+  "name": "guard_ready",
+  "description": "临战备：后仰，坚定表情，视线向前",
+  "default_dur": 2.6,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "lean",
+      "amount": "back",
+      "dur": 0.5
+    },
+    {
+      "offset": 0.1,
+      "do": "expression",
+      "face": "determined",
+      "dur": 0.3
+    },
+    {
+      "offset": 0.2,
+      "do": "look",
+      "target": "ahead",
+      "dur": 0.4
+    },
+    {
+      "offset": 0.8,
+      "do": "pose",
+      "pose": "down",
+      "dur": 0.6
+    },
+    {
+      "offset": 2.2,
+      "do": "blink"
+    }
+  ]
+}

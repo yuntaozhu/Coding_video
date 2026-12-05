@@ -1,0 +1,11 @@
+{
+  "name": "handheld_shakify",
+  "description": "手持抖动纪录：35mm 贴近视角，适合叠加 Camera Shakify 手持微晃",
+  "shot": {
+    "type": "medium",
+    "az": 14,
+    "lens": 35,
+    "dist": 2.3,
+    "push": 0.04
+  }
+}

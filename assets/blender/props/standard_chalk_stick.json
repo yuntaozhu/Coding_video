@@ -1,0 +1,15 @@
+{
+  "name": "standard_chalk_stick",
+  "description": "粉笔条：中景手部插入，对接 Remotion 板书叠层",
+  "prop": {
+    "kind": "card",
+    "material": "matte",
+    "size": 0.12,
+    "depth": 0.015,
+    "bevel": 0.003
+  },
+  "handoff": {
+    "look": ["offline_clip", "remotion_2d"],
+    "js_examples": ["examples/remotion-two"]
+  }
+}

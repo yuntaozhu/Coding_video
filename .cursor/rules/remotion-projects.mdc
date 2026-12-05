@@ -1,0 +1,19 @@
+---
+description: Remotion conventions when editing toolkit video projects and templates
+globs: projects/**/*.{tsx,ts},templates/**/*.{tsx,ts},examples/**/*.{tsx,ts},lib/components/**/*.{tsx,ts}
+alwaysApply: false
+---
+
+# Remotion in this toolkit
+
+Primary Cursor skill: `.cursor/skills/remotion-bridge`.
+
+1. Prefer toolkit components in `lib/components/` (`Stage`, `Cursor`, `TerminalSession`, charts).
+2. Use `OffthreadVideo` and `Audio` from `remotion`, not a raw HTML `<video>` tag.
+3. Timing is voice-driven; see `docs/timing.md` and `uv run tools/sync_timing.py`.
+4. Motion defaults: `.claude/skills/remotion/motion-craft.md` (30fps; shared with HyperFrames feel).
+5. Framework patterns: `.claude/skills/remotion-official/` (or `.agents/skills/remotion-*` if installed).
+6. Toolkit patterns: `.claude/skills/remotion/`.
+7. Design: `.claude/skills/video-design/` (colour by act, five type sizes, one data accent).
+8. Open Studio without `--no-open` in Cursor so the browser preview appears.
+9. After edits: Studio review, then `npm run render`, then `qc.py --render --fix`.

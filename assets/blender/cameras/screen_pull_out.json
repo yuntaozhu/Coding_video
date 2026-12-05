@@ -1,0 +1,12 @@
+{
+  "name": "screen_pull_out",
+  "description": "屏幕拉出揭示：从满屏界面丝滑拉远到桌面侧面",
+  "shot": {
+    "type": "pull_out",
+    "az": -72,
+    "elev": 18,
+    "lens": 35,
+    "dist": 2.7,
+    "hold": 0.45
+  }
+}

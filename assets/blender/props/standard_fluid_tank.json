@@ -1,0 +1,8 @@
+{
+  "name": "standard_fluid_tank",
+  "description": "标准流体实验容器模型：50 厘米（呼应 FLIP Fluids/Molecular）",
+  "prop": {
+    "kind": "model",
+    "size": 0.5
+  }
+}

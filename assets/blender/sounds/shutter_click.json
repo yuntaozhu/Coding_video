@@ -1,0 +1,15 @@
+{
+  "name": "shutter_click",
+  "description": "相机快门：清脆双响",
+  "event": "shutter",
+  "layers": [
+    {
+      "tones": [
+        2200,
+        1400
+      ],
+      "decay": 0.05,
+      "gain": 0.24
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "showcase_present",
+  "description": "作品展示讲解：微前倾正视镜头，点头阐述与自然眨眼",
+  "default_dur": 2.4,
+  "steps": [
+    {
+      "offset": 0.0,
+      "do": "look",
+      "target": "camera",
+      "dur": 0.4
+    },
+    {
+      "offset": 0.1,
+      "do": "lean",
+      "amount": "forward",
+      "dur": 0.5
+    },
+    {
+      "offset": 0.6,
+      "do": "head_bob",
+      "until_offset": 1.9
+    },
+    {
+      "offset": 2.0,
+      "do": "blink"
+    }
+  ]
+}

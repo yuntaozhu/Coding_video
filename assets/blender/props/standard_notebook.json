@@ -1,0 +1,8 @@
+{
+  "name": "standard_notebook",
+  "description": "中景笔记本：22 厘米",
+  "prop": {
+    "kind": "model",
+    "size": 0.22
+  }
+}

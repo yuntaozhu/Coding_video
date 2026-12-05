@@ -1,0 +1,10 @@
+{
+  "id": "xiaoan",
+  "kind": "clay_person",
+  "description": "高中生小安：迷茫后重拾希望的少年，深绿卫衣",
+  "seed": 27,
+  "body": {"build": "slim", "skin": "light"},
+  "face": {"shape": "oval", "eyes": "brown", "brows": "medium", "nose": "small", "beard": "none"},
+  "hair": {"style": "short", "color": "black"},
+  "clothes": {"top": "hoodie", "top_color": "#1B5E3B", "pants": "#2C3347", "shoes": "#1A1A1A"}
+}

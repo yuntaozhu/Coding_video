@@ -1,0 +1,28 @@
+{
+  "id": "sage_elder",
+  "kind": "clay_person",
+  "description": "智者长老：银白长发与长须，靛蓝长袖衬衫，温和眼神",
+  "seed": 142,
+  "body": {
+    "build": "average",
+    "skin": "light"
+  },
+  "face": {
+    "shape": "oval",
+    "eyes": "grey",
+    "brows": "thick",
+    "nose": "long",
+    "beard": "full"
+  },
+  "hair": {
+    "style": "long",
+    "color": "white"
+  },
+  "clothes": {
+    "top": "shirt",
+    "top_color": "#2E3B59",
+    "pants": "#383A42",
+    "shoes": "#5B4636"
+  },
+  "accessories": []
+}

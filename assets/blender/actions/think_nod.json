@@ -1,0 +1,14 @@
+{
+  "name": "think_nod",
+  "description": "专注思考后赞同点头：前倾看屏 + 眼神由疑惑转有希望 + 轻点头",
+  "default_dur": 2.4,
+  "steps": [
+    {"offset": 0.0, "do": "look", "target": "screen", "dur": 0.35},
+    {"offset": 0.05, "do": "lean", "amount": "forward", "dur": 0.45},
+    {"offset": 0.2, "do": "expression", "face": "worried", "dur": 0.25},
+    {"offset": 0.9, "do": "blink"},
+    {"offset": 1.1, "do": "expression", "face": "hopeful", "dur": 0.3},
+    {"offset": 1.2, "do": "head_bob", "until_offset": 2.2},
+    {"offset": 2.0, "do": "lean", "amount": "none", "dur": 0.35}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "botanical_conservatory",
+  "description": "植物温室生态：鼠尾草绿墙面，原木与苔藓点缀（呼应 botaniq/Geo-Scatter）",
+  "kind": "desk_room",
+  "palette": {
+    "wall": "#D8E4DC",
+    "wall2": "#B8CEC0",
+    "floor": "#6F5E4D",
+    "desk": "#8E6E4E",
+    "accent1": "#2E7D5B",
+    "accent2": "#A3C9A8",
+    "rug": "#4F6D5A"
+  }
+}
