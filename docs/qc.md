@@ -31,6 +31,22 @@ project root, `audio/`, `public/audio/`, `narration/` and their scene or phrase 
 event times in Manim `.events.json` and `sync-cues.json`, and segment times in toolkit `timeline.json`
 files. The report explains when it lacks a template, matching audio, or a timing format it understands.
 
+### Howto projects
+
+`qc.py --project` recognizes the howto template from `src/howto/` and checks each active `Episode` against
+its `src/timing.json` group. It verifies scene IDs, phrase filenames and order, 30 fps frame counts against
+the MP3 durations, phrase and scene bounds, and that each caption file matches both the timing JSON and its
+`.txt` narration. Missing phrase audio, captions, timing entries, or referenced images, video, music, ident
+clips, and used sound effects are errors. Missing narration text or bundled fonts are warnings because the
+audio can still render and the theme falls back when a font cannot load. Pacing warnings use the same
+140 to 160 wpm range as other projects. Multi-episode projects are checked against each episode's own
+`episodes.<id>` timing group.
+
+The browser layout audit remains opt-in: run `uv run tools/qc.py --project projects/my-howto --layout` when
+Node.js and the toolkit's Playwright installation are available. It uses the composition from `npm run render`
+unless `--composition` is supplied. This pre-render check does not replace the final-render review: the
+`complete` pipeline gate still requires `artifacts/render_review.json` for the exact loudnorm master.
+
 **`--render` also watches the picture** (a few seconds even for a 4-minute render; `--skip-frames` to
 skip):
 - **Still stretches:** more than 3s (`--max-still`) where nothing on screen changes. The comparison is per

@@ -36,8 +36,11 @@ stages:
     approval: true
     optional: true
   - id: qc
-    produces: [out/storyfilm.loudnorm.mp4, out/storyfilm.sheet.png]
+    produces: [out/storyfilm.loudnorm.mp4, out/storyfilm.sheet.png, artifacts/render_review.json]
     success: contact_sheet_final_and_qc_render_fix
+  - id: complete
+    produces: [artifacts/checkpoint_complete.json, artifacts/render_report.json]
+    success: pipeline_gate_complete_including_current_render_review
   - id: publish
     produces: [youtube]
     approval: true

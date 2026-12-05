@@ -38,9 +38,10 @@ rewritten in place with originals kept in `.qc-backup/`, and a render is
 written to a new `<name>.loudnorm.mp4` with the video stream copied.
 
 Understands Remotion projects (src/config/*-config.ts, audio in
-public/audio/scenes) and concept-explainer-short projects (scenes.json,
-audio in audio/scenes). For projects without a template it checks the
-narration, caption and cue files it can find.
+public/audio/scenes), howto projects (src/episode.ts and src/timing.json),
+and concept-explainer-short projects (scenes.json, audio in audio/scenes).
+For projects without a template it checks the narration, caption and cue
+files it can find.
 
 Usage:
     uv run tools/qc.py --project projects/my-video
@@ -89,6 +90,10 @@ PUBLIC_SUBDIRS = ("", "audio", "demos", "images", "videos", "video")
 # Config keys the templates check with getStaticFiles() and skip when missing:
 # the render succeeds, the file is just absent. Anything else 404s the render.
 OPTIONAL_ASSET_KEYS = {"backgroundMusicFile", "chimeFile", "screenshotFile", "voiceoverFile"}
+HOWTO_PHRASE_NAME = re.compile(r"^\d+[a-z]?_([a-z0-9-]+)$")
+HOWTO_SCENE_SPEC = re.compile(
+    r"\bid\s*:\s*['\"]([a-z0-9-]+)['\"]\s*,\s*kind\s*:\s*['\"]([a-z]+)['\"]"
+)
 
 DEAD_AIR_SECONDS = 3.0      # scene runs this much longer than its narration
 YOUTUBE_LUFS = -14.0
@@ -259,6 +264,392 @@ def resolve_public(public_dir: Path, ref: str) -> Path | None:
         if p.exists():
             return p
     return None
+
+
+def is_howto_project(project: Path) -> bool:
+    return (project / "src" / "howto" / "timeline.ts").is_file() or (
+        (project / "src" / "episode.ts").is_file()
+        and (project / "src" / "howto" / "types.ts").is_file()
+    )
+
+
+def _ts_object_end(source: str, opening: int) -> int | None:
+    depth = 0
+    quote = None
+    i = opening
+    while i < len(source):
+        char = source[i]
+        if quote:
+            if char == "\\":
+                i += 2
+                continue
+            if char == quote:
+                quote = None
+        elif char in "'\"`":
+            quote = char
+        elif char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return i + 1
+        i += 1
+    return None
+
+
+def _ts_top_level_string(source: str, name: str) -> str | None:
+    depth = 0
+    quote = None
+    i = 0
+    while i < len(source):
+        char = source[i]
+        if quote:
+            if char == "\\":
+                i += 2
+                continue
+            if char == quote:
+                quote = None
+        elif char in "'\"`":
+            quote = char
+        elif char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+        elif depth == 1:
+            match = re.match(r"\b" + re.escape(name) + r"\s*:\s*['\"]([^'\"]+)['\"]", source[i:])
+            if match:
+                return match.group(1)
+        i += 1
+    return None
+
+
+def _howto_episode_specs(source: str) -> list[tuple[str, str | None, dict[str, str]]]:
+    """Extract static Episode objects and their scene ids without evaluating TypeScript."""
+    clean = _strip_comments(source)
+    declared: dict[str, tuple[str | None, dict[str, str]]] = {}
+    declaration = re.compile(r"(?:export\s+)?const\s+(\w+)\s*:\s*Episode\s*=\s*\{")
+    for match in declaration.finditer(clean):
+        start = match.end() - 1
+        end = _ts_object_end(clean, start)
+        if end is None:
+            continue
+        body = clean[start:end]
+        declared[match.group(1)] = (
+            _ts_top_level_string(body, "id"),
+            dict(HOWTO_SCENE_SPEC.findall(body)),
+        )
+
+    active = re.search(r"\bEPISODES\s*:\s*Episode\[\]\s*=\s*\[([^\]]*)\]", clean)
+    names = re.findall(r"\b[A-Za-z_$][\w$]*\b", active.group(1)) if active else (
+        ["EPISODE"] if "EPISODE" in declared else list(declared)
+    )
+    episodes = []
+    for name in names:
+        if name not in declared:
+            continue
+        episode_id, scenes = declared[name]
+        episodes.append((name, episode_id, scenes))
+    return episodes
+
+
+def _howto_media_refs(source: str) -> list[tuple[str | None, str]]:
+    """Include numeric-array template paths such as `images/img-${i}.jpg`."""
+    refs = referenced_media(source)
+    clean = _strip_comments(source)
+    mapped = re.compile(
+        r"\[([\d,\s]+)\]\s*\.map\(\s*\(?\s*(\w+)\s*\)?\s*=>\s*`([^`]+)`"
+    )
+    for match in mapped.finditer(clean):
+        variable = match.group(2)
+        template = match.group(3)
+        for value in re.findall(r"\d+", match.group(1)):
+            ref = re.sub(r"\$\{\s*" + re.escape(variable) + r"\s*\}", value, template)
+            if ref != template and ref.lower().endswith(MEDIA_EXTS):
+                refs.append((None, ref))
+    return list(dict.fromkeys(refs))
+
+
+def load_howto_project(project: Path, report: Report) -> list[Path]:
+    """Validate howto's episode, frame timing, phrase files, captions and referenced assets."""
+    episode_path = project / "src" / "episode.ts"
+    timing_path = project / "src" / "timing.json"
+    audio_root = project / "public" / "audio" / "scenes"
+    report.data["template_type"] = "howto"
+    report.data["config"] = str(episode_path)
+
+    if not episode_path.is_file():
+        report.add("error", "assets", "src/episode.ts: required howto episode source not found")
+        episode_text = ""
+    else:
+        episode_text = episode_path.read_text(encoding="utf-8-sig")
+
+    source_episodes = _howto_episode_specs(episode_text)
+    if not source_episodes:
+        report.add("error", "timing", "src/episode.ts: no static Episode objects found")
+    scene_kinds = {
+        scene_id: kind
+        for _, _, episode_scenes in source_episodes
+        for scene_id, kind in episode_scenes.items()
+    }
+    expected_scenes = set(scene_kinds)
+    if not expected_scenes:
+        report.add("error", "timing", "src/episode.ts: no static scene ids found to compare with timing.json")
+
+    asset_sources = sorted(
+        (p for p in (project / "src").rglob("*") if p.suffix in (".ts", ".tsx")),
+        key=lambda path: path.as_posix(),
+    )
+    asset_sources += [project / "src" / "ident.json"]
+    refs: dict[str, tuple[str | None, Path]] = {}
+    assets_checked = 0
+    for source in asset_sources:
+        if not source.is_file():
+            continue
+        text = source.read_text(encoding="utf-8-sig")
+        found = _howto_media_refs(text)
+        if source.name == "theme.ts":
+            found += [
+                (None, match.group(1))
+                for match in re.finditer(
+                    r"staticFile\(\s*['\"`]([^'\"`]+\.woff2)['\"`]\s*\)", _strip_comments(text)
+                )
+            ]
+        for key, ref in found:
+            refs.setdefault(ref, (key, source))
+
+    public_dir = project / "public"
+    for ref, (_, source) in refs.items():
+        assets_checked += 1
+        if resolve_public(public_dir, ref):
+            continue
+        level = "warn" if ref.lower().endswith(".woff2") else "error"
+        detail = "font loading falls back when a bundled font is unavailable" if level == "warn" else (
+            f"referenced in {source.relative_to(project).as_posix()}, not found under public/"
+        )
+        report.add(level, "assets", f"{ref}: {detail}", file=ref)
+
+    if re.search(r"\bsounds\s*:\s*false\b", _strip_comments(episode_text)) is None:
+        used_sfx = set()
+        if any(kind in ("ledger", "bars", "split") for kind in scene_kinds.values()):
+            used_sfx.add("tick")
+        if "figure" in scene_kinds.values() or re.search(
+            r"\b(?:ask|limit|countAt)\s*:", _strip_comments(episode_text)
+        ):
+            used_sfx.add("land")
+        if "screen" in scene_kinds.values():
+            used_sfx.add("click")
+        for name in sorted(used_sfx):
+            assets_checked += 1
+            ref = f"audio/sfx/{name}.wav"
+            if not (public_dir / ref).is_file():
+                report.add("error", "assets", f"{ref}: required by howto scene sounds, not found under public/",
+                           file=ref)
+    report.data["assets_checked"] = assets_checked
+
+    timing_loaded = False
+    try:
+        timing = json.loads(timing_path.read_text(encoding="utf-8-sig"))
+        timing_loaded = True
+    except FileNotFoundError:
+        report.add("error", "timing", "src/timing.json: required howto word timing not found")
+        timing = None
+    except (OSError, json.JSONDecodeError) as error:
+        report.add("error", "timing", f"src/timing.json: could not read timing data: {error}")
+        timing = None
+
+    files: list[Path] = []
+    caption_paths: list[Path] = []
+    expected_audio: set[Path] = set()
+    checked_scenes = 0
+    if not isinstance(timing, dict):
+        timing = {}
+    fps = timing.get("fps")
+    valid_fps = type(fps) in (int, float) and math.isfinite(fps) and fps > 0
+    if not valid_fps:
+        report.add("error", "timing", "src/timing.json: fps must be a positive number")
+        fps = 30
+    elif fps != 30:
+        report.add("error", "timing", f"src/timing.json: howto timing must use 30 fps, got {fps:g}")
+
+    scenes = timing.get("scenes")
+    episodes = timing.get("episodes", {})
+    if not isinstance(scenes, dict):
+        report.add("error", "timing", "src/timing.json: scenes must be an object")
+        scenes = {}
+    if not isinstance(episodes, dict):
+        report.add("error", "timing", "src/timing.json: episodes must be an object")
+        episodes = {}
+
+    timing_groups: dict[str, dict] = {"": scenes}
+    groups: list[tuple[str, Path, dict]] = [("default episode", audio_root, scenes)]
+    for episode_id, episode_data in episodes.items():
+        if not isinstance(episode_id, str) or not re.fullmatch(r"[a-z0-9-]+", episode_id):
+            report.add("error", "timing", f"src/timing.json: invalid episode id {episode_id!r}")
+            continue
+        episode_scenes = episode_data.get("scenes") if isinstance(episode_data, dict) else None
+        if not isinstance(episode_scenes, dict):
+            report.add("error", "timing", f"src/timing.json: episodes.{episode_id}.scenes must be an object")
+            continue
+        timing_groups[episode_id] = episode_scenes
+        groups.append((f"episode {episode_id}", audio_root / episode_id, episode_scenes))
+
+    source_groups: dict[str, dict[str, str]] = {}
+    for name, episode_id, episode_scenes in source_episodes:
+        group_id = episode_id or ""
+        if group_id in source_groups:
+            report.add("error", "timing", f"src/episode.ts: duplicate episode id {episode_id!r}")
+        source_groups[group_id] = episode_scenes
+        if not episode_id and len(source_episodes) > 1:
+            report.add("error", "timing", f"{name}: multi-episode projects need an id for each Episode")
+    for episode_id, episode_scenes in source_groups.items():
+        if episode_id not in timing_groups:
+            report.add("error", "timing", f"{episode_id or 'default episode'}: no matching timing scene group")
+            timing_scene_ids = set()
+        else:
+            timing_scene_ids = set(timing_groups[episode_id])
+        for scene_id in sorted(set(episode_scenes) - timing_scene_ids):
+            report.add("error", "timing", f"{episode_id or 'default episode'} {scene_id}: episode scene has no timing entry")
+        for scene_id in sorted(timing_scene_ids - set(episode_scenes) - {"open", "close"}):
+            report.add("error", "timing", f"{episode_id or 'default episode'} {scene_id}: timing scene is not declared in src/episode.ts")
+    for episode_id, timing_scene_map in timing_groups.items():
+        if episode_id not in source_groups and timing_scene_map:
+            report.add("error", "timing",
+                       f"{episode_id or 'default episode'}: timing data has no matching Episode in src/episode.ts")
+
+    for group_name, phrase_dir, scene_map in groups:
+        if not isinstance(scene_map, dict):
+            report.add("error", "timing", f"{group_name}: scene timings must be an object")
+            continue
+        for scene_id, scene_data in scene_map.items():
+            if not isinstance(scene_id, str) or not re.fullmatch(r"[a-z0-9-]+", scene_id):
+                report.add("error", "timing", f"{group_name}: invalid scene id {scene_id!r}")
+                continue
+            if not isinstance(scene_data, dict):
+                report.add("error", "timing", f"{scene_id}: timing entry must be an object")
+                continue
+            scene_frames = scene_data.get("frames")
+            phrases = scene_data.get("phrases")
+            if type(scene_frames) is not int or scene_frames <= 0:
+                report.add("error", "timing", f"{scene_id}: frames must be a positive integer")
+                continue
+            if not isinstance(phrases, list) or not phrases:
+                report.add("error", "timing", f"{scene_id}: timing entry needs at least one phrase")
+                continue
+            checked_scenes += 1
+            previous_end = -1
+            last_end = 0
+            seen_names: set[str] = set()
+            ordered_names: list[str] = []
+            for phrase in phrases:
+                if not isinstance(phrase, dict):
+                    report.add("error", "timing", f"{scene_id}: phrase entry must be an object")
+                    continue
+                name = phrase.get("file")
+                name_match = HOWTO_PHRASE_NAME.fullmatch(name) if isinstance(name, str) else None
+                if not name_match:
+                    report.add("error", "timing", f"{scene_id}: invalid phrase filename {name!r}")
+                    continue
+                if name in seen_names:
+                    report.add("error", "timing", f"{scene_id}: duplicate phrase {name}")
+                    continue
+                seen_names.add(name)
+                ordered_names.append(name)
+                if name_match.group(1) != scene_id:
+                    report.add("error", "timing", f"{name}: phrase filename does not match scene {scene_id}")
+                at, phrase_frames = phrase.get("at"), phrase.get("frames")
+                if type(at) is not int or at < 0 or type(phrase_frames) is not int or phrase_frames <= 0:
+                    report.add("error", "timing", f"{name}: at and frames must be nonnegative/positive integers")
+                    continue
+                if at < previous_end:
+                    report.add("error", "timing", f"{name}: phrase overlaps the preceding phrase in {scene_id}")
+                previous_end = at + phrase_frames
+                last_end = max(last_end, previous_end)
+
+                audio = phrase_dir / f"{name}.mp3"
+                captions = phrase_dir / f"{name}.captions.json"
+                script = phrase_dir / f"{name}.txt"
+                expected_audio.add(audio)
+                if not audio.is_file():
+                    report.add("error", "assets", f"{audio.relative_to(project).as_posix()}: required phrase audio not found")
+                else:
+                    files.append(audio)
+                    duration = get_audio_duration(str(audio))
+                    if duration is None:
+                        report.add("error", "timing", f"{name}.mp3: could not read phrase audio duration")
+                    elif abs(round(duration * fps) - phrase_frames) > 1:
+                        report.add("error", "timing",
+                                   f"{name}.mp3: audio is {round(duration * fps)} frames but timing.json says {phrase_frames}",
+                                   file=name)
+                if not captions.is_file():
+                    report.add("error", "timing", f"{captions.relative_to(project).as_posix()}: required phrase captions not found")
+                else:
+                    caption_paths.append(captions)
+                    caption_data = None
+                    try:
+                        caption_data = json.loads(captions.read_text(encoding="utf-8-sig"))
+                        timing_words = phrase.get("words")
+                        if not isinstance(caption_data, list) or not isinstance(timing_words, list):
+                            raise ValueError("captions and timing words must be arrays")
+                        caption_words = []
+                        for word in caption_data:
+                            if not isinstance(word, dict) or not isinstance(word.get("text"), str):
+                                raise ValueError("caption words need text, startMs and endMs")
+                            caption_words.append({key: word[key] for key in ("text", "startMs", "endMs")})
+                        if caption_words != timing_words:
+                            report.add("error", "timing", f"{name}: captions differ from src/timing.json; rerun scripts/timing.py",
+                                       file=name)
+                    except (OSError, UnicodeError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
+                        report.add("error", "timing", f"{captions.name}: {error}", file=captions.name)
+                    if script.is_file():
+                        try:
+                            script_text = script.read_text(encoding="utf-8-sig")
+                        except (OSError, UnicodeError) as error:
+                            report.add("warn", "pacing", f"{script.name}: could not read narration text: {error}",
+                                       file=name)
+                        else:
+                            if isinstance(caption_data, list):
+                                script_text_flat = "".join(char.casefold() for char in script_text if char.isalnum())
+                                caption_text_flat = "".join(
+                                    char.casefold()
+                                    for word in caption_data
+                                    if isinstance(word, dict) and isinstance(word.get("text"), str)
+                                    for char in word["text"]
+                                    if char.isalnum()
+                                )
+                                if script_text_flat != caption_text_flat:
+                                    report.add("error", "timing",
+                                               f"{name}: caption words differ from phrase narration text",
+                                               file=name)
+                if not script.is_file():
+                    report.add("warn", "pacing", f"{name}.txt: narration text missing; phrase pacing cannot be checked",
+                               file=name)
+            if ordered_names != sorted(ordered_names):
+                report.add("error", "timing", f"{scene_id}: phrases are not in filename order")
+            if last_end > scene_frames:
+                report.add("error", "timing",
+                           f"{scene_id}: phrases end at frame {last_end}, after the scene's {scene_frames} frames")
+
+    actual_audio = set(audio_root.rglob("*.mp3")) if audio_root.is_dir() else set()
+    for audio in sorted(actual_audio - expected_audio):
+        report.add("error", "timing",
+                   f"{audio.relative_to(project).as_posix()}: phrase audio is not listed in src/timing.json",
+                   file=audio.name)
+    actual_captions = set(audio_root.rglob("*.captions.json")) if audio_root.is_dir() else set()
+    for captions in sorted(actual_captions):
+        matching_audio = Path(str(captions)[:-len(".captions.json")] + ".mp3")
+        if matching_audio not in actual_audio:
+            report.add("error", "timing",
+                       f"{captions.relative_to(project).as_posix()}: captions have no matching phrase audio",
+                       file=captions.name)
+    checked_captions = 0
+    if caption_paths:
+        check_standalone_timings(caption_paths, files, project, report)
+        checked_captions = report.data.get("timing_files_checked", 0)
+    report.data["timing_files_checked"] = checked_captions + int(timing_loaded)
+    report.data["scenes_timed"] = checked_scenes
+    report.data["howto_phrases_checked"] = len(expected_audio)
+    report.data["audio_files_checked"] = len(files)
+    return sorted(set(files))
 
 
 def load_remotion(project: Path, report: Report, config_override: str | None):
@@ -1260,6 +1651,7 @@ Examples:
     narration: dict[Path, str] = {}
     timed, files = [], []
     standalone = False
+    howto = False
     try:
         if not project.is_dir():
             report.add("error", "assets", f"{project}: project directory not found")
@@ -1268,6 +1660,9 @@ Examples:
             files = scene_audio_files(audio_dir, timed)
         elif not args.config and (project / "artifacts" / "scene_plan.json").is_file() and _project_runtime(project) not in (None, "remotion"):
             audio_dir, timed, narration, files = load_scene_plan(project, report)
+        elif not args.config and is_howto_project(project):
+            howto = True
+            files = load_howto_project(project, report)
         elif (loaded := load_remotion(project, report, args.config)) is not None:
             audio_dir, timed = loaded
             files = scene_audio_files(audio_dir, timed)
@@ -1284,11 +1679,14 @@ Examples:
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         report.add("error", "assets", f"Could not load project: {error}")
 
-    names = {p: p.relative_to(project).as_posix() if standalone else p.name for p in files}
-    check_timing(timed, report)
+    names = {p: p.relative_to(project).as_posix() if standalone or howto else p.name for p in files}
+    if not howto:
+        check_timing(timed, report)
     check_pacing(files, narration, report, names)
 
     levels = {} if args.skip_loudness else check_scene_loudness(files, report, names, target=args.scene_lufs)
+    if howto and args.skip_loudness:
+        report.add("info", "loudness", "Scene loudness skipped (--skip-loudness)")
     if standalone:
         report.data["audio_files_checked"] = len(files)
         if not files:

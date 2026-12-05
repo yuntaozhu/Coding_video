@@ -229,6 +229,17 @@ Read these from `.claude/skills/` (not copied into `.cursor/`):
 | **3 Edit raw footage** | Talking-head / interview takes | `video-use-bridge`; `openkatana-bridge` |
 | **4 Timeline MCP** | Multitrack human+agent co-edit | `pireel-bridge` (sibling if AGPL) |
 
+Ask once if Studio refine is wanted when the brief is a brand remake or marketing cut.
+
+### Lane 1 extras
+
+| Brief | Path |
+|-------|------|
+| Remotion promo with Studio iteration | `remotion-bridge` + `openmontage-patterns/remotion-iteration-protocol.md`; tag `visual_mode` |
+| Faceless documentary stills | `documentary-bridge` + `documentary_pack.py` |
+| Whiteboard / kinetic diagram | `whiteboard-bridge` |
+| Stage gates and final render review | `openmontage-patterns` + `pipeline_gate.py` + `.claude/skills/video-design/render-review.md` |
+
 ## Toolkit stack
 
 | Layer | Role | Where |
@@ -242,15 +253,17 @@ Read these from `.claude/skills/` (not copied into `.cursor/`):
 
 1. Name the **lane** and word budget (`docs/timing.md`, ~2.4 words/s) before writing scenes.
 2. Design: `.claude/skills/video-design/` and `motion-craft.md`.
-3. Preview (Remotion Studio, OpenMotion Studio, or HyperFrames preview).
-4. Voice and music through toolkit tools; duck music under speech.
-5. `uv run tools/copy_lint.py` on on-screen text and narration.
-6. `uv run tools/qc.py --project projects/<name>` then render, then `qc.py --render <mp4> --fix`.
-7. Prefer render, critique, fix, re-render before shipping.
+3. Remotion: Studio short loop (one motion tweak per turn); `scene_plan` with `shot_intent` + `visual_mode`.
+4. Preview (Remotion Studio, OpenMotion Studio, or HyperFrames preview).
+5. Voice and music through toolkit tools; duck music under speech.
+6. `uv run tools/copy_lint.py` on on-screen text and narration.
+7. `uv run tools/pipeline_gate.py --project projects/<name> --stage compose` when story/session.
+8. `uv run tools/qc.py --project projects/<name>` then render, then `qc.py --render <mp4> --fix`.
+9. For gated projects, use `.claude/skills/video-design/render-review.md` on the final loudnorm master and sheet. Record timecoded findings only after real inspection, fix and recheck them, then record the exact render hash and pass `pipeline_gate --stage complete`. Never create an empty review before watching.
 
 ## Neighbouring open source
 
-Read `.cursor/skills/ai-coding-ecosystem` and `docs/cursor-ecosystem.md`. Install add-ons outside this git tree; keep voice, brands and `qc.py` here.
+Read `.cursor/skills/ai-coding-ecosystem`, `docs/cursor-ecosystem.md`, and machine status in `docs/cursor-ecosystem-install.md`. Install add-ons outside this git tree; keep voice, brands and `qc.py` here.
 
 ## Usage Rule
 
@@ -273,22 +286,21 @@ This checkout is an AI Coding Video workspace. When the user asks for a video, r
 
 Full list: `_internal/toolkit-registry.json` → `commands`.
 
-## Lanes (pick one, then combine engines)
+## Engines (combine, do not pick only one)
 
-1. Generate: Remotion / Blender / `video_job.py` (`remotion-bridge`)
-2. Studio + templates: OpenMotion (`openmotion-bridge`), HyperFrames, CartCut
-3. Edit footage: video-use / OpenKatana bridges
-4. Timeline MCP: Pireel / OpenChatCut (sibling if AGPL)
-5. Always: toolkit voice/brands + FFmpeg + `qc.py --fix`
+1. Remotion: editable React scenes, synthetic UI, charts, Studio preview
+2. HyperFrames (optional): HTML title / layout motion → then FFmpeg join (`hyperframes-bridge`)
+3. Toolkit tools: voice, images, music, `video_job.py`, brands, publish
+4. FFmpeg + `qc.py`: stitch, trim, loudness (`--fix`), captions prep
 
 ## Quality gates
 
-- Name the lane; word budget and `motion-craft.md` before animating
+- Word budget and `motion-craft.md` before animating
 - `video-design` / `design.md` before locking visuals
-- Studio / OpenMotion / HyperFrames preview before final render
+- Studio or HyperFrames preview before final render
 - `copy_lint.py` on public words
 - `qc.py --project` then render then `qc.py --render --fix`
-- Prefer render, critique, fix, re-render before shipping
+- For gated projects, use `.claude/skills/video-design/render-review.md` after the final loudnorm master. Inspect the render and contact sheet, fix and recheck findings, record the exact render hash, and pass `pipeline_gate.py --stage complete`. Do not write an empty review before inspection.
 
 ## Hard rules
 
@@ -375,10 +387,11 @@ Production gates: `docs/project-pipeline.md` + `uv run tools/pipeline_gate.py`.
 1. Preview (Remotion Studio, OpenMotion Studio, HyperFrames, or FFmpeg preview frames).
 2. `uv run tools/pipeline_gate.py --project projects/<name> --stage compose`
 3. `uv run tools/qc.py --project projects/<name>` (or the example path).
-4. Render, then `uv run tools/contact_sheet.py <mp4>`, critique, fix, re-render.
-5. `uv run tools/qc.py --render <mp4> --fix`
-6. `uv run tools/pipeline_gate.py --project projects/<name> --stage complete` — **required before `phase: complete`**.
-7. Stitch multi-engine clips with FFmpeg concat (see `.claude/skills/ffmpeg`).
+4. Stitch multi-engine clips with FFmpeg concat (see `.claude/skills/ffmpeg`) before the final render.
+5. Render, then run `uv run tools/qc.py --render <source.mp4> --fix` and QC the resulting loudnorm master.
+6. Follow `.claude/skills/video-design/render-review.md` to inspect the full master and contact sheet across visual, pacing, text, factual, brand, and audio dimensions. Fix and rerender before marking findings fixed.
+7. Only after a real review, run `uv run tools/pipeline_gate.py --project projects/<name> --stage complete --json` to identify `checks.render` and `checks.render_sha256`; record those values and the actual findings in `artifacts/render_review.json`. Do not write an empty findings list before review.
+8. Rerun `uv run tools/pipeline_gate.py --project projects/<name> --stage complete` — **required before `phase: complete`**.
 """
 
 

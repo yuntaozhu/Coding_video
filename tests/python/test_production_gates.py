@@ -18,7 +18,9 @@ from frame_purity import hits_in_text, scan_project  # noqa: E402
 from lib.production.validate_artifacts import (  # noqa: E402
     LOOKS,
     VISUAL_MODES,
+    sha256_file,
     sim_bake_present,
+    validate_render_review,
     validate_scene_plan,
 )
 
@@ -266,6 +268,117 @@ class FramePurityTests(unittest.TestCase):
         self.assertEqual(scan_project(example), [])
 
 
+class RenderReviewTests(unittest.TestCase):
+    def test_accepts_review_of_current_render_and_closed_findings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            render = project / "out" / "film.mp4"
+            render.parent.mkdir()
+            render.write_bytes(b"render bytes")
+            review = {
+                "version": "1.0",
+                "render": {
+                    "path": "out/film.mp4",
+                    "sha256": sha256_file(render),
+                },
+                "reviewer": "Cursor agent",
+                "summary": "The scene order and sound sync are clear.",
+                "findings": [
+                    {
+                        "id": "opening",
+                        "timecode": "00:00:03.200",
+                        "issue": "The opening title held too long.",
+                        "resolution": "fixed",
+                        "evidence": "Reduced the title hold and reviewed this render.",
+                    }
+                ],
+            }
+
+            self.assertEqual(validate_render_review(review, project, render), [])
+
+    def test_rejects_stale_render_and_unresolved_findings(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            render = project / "out" / "film.mp4"
+            render.parent.mkdir()
+            render.write_bytes(b"new render")
+            review = {
+                "version": "1.0",
+                "render": {"path": "out/film.mp4", "sha256": "0" * 64},
+                "reviewer": "Human",
+                "summary": "Reviewed.",
+                "findings": [
+                    {
+                        "id": "audio",
+                        "timecode": "00:00:18.000",
+                        "issue": "Music masks the narration.",
+                        "resolution": "open",
+                        "evidence": "Not fixed yet.",
+                    }
+                ],
+            }
+
+            errors = validate_render_review(review, project, render)
+
+            self.assertTrue(any("does not match the current render" in e for e in errors))
+            self.assertTrue(any("resolution must be one of" in e for e in errors))
+
+            review["findings"][0].pop("timecode")
+            errors = validate_render_review(review, project, render)
+            self.assertTrue(any("findings[0].timecode" in e for e in errors))
+
+    def test_complete_gate_requires_review_artifact(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = _gated_remotion(
+                tmp,
+                {
+                    "id": "s1",
+                    "type": "video",
+                    "shot_intent": "hook",
+                    "start_sec": 0,
+                    "end_sec": 4,
+                    "visual_mode": "code_motion",
+                    "look": "remotion_2d",
+                },
+                src="export const frame = 1;\n",
+            )
+            out = project / "out"
+            out.mkdir()
+            render = out / "video.loudnorm.mp4"
+            render.write_bytes(b"x" * 2048)
+            render.with_suffix(".sheet.png").write_bytes(b"sheet")
+
+            errors, _, report = pipeline_gate.check_project(project, "complete")
+
+            self.assertTrue(any("missing artifacts/render_review.json" in e for e in errors))
+            self.assertFalse(report["checks"]["render_review"]["ok"])
+            self.assertEqual(report["checks"]["render_sha256"], sha256_file(render))
+
+            (project / "artifacts" / "render_review.json").write_text(
+                json.dumps(
+                    {
+                        "version": "1.0",
+                        "render": {
+                            "path": "out/video.loudnorm.mp4",
+                            "sha256": sha256_file(render),
+                        },
+                        "reviewer": "test reviewer",
+                        "summary": "Reviewed motion, pacing, and sound.",
+                        "findings": [],
+                    }
+                ),
+                encoding="utf-8",
+            )
+            errors_with_review, _, report_with_review = pipeline_gate.check_project(
+                project, "complete"
+            )
+
+            self.assertTrue(report_with_review["checks"]["render_review"]["ok"])
+            self.assertFalse(
+                any(error.startswith("render_review:") for error in errors_with_review)
+            )
+
+
 class VideoMcpToolTests(unittest.TestCase):
     def test_video_mcp_gate_and_copy_lint_wrappers(self):
         import types
@@ -293,8 +406,27 @@ class VideoMcpToolTests(unittest.TestCase):
             sys.modules.pop("video_mcp", None)
             import video_mcp as vm
 
-            gate = vm.video_pipeline_gate("projects/shixing", "complete")
-            self.assertTrue(gate["ok"])
+            with tempfile.TemporaryDirectory() as tmp:
+                project = _gated_remotion(
+                    tmp,
+                    {
+                        "id": "s1",
+                        "type": "video",
+                        "shot_intent": "hook",
+                        "duration_sec": 4,
+                        "visual_mode": "code_motion",
+                    },
+                    src="export const frame = 1;\n",
+                )
+                project_json_path = project / "project.json"
+                project_json = json.loads(project_json_path.read_text(encoding="utf-8"))
+                project_json["brand"] = "video-toolkit"
+                project_json_path.write_text(
+                    json.dumps(project_json), encoding="utf-8"
+                )
+
+                gate = vm.video_pipeline_gate(str(project), "compose")
+                self.assertTrue(gate["ok"])
 
             lint_bad = vm.video_copy_lint(text="欢迎来到拾心学堂", brand="shixing")
             self.assertFalse(lint_bad["ok"])

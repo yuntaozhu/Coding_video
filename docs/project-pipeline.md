@@ -42,7 +42,7 @@ Whiteboard explainers: `--def whiteboard-explainer`. Reference write-up:
 ## Default stages
 
 ```text
-research → script → motion_md → assets → voice → clips → compose → studio_refine → qc → publish
+research → script → motion_md → assets → voice → clips → compose → studio_refine → qc → complete → publish
 ```
 
 | Stage | Typical artifacts | Success |
@@ -55,7 +55,8 @@ research → script → motion_md → assets → voice → clips → compose →
 | clips | Blender/Manim/LTX under `public/` | `check` / contact sheet OK |
 | compose | Locked runtime output | `pipeline_gate --stage compose` |
 | studio_refine | Optional CapCut-like pass | Human OK |
-| qc | loudnorm mp4 + final `.sheet.png` | sheet newer than render; `qc.py --render --fix` |
+| qc | loudnorm mp4 + final `.sheet.png` + `artifacts/render_review.json` | Render QC passed and review record written for the final output |
+| complete | `artifacts/checkpoint_complete.json`, `artifacts/render_report.json` | Complete gate passes, including review hash match |
 | publish | YouTube / kit | Upload or hand-off |
 
 ## Hard gates
@@ -77,7 +78,7 @@ Compose fails when:
 7. Remotion picture source (`remotion/src`, `src`, or `lib`) calls `Date.now()`, `performance.now()`, `Math.random()`, `useFrame(`, or `random(null)` (`tools/frame_purity.py`)
 8. A scene tagged `look: sim_bake` has neither `artifacts/sim.json` nor an image sequence in `artifacts/sim_frames/` or `public/sim/`
 
-Complete additionally requires a final contact sheet newer than the render, and a loudnorm master.
+Complete additionally requires a final contact sheet newer than the render, a loudnorm master, and `artifacts/render_review.json` whose path and SHA-256 match the selected render.
 
 ## Runtime lock
 
@@ -111,6 +112,39 @@ Allowed: `remotion`, `openmotion`, `hyperframes`, `ffmpeg`. Do not silently swap
 }
 ```
 
-## Self-review
+## Render review and repair
 
-After compose: `uv run tools/contact_sheet.py out/storyfilm.mp4`, critique, fix, re-render, then loudness fix. Do not set `phase: complete` until `pipeline_gate --stage complete` passes.
+Review the render and contact sheet after compose. Fix issues and render again before marking them resolved. The review can be done by a person or an agent; no Superpowers or other review API is required.
+
+After an actual watch-through, run `uv run tools/pipeline_gate.py --project projects/<name> --stage complete --json` to obtain `checks.render` and `checks.render_sha256`; a missing review record is expected to fail. Use those exact values when recording the review. Do not write an empty findings list before watching the output.
+
+Record the review in `artifacts/render_review.json`:
+
+```json
+{
+  "version": "1.0",
+  "render": {
+    "path": "out/storyfilm.loudnorm.mp4",
+    "sha256": "<SHA-256 of this exact file>"
+  },
+  "reviewer": "Cursor agent",
+  "summary": "Reviewed scene clarity, motion, pacing, and sound.",
+  "findings": [
+    {
+      "id": "opening-title",
+      "timecode": "00:00:03.200",
+      "issue": "The opening title held after the narration moved on.",
+      "resolution": "fixed",
+      "evidence": "Shortened the hold and checked the final render."
+    }
+  ]
+}
+```
+
+Each finding needs an `id`, `timecode`, `issue`, `resolution`, and evidence describing what the reviewer observed. Use a timecode or range for a moment, or `whole-video` for a global issue. Use `fixed` when the final render contains the correction, `accepted` with a reason when a known issue is intentionally kept, or `not_a_defect` when review confirms the concern is intentional. Use `"findings": []` only when the actual review found no issues. The SHA-256 binds this record to the exact render selected by the gate; any later render or loudness change makes the review stale.
+
+The complete gate checks this record alongside the contact sheet and loudnorm master. If a render changes after review, review that new render, update the hash and record, then rerun the gate:
+
+```bash
+uv run tools/pipeline_gate.py --project projects/<name> --stage complete
+```

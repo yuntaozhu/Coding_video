@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from pathlib import Path
 from typing import Any
@@ -173,4 +174,75 @@ def validate_asset_manifest(manifest: dict[str, Any], project: Path | None = Non
             full = project / rel
             if not full.is_file():
                 errors.append(f"assets[{i}] file missing: {rel}")
+    return errors
+
+
+def sha256_file(path: Path) -> str:
+    """Hash a file without loading the complete render into memory."""
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def validate_render_review(
+    review: dict[str, Any],
+    project: Path,
+    render: Path,
+    render_sha256: str | None = None,
+) -> list[str]:
+    """Check that the review closes findings against the exact current render."""
+    if not isinstance(review, dict):
+        return ["render_review must be an object"]
+
+    errors: list[str] = []
+    if review.get("version") != "1.0":
+        errors.append("version must be '1.0'")
+
+    render_record = review.get("render")
+    if not isinstance(render_record, dict):
+        errors.append("render must contain path and sha256")
+    else:
+        try:
+            expected_path = render.resolve().relative_to(project.resolve()).as_posix()
+        except ValueError:
+            expected_path = None
+        if not expected_path:
+            errors.append("current render must be inside the project directory")
+        elif render_record.get("path") != expected_path:
+            errors.append(f"render.path must match current render {expected_path!r}")
+
+        digest = render_record.get("sha256")
+        if not isinstance(digest, str) or len(digest) != 64:
+            errors.append("render.sha256 must be a 64-character SHA-256 hex digest")
+        elif any(char not in "0123456789abcdef" for char in digest.lower()):
+            errors.append("render.sha256 must be a 64-character SHA-256 hex digest")
+        else:
+            current_hash = render_sha256 or sha256_file(render)
+            if digest.lower() != current_hash:
+                errors.append("render.sha256 does not match the current render")
+
+    for field in ("reviewer", "summary"):
+        if not isinstance(review.get(field), str) or not review[field].strip():
+            errors.append(f"{field} must be a non-empty string")
+
+    findings = review.get("findings")
+    if not isinstance(findings, list):
+        errors.append("findings must be an array (use [] when the review found no issues)")
+    else:
+        resolutions = {"fixed", "accepted", "not_a_defect"}
+        for index, finding in enumerate(findings):
+            prefix = f"findings[{index}]"
+            if not isinstance(finding, dict):
+                errors.append(f"{prefix} must be an object")
+                continue
+            for field in ("id", "timecode", "issue", "evidence"):
+                if not isinstance(finding.get(field), str) or not finding[field].strip():
+                    errors.append(f"{prefix}.{field} must be a non-empty string")
+            if finding.get("resolution") not in resolutions:
+                errors.append(
+                    f"{prefix}.resolution must be one of {sorted(resolutions)}"
+                )
+
     return errors

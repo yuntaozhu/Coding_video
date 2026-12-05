@@ -44,7 +44,13 @@ and `publish` blocks beyond the `lib/project/types.ts` schema. Resolve the video
 2. Else scan the project's `out/*.mp4` and pick the most recent.
 3. Confirm the resolved path exists and is non-empty before continuing.
 
-If the project's `phase` isn't `complete`, warn the user and confirm they still want to publish.
+For a project with `pipeline.yaml`, verify the delivery gate before resolving the upload input:
+
+```bash
+uv run tools/pipeline_gate.py --project projects/NAME --stage complete --no-checkpoint --json
+```
+
+If `ok` is false, stop before upload and follow `.claude/skills/video-design/render-review.md` or resolve the other reported gate errors. If it passes, publish the exact file in `checks.render`; do not choose a different render from `project.json` or `out/`. This check requires a current review record, loudnorm master, and contact sheet but does not write another checkpoint. For legacy projects without `pipeline.yaml`, keep the path-resolution steps above; if `phase` is not `complete`, warn and confirm before continuing.
 
 ### Step 1b: Publish kit (optional; on by default when the project has scene scripts)
 
