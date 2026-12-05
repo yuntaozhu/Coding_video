@@ -207,10 +207,11 @@ Which template would you like to use?
 > **Story Film / Animation** — pre-production first, not a Remotion template copy.
 > `init_pipeline.py --def story-film`, then `dramatron_scaffold.py init --logline "…"`,
 > fill hierarchy via `dramatron-bridge`, `export --voiceover --motion --scene-plan`,
-> refine with `directing-bridge` / `shot-director`,
-> `sync-scene-plan --from-motion` after editing `MOTION.md`. Picture via
+> refine with `directing-bridge` / `shot-director` / `set-shot`,
+> `engines` + `audio-scenes` → `voiceover.py` → `sync-vo`. Picture via
 > `blender-skills-bridge` / `handdrawn-bridge` / `remotion-bridge`. Teaching
-> explainers use `teaching-video-bridge` instead. See `examples/dramatron-smoke`.
+> explainers: `--def teaching-explainer` + `teaching-video-bridge`. See
+> `examples/dramatron-smoke`.
 
 **Brand Selection:**
 

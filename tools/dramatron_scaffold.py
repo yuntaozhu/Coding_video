@@ -28,6 +28,7 @@ each level: logline → title → characters → scenes → places → dialogs.
         --shot SH-001 --size \"CU, 40mm\" --move \"slow push-in\" --dur 7.5
     uv run tools/dramatron_scaffold.py list-shots --project projects/my-film
     uv run tools/dramatron_scaffold.py audio-scenes --project projects/my-film
+    uv run tools/dramatron_scaffold.py sync-vo --project projects/my-film
     uv run tools/dramatron_scaffold.py ready --project projects/my-film
     uv run tools/dramatron_scaffold.py validate --project projects/my-film
 
