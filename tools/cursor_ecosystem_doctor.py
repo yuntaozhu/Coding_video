@@ -315,8 +315,9 @@ def checks() -> list[dict]:
         and (
             ROOT / ".cursor" / "skills" / "dramatron-bridge" / "SKILL.md"
         ).is_file()
-        and (ROOT / "pipeline_defs" / "story-film.yaml").is_file(),
-        detail="Dramatron hierarchy + story-film pipeline def + dramatron-bridge",
+        and (ROOT / "pipeline_defs" / "story-film.yaml").is_file()
+        and (ROOT / "pipeline_defs" / "teaching-explainer.yaml").is_file(),
+        detail="Dramatron + story-film + teaching-explainer defs + dramatron-bridge",
         lane="1",
         required=False,
     )
@@ -331,6 +332,18 @@ def checks() -> list[dict]:
         "toolkit:teaching-video-bridge",
         ok=(ROOT / ".cursor" / "skills" / "teaching-video-bridge" / "SKILL.md").is_file(),
         detail="Manim + video-production teaching lane",
+        lane="1",
+        required=False,
+    )
+    add(
+        "opt:opentoonz",
+        ok=bool(
+            shutil.which("opentoonz")
+            or shutil.which("OpenToonz")
+            or (SIBLING_ROOT / "opentoonz").is_dir()
+            or (SIBLING_ROOT / "OpenToonz").is_dir()
+        ),
+        detail="optional 2D engine (local install / sibling); not vendored",
         lane="1",
         required=False,
     )

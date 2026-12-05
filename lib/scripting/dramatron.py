@@ -360,6 +360,25 @@ def _fountain_slug(place: str, index: int) -> str:
     return f"INT. {name} - DAY"
 
 
+_DEFAULT_ENGINE_HINT = "blender|handdrawn|remotion|still-to-film"
+_CRAFT_FIELDS = frozenset(
+    {
+        "size_angle_lens",
+        "move",
+        "start_end",
+        "holds",
+        "dur_s",
+        "visual_mode",
+        "engine_hint",
+        "on_screen",
+        "sound_cut_cue",
+        "in_tc",
+        "transition",
+        "subject_action",
+    }
+)
+
+
 def build_shot_list(story: DramatronStory) -> list[dict]:
     """One stub shot per Dramatron scene for shot-director to refine."""
     shots: list[dict] = []
@@ -380,10 +399,39 @@ def build_shot_list(story: DramatronStory) -> list[dict]:
                 "sound_cut_cue": "",
                 "dur_s": None,
                 "visual_mode": "code_motion",
-                "engine_hint": "blender|handdrawn|remotion|still-to-film",
+                "engine_hint": _DEFAULT_ENGINE_HINT,
             }
         )
     return shots
+
+
+def merge_shots_with_existing(
+    fresh: list[dict[str, Any]],
+    existing: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Keep directing craft on re-export; refresh narrative place/plot from story stubs."""
+    by_id = {str(s.get("id", "")).upper(): s for s in existing}
+    merged: list[dict[str, Any]] = []
+    for sh in fresh:
+        old = by_id.get(str(sh.get("id", "")).upper())
+        if not old:
+            merged.append(dict(sh))
+            continue
+        row = dict(sh)
+        for key in _CRAFT_FIELDS:
+            if old.get(key) not in (None, ""):
+                row[key] = old[key]
+        # Keep directed purpose when the shot was already worked
+        preserve_purpose = (
+            old.get("dur_s") is not None
+            or _primary_engine(str(old.get("engine_hint") or "")) != "undecided"
+            or not shot_is_stub(old)
+        )
+        if preserve_purpose and old.get("beat_purpose"):
+            row["beat_purpose"] = old["beat_purpose"]
+        # place/plot_element stay from fresh story hierarchy
+        merged.append(row)
+    return merged
 
 
 def _look_from_hint(hint: str) -> str:
@@ -1488,10 +1536,19 @@ def export_shot_artifacts(
     promise: str = "motion_led",
     runtime: str = "remotion",
     default_dur_s: float = 8.0,
+    force_shots: bool = False,
 ) -> list[Path]:
-    """Write shot-director stubs from Dramatron scenes."""
+    """Write shot-director stubs from Dramatron scenes.
+
+    Re-export merges craft fields from an existing shot_list.json unless force_shots.
+    """
     written: list[Path] = []
     shots = build_shot_list(story)
+    if not force_shots:
+        try:
+            shots = merge_shots_with_existing(shots, load_shot_list(project))
+        except (FileNotFoundError, ValueError, json.JSONDecodeError):
+            pass
     root = project / "artifacts" / "dramatron"
     root.mkdir(parents=True, exist_ok=True)
 
@@ -1546,11 +1603,8 @@ def export_shot_artifacts(
 
     if write_motion:
         motion = project / "MOTION.md"
-        # Prefer on-disk refined shots when regenerating MOTION
-        try:
-            motion_shots = load_shot_list(project)
-        except (FileNotFoundError, ValueError, json.JSONDecodeError):
-            motion_shots = shots
+        # shots already merged; after write_shots_json disk matches `shots`
+        motion_shots = shots
         lines = [
             f"# MOTION: {story.title.strip() or 'Untitled'}",
             "",
@@ -1634,6 +1688,7 @@ def export_toolkit_artifacts(
     promise: str = "motion_led",
     runtime: str = "remotion",
     default_dur_s: float = 8.0,
+    force_shots: bool = False,
 ) -> list[Path]:
     """Export hierarchical story into toolkit-facing files."""
     written: list[Path] = []
@@ -1737,6 +1792,7 @@ def export_toolkit_artifacts(
                 promise=promise,
                 runtime=runtime,
                 default_dur_s=default_dur_s,
+                force_shots=force_shots,
             )
         )
 

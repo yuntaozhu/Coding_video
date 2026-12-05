@@ -327,6 +327,30 @@ class DramatronScaffoldTests(unittest.TestCase):
                 )
             )
 
+            # Re-export must preserve directing craft (dur may already be VO-synced)
+            before = json.loads(
+                (project / "artifacts" / "dramatron" / "shot_list.json").read_text(
+                    encoding="utf-8"
+                )
+            )["shots"][0]
+            re_exp = self._run(
+                "export",
+                "--project",
+                str(project),
+                "--motion",
+                "--scene-plan",
+                "--no-audio-scenes",
+            )
+            self.assertEqual(re_exp.returncode, 0, re_exp.stderr)
+            preserved = json.loads(
+                (project / "artifacts" / "dramatron" / "shot_list.json").read_text(
+                    encoding="utf-8"
+                )
+            )["shots"][0]
+            self.assertEqual(preserved["dur_s"], before["dur_s"])
+            self.assertEqual(preserved["engine_hint"], "blender")
+            self.assertIn("push-in", preserved["move"])
+
 
 if __name__ == "__main__":
     unittest.main()

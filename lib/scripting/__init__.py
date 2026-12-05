@@ -26,6 +26,7 @@ from .dramatron import (
     list_shots_table,
     dialog_to_narration,
     shot_is_stub,
+    merge_shots_with_existing,
     export_shot_artifacts,
     export_toolkit_artifacts,
 )
@@ -56,6 +57,7 @@ __all__ = [
     "list_shots_table",
     "dialog_to_narration",
     "shot_is_stub",
+    "merge_shots_with_existing",
     "export_shot_artifacts",
     "export_toolkit_artifacts",
 ]

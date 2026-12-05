@@ -48,7 +48,8 @@ Finish every lane with `uv run tools/qc.py --render <mp4> [--fix]`. Voice, brand
 | [givemotion](https://github.com/givemotion/givemotion) | MIT | Zero-deps motion graphics | Its render → toolkit QC |
 | [Motion Canvas](https://github.com/motion-canvas/motion-canvas) | MIT | Vector explainers | Clip → Remotion/`file` |
 | [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) | check README | Product-page → Remotion promo | `shotcraft-bridge` |
-| [Dramatron](https://github.com/google-deepmind/dramatron) | Apache-2.0 | Hierarchical co-writing: logline → cast → scenes → places → dialog → scene_plan | `dramatron-bridge` + `tools/dramatron_scaffold.py` + `pipeline_defs/story-film.yaml` |
+| [Dramatron](https://github.com/google-deepmind/dramatron) | Apache-2.0 | Hierarchical co-writing → MOTION / scene_plan / engines / audio-scenes / sync-vo | `dramatron-bridge` + `story-film` / `teaching-explainer` defs |
+| OpenToonz (optional) | — | Local 2D animation engine; not vendored | doctor `opt:opentoonz`; handdrawn bridge sibling |
 | [screenwriting-skills](https://github.com/jtydhr88/screenwriting-skills) | check README | Feature craft: three-act, character, dialogue | `screenwriting-bridge` |
 | [Story-Film-Skills](https://github.com/badgids/Story-Film-Skills) | Apache-2.0 | Feature film: story, Fountain, bibles, shots, delivery | `screenwriting-bridge` |
 | [cinematic-skills](https://github.com/AustinZ21/cinematic-skills) | MIT | Generic shot language + still-to-film (`shot-director`) | `directing-bridge` |

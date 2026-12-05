@@ -212,6 +212,7 @@ def cmd_export(args: argparse.Namespace) -> int:
         promise=args.promise,
         runtime=args.runtime,
         default_dur_s=args.default_dur,
+        force_shots=args.force_shots,
     )
     for p in paths:
         print(f"Wrote {p}")
@@ -241,6 +242,7 @@ def cmd_shots(args: argparse.Namespace) -> int:
         write_shots_md=True,
         write_motion=args.motion,
         write_scene_plan=args.scene_plan,
+        force_shots=getattr(args, "force_shots", False),
         playbook=args.playbook,
         promise=args.promise,
         runtime=args.runtime,
@@ -638,6 +640,11 @@ def main() -> int:
         action="store_true",
         help="With --voiceover, skip writing public/audio/scenes/sN.txt",
     )
+    p_exp.add_argument(
+        "--force-shots",
+        action="store_true",
+        help="Rebuild shot_list from story stubs (discard directing craft)",
+    )
     _add_scene_plan_flags(p_exp)
     p_exp.set_defaults(func=cmd_export)
 
@@ -647,6 +654,11 @@ def main() -> int:
     )
     p_shots.add_argument("--project", required=True)
     p_shots.add_argument("--motion", action="store_true", help="Also write MOTION.md stub")
+    p_shots.add_argument(
+        "--force-shots",
+        action="store_true",
+        help="Rebuild shot_list from story stubs (discard directing craft)",
+    )
     _add_scene_plan_flags(p_shots)
     p_shots.set_defaults(func=cmd_shots)
 

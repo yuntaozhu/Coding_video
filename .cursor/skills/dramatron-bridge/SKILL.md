@@ -36,12 +36,18 @@ uv run tools/dramatron_scaffold.py set-dialog --project projects/<name> --scene 
 uv run tools/init_pipeline.py --project projects/<name> --def story-film
 uv run tools/dramatron_scaffold.py export --project projects/<name> \
   --voiceover --motion --scene-plan
-uv run tools/dramatron_scaffold.py shots --project projects/<name> \
-  --motion --scene-plan
+# re-export merges shot craft; wipe with --force-shots if needed
+uv run tools/dramatron_scaffold.py list-shots --project projects/<name>
+uv run tools/dramatron_scaffold.py set-shot --project projects/<name> \
+  --shot SH-001 --engine blender --size "CU, 40mm" --move "slow push-in" --dur 7.5
+uv run tools/dramatron_scaffold.py engines --project projects/<name>
+uv run tools/dramatron_scaffold.py audio-scenes --project projects/<name>
+uv run tools/dramatron_scaffold.py sync-vo --project projects/<name>
+uv run tools/dramatron_scaffold.py ready --project projects/<name>
 uv run tools/dramatron_scaffold.py validate --project projects/<name>
 ```
 
-Artifacts live under `projects/<name>/artifacts/dramatron/` (`story.json`, stage `.md`, `SHOT_LIST.md`, `shot_list.json`). Export writes `PLAN.md`, Fountain, optional VO / `MOTION.md`.
+Artifacts: `artifacts/dramatron/`, `artifacts/engines/`, `public/audio/scenes/sN.txt`. Teaching lane: `--def teaching-explainer`.
 
 ## Agent loop
 
