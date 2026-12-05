@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agent-video-toolkit.local/schemas/artifacts/dramatron_story.schema.json",
+  "title": "DramatronStory",
+  "description": "Hierarchical co-writing state (Dramatron-inspired): logline → title → characters → scenes → places → dialogs.",
+  "type": "object",
+  "required": ["logline", "title", "characters", "scenes", "places", "dialogs"],
+  "properties": {
+    "logline": { "type": "string" },
+    "title": { "type": "string" },
+    "characters": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "scenes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["place", "plot_element", "beat"],
+        "properties": {
+          "place": { "type": "string" },
+          "plot_element": { "type": "string" },
+          "beat": { "type": "string" }
+        }
+      }
+    },
+    "places": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "dialogs": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "source": { "type": "string" },
+    "paper": { "type": "string" },
+    "upstream": { "type": "string" },
+    "updated_at": { "type": "string" },
+    "levels": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "logline": "A lonely waste-compacting robot finds a living plant and teaches a departing spaceship why Earth still matters.",
+  "title": "Green Signal",
+  "characters": {
+    "R0": "A solitary waste-compacting robot who collects bright discarded treasures.",
+    "EVA": "A sleek probe drone sent to scan for sustained plant life."
+  },
+  "scenes": [
+    {
+      "place": "City dump",
+      "plot_element": "Beginning",
+      "beat": "R0 digs through trash and discovers a living seedling."
+    },
+    {
+      "place": "Launch corridor",
+      "plot_element": "Middle",
+      "beat": "EVA almost leaves without the plant; R0 blocks the ramp."
+    },
+    {
+      "place": "Observation deck",
+      "plot_element": "Conclusion",
+      "beat": "Together they broadcast a green signal back toward the silent city."
+    }
+  ],
+  "places": {
+    "City dump": "Mountains of compacted cubes under a hazy orange sky; one green leaf catches light.",
+    "Launch corridor": "A narrow metal ramp toward a bright hatch; warning lights pulse in cool blue.",
+    "Observation deck": "A curved window over the ruined skyline; dust motes drift in the shaft of sun."
+  },
+  "dialogs": [
+    "R0 cradles the seedling.\n\nR0\nBeep?\n\nHe tucks the plant into a rusted lunchbox.",
+    "EVA\nScan negative. Departing.\n\nR0 plants himself on the ramp, lunchbox raised.\n\nEVA\n…Recalculating.",
+    "They stand at the window. The lunchbox lid opens. The leaf faces the city.\n\nEVA\nSignal open.\n\nR0\nBeep."
+  ],
+  "source": "dramatron-hierarchy",
+  "paper": "https://arxiv.org/abs/2209.14958",
+  "upstream": "https://github.com/google-deepmind/dramatron"
+}

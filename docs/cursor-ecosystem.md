@@ -48,12 +48,15 @@ Finish every lane with `uv run tools/qc.py --render <mp4> [--fix]`. Voice, brand
 | [givemotion](https://github.com/givemotion/givemotion) | MIT | Zero-deps motion graphics | Its render → toolkit QC |
 | [Motion Canvas](https://github.com/motion-canvas/motion-canvas) | MIT | Vector explainers | Clip → Remotion/`file` |
 | [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) | check README | Product-page → Remotion promo | `shotcraft-bridge` |
-| [screenwriting-skills](https://github.com/jtydhr88/screenwriting-skills) | check README | Three-act / character arcs / craft | `screenwriting-bridge` |
+| [Dramatron](https://github.com/google-deepmind/dramatron) | Apache-2.0 | Hierarchical co-writing: logline → cast → scenes → places → dialog → scene_plan | `dramatron-bridge` + `tools/dramatron_scaffold.py` + `pipeline_defs/story-film.yaml` |
+| [screenwriting-skills](https://github.com/jtydhr88/screenwriting-skills) | check README | Feature craft: three-act, character, dialogue | `screenwriting-bridge` |
+| [Story-Film-Skills](https://github.com/badgids/Story-Film-Skills) | Apache-2.0 | Feature film: story, Fountain, bibles, shots, delivery | `screenwriting-bridge` |
+| [cinematic-skills](https://github.com/AustinZ21/cinematic-skills) | MIT | Generic shot language + still-to-film (`shot-director`) | `directing-bridge` |
+| [ai-storyboard-generator-skill](https://github.com/beatra-ai/ai-storyboard-generator-skill) | MIT-0 | Script → shot list + key frames (Beatra credits for images) | `directing-bridge` |
 | [how-to-make-script](https://github.com/XucroYuri/how-to-make-script) | check README | Route → generate → self-check screenplay artifacts | `screenwriting-bridge` |
-| [screen-creative-skills](https://github.com/vangong1999/screen-creative-skills) | check README | Story analysis + vertical drama create/eval | `screenwriting-bridge` |
-| [shuohao-skills](https://github.com/eternityspring/shuohao-skills) | Apache-2.0 | Novel → outline / script / staging / storyboard | `screenwriting-bridge` |
-| [0xsline/short-drama](https://github.com/0xsline/short-drama) | MIT | Micro short-drama full pipeline | `screenwriting-bridge` |
-| [awesome-story-skills](https://github.com/UnderleveledBuilder/awesome-story-skills) | check README | Pick story/script methods from 800+ projects | `screenwriting-bridge` (`storytelling-methods`) |
+| [formato-skills](https://github.com/angelocastellani/formato-skills) | check README | Faceless / code-drawn short film formats | `screenwriting-bridge` |
+| [awesome-story-skills](https://github.com/UnderleveledBuilder/awesome-story-skills) | check README | Pick story/film methods from index | `screenwriting-bridge` (`storytelling-methods`) |
+| [manim-skills](https://github.com/iart-ai/manim-skills) / [video-production-skill](https://github.com/speechlab0210/video-production-skill) | MIT | Teaching Manim + lesson pipeline | `teaching-video-bridge` |
 | [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) / [arjun988/blender-skills](https://github.com/arjun988/blender-skills) | check README | Blender modelling, rigging, export QA | `blender-skills-bridge` |
 | [story-to-handdrawn-video](https://github.com/gnipbao/story-to-handdrawn-video) / [anidoodle](https://github.com/alexgreensh/anidoodle) | check README | Illustrated / doodle films | `handdrawn-bridge` |
 

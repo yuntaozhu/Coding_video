@@ -177,6 +177,7 @@ Which template would you like to use?
 | Concept Explainer Short | Vertical 9:16 TikTok/Reels/Shorts explainers | hook, concept cards (Ideogram), b-roll (LTX), recap, cta |
 | Documentary Stills | Faceless history / essay film from researched stills (YouTube P3foBOgR3EQ) | cold open, context, turning point, aftermath, close |
 | Whiteboard Explainer | After School–style kinetic diagram shorts (YouTube g0x8YZQsgJY) | hook, break-down, mechanism, payoff |
+| Story Film / Animation | Feature short or animated narrative (Dramatron → directing → Blender/handdrawn/Remotion) | logline hierarchy, SH-### beats, MOTION, scene_plan |
 | DS Release Notes | Digital Samba release videos, nothing screen-recorded | title (item list), one scene per release item, outro |
 ```
 
@@ -202,6 +203,14 @@ Which template would you like to use?
 > `init_pipeline.py --def whiteboard-explainer`, then
 > `templates/whiteboard-explainer/build.py` (PIL boards; optional Manim under
 > `public/manim/`). Promise `data_explainer`. Skip npm.
+
+> **Story Film / Animation** — pre-production first, not a Remotion template copy.
+> `init_pipeline.py --def story-film`, then `dramatron_scaffold.py init --logline "…"`,
+> fill hierarchy via `dramatron-bridge`, `export --voiceover --motion --scene-plan`,
+> refine with `directing-bridge` / `shot-director`,
+> `sync-scene-plan --from-motion` after editing `MOTION.md`. Picture via
+> `blender-skills-bridge` / `handdrawn-bridge` / `remotion-bridge`. Teaching
+> explainers use `teaching-video-bridge` instead. See `examples/dramatron-smoke`.
 
 **Brand Selection:**
 

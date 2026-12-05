@@ -72,7 +72,9 @@ def parse_motion_beats(motion_text: str) -> list[dict]:
             start, end, mid, visual = m.groups()
             mid = mid.strip()
             # mid may be id or visual depending on table shape
-            if re.fullmatch(r"s\d+|end|end_card", mid, re.I) or mid.lower() == "end":
+            if re.fullmatch(
+                r"s\d+|SH-\d+|end|end_card", mid, re.I
+            ) or mid.lower() == "end":
                 sid = mid.lower().replace("end_card", "end")
                 desc = visual.strip()
             else:
@@ -100,6 +102,32 @@ def parse_motion_beats(motion_text: str) -> list[dict]:
                     "description": visual.strip(),
                 }
             )
+    if beats:
+        return beats
+
+    # Fallback: Dramatron ## SH-00N sections (no table yet)
+    try:
+        from lib.scripting.dramatron import parse_motion_shot_sections
+
+        sections = parse_motion_shot_sections(motion_text)
+    except Exception:
+        sections = []
+    t = 0.0
+    default_dur = 8.0
+    for sh in sections:
+        dur = float(sh["dur_s"]) if sh.get("dur_s") is not None else default_dur
+        end = t + dur
+        beats.append(
+            {
+                "id": str(sh.get("id", "")).lower(),
+                "start_sec": t,
+                "end_sec": end,
+                "description": sh.get("beat_purpose") or sh.get("place") or sh.get("id"),
+                "visual_mode": sh.get("visual_mode") or "code_motion",
+                "engine_hint": sh.get("engine_hint") or "",
+            }
+        )
+        t = end
     return beats
 
 
@@ -167,25 +195,37 @@ def build_plan(project: Path, promise: str, playbook: str, runtime: str) -> dict
         scenes = []
         for b in beats:
             is_end = b["id"] == "end" or "片尾" in (b.get("description") or "")
+            is_story = bool(re.match(r"sh-\d+", b["id"], re.I))
             scenes.append(
                 {
                     "id": b["id"],
-                    "type": "end_card" if is_end else "video",
+                    "type": "end_card" if is_end else ("story_beat" if is_story else "video"),
                     "start_sec": b["start_sec"],
                     "end_sec": b["end_sec"],
-                    "exclude_from_vo_sync": bool(is_end),
+                    "duration_sec": round(b["end_sec"] - b["start_sec"], 3),
+                    "exclude_from_vo_sync": bool(is_end) or is_story,
                     "shot_intent": b.get("description") or b["id"],
-                    "visual_mode": "static_graphic" if is_end else "code_motion",
+                    "visual_mode": (
+                        "static_graphic"
+                        if is_end
+                        else (b.get("visual_mode") or "code_motion")
+                    ),
+                    "look": "offline_clip" if is_story else None,
                     "narrative_role": "brand" if is_end else "beat",
                     "information_role": "ident" if is_end else "narration",
-                    "visual": "brand" if is_end else "public/blender/room.mp4",
+                    "visual": "brand" if is_end else ("public/blender/room.mp4" if not is_story else ""),
                     "description": b.get("description"),
                     "shot_language": {
                         "shot_size": "title" if is_end else "medium",
                         "camera_movement": "static",
+                        "engine_hint": b.get("engine_hint") or "",
                     },
                 }
             )
+        # Drop null look keys for non-story rows
+        for sc in scenes:
+            if sc.get("look") is None:
+                sc.pop("look", None)
     else:
         scenes = []
 
@@ -194,18 +234,25 @@ def build_plan(project: Path, promise: str, playbook: str, runtime: str) -> dict
     if pj_path.exists():
         pj = json.loads(pj_path.read_text(encoding="utf-8"))
 
+    promise_type = promise or pj.get("delivery_promise") or "teacher_explainer"
+    if isinstance(promise_type, dict):
+        promise_type = promise_type.get("promise_type") or "teacher_explainer"
+    is_story = promise_type == "motion_led" or any(
+        str(s.get("id", "")).lower().startswith("sh-") for s in scenes
+    )
     return {
         "version": "1.0",
         "style_playbook": playbook or pj.get("style_playbook") or "teacher-explainer",
         "delivery_promise": {
-            "promise_type": promise or pj.get("delivery_promise") or "teacher_explainer",
-            "motion_required": False,
+            "promise_type": promise_type,
+            "motion_required": promise_type in ("motion_led", "avatar_presenter"),
             "source_required": False,
-            "tone_mode": "educational",
+            "tone_mode": "narrative" if is_story else "educational",
             "quality_floor": "presentable",
         },
         "render_runtime": runtime or pj.get("render_runtime") or "ffmpeg",
-        "notes": "Generated by tools/motion_to_scene_plan.py — refine shot_intent before compose.",
+        "require_visual_mode": (runtime or pj.get("render_runtime") or "ffmpeg") == "remotion",
+        "notes": "Generated by tools/motion_to_scene_plan.py. Refine shot_intent before compose.",
         "scenes": scenes,
     }
 

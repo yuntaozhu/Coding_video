@@ -139,11 +139,19 @@ def checks() -> list[dict]:
         "video-shotcraft",
         "sw-story-structure",
         "storytelling-methods",
-        "drama-creator",
-        "story-outliner",
-        "novel-script",
+        "story-film-suite",
+        "write-screenplay",
+        "beat-sheet",
+        "shot-design",
         "how-to-make-script",
-        "short-drama",
+        "whatif",
+        "shot-director",
+        "ai-storyboard-generator",
+        "manim",
+        "video-production",
+        "anime-style",
+        "blender-director",
+        "camera-cinematography",
     ):
         path = agents / skill
         add(
@@ -297,6 +305,32 @@ def checks() -> list[dict]:
         "toolkit:init_pipeline",
         ok=(ROOT / "tools" / "init_pipeline.py").is_file(),
         detail="scaffold pipeline.yaml + scene_plan stub",
+        lane="1",
+        required=False,
+    )
+    add(
+        "toolkit:dramatron_scaffold",
+        ok=(ROOT / "tools" / "dramatron_scaffold.py").is_file()
+        and (ROOT / "lib" / "scripting" / "dramatron.py").is_file()
+        and (
+            ROOT / ".cursor" / "skills" / "dramatron-bridge" / "SKILL.md"
+        ).is_file()
+        and (ROOT / "pipeline_defs" / "story-film.yaml").is_file(),
+        detail="Dramatron hierarchy + story-film pipeline def + dramatron-bridge",
+        lane="1",
+        required=False,
+    )
+    add(
+        "toolkit:directing-bridge",
+        ok=(ROOT / ".cursor" / "skills" / "directing-bridge" / "SKILL.md").is_file(),
+        detail="shot-director / storyboard handoff after screenplay",
+        lane="1",
+        required=False,
+    )
+    add(
+        "toolkit:teaching-video-bridge",
+        ok=(ROOT / ".cursor" / "skills" / "teaching-video-bridge" / "SKILL.md").is_file(),
+        detail="Manim + video-production teaching lane",
         lane="1",
         required=False,
     )

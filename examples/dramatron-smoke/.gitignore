@@ -1,0 +1,9 @@
+# Regenerable from story.seed.json — keep seed + README only
+PLAN.md
+MOTION.md
+VOICEOVER-SCRIPT.md
+design.md
+pipeline.yaml
+project.json
+artifacts/
+public/

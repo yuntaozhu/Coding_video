@@ -330,6 +330,12 @@ def check_project(project: Path, stage: str) -> tuple[list[str], list[str], dict
         or (project_json.get("style_playbook") == "documentary-stills")
         or (pipe.get("style_playbook") == "documentary-stills")
     )
+    require_dramatron = bool(
+        pipe.get("require_dramatron")
+        or project_json.get("require_dramatron")
+        or pipe.get("name") == "story-film"
+        or project_json.get("template") == "story-film"
+    )
 
     if stage in ("compose", "qc", "complete") and require_research:
         rb_path = project / "artifacts" / "research_brief.json"
@@ -362,6 +368,25 @@ def check_project(project: Path, stage: str) -> tuple[list[str], list[str], dict
                 "path": str(am_path),
                 "ok": not am_errors,
             }
+
+    if stage in ("compose", "qc", "complete") and require_dramatron:
+        from lib.scripting.dramatron import story_film_readiness
+
+        ready = story_film_readiness(project)
+        report["checks"]["dramatron"] = {
+            "ok": ready["ok"],
+            "errors": ready["errors"],
+            "warnings": ready["warnings"],
+            "detail": ready.get("checks"),
+        }
+        for e in ready["errors"]:
+            errors.append(f"dramatron: {e}")
+        for w in ready["warnings"]:
+            # Stub shot language blocks complete; warn earlier
+            if stage == "complete" and "stub" in w.lower():
+                errors.append(f"dramatron: {w}")
+            else:
+                warnings.append(f"dramatron: {w}")
 
     # --- scene_plan ---
     scene_plan_path = project / "artifacts" / "scene_plan.json"

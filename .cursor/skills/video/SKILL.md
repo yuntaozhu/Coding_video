@@ -30,4 +30,4 @@ Also use these files when relevant:
 
 ## Related Toolkit Skills
 
-`acestep`, `blender`, `elevenlabs`, `ffmpeg`, `ideogram4`, `ltx2`, `moviepy`, `parody-short`, `playwright-recording`, `qwen-edit`, `remotion`, `remotion-best-practices`, `runpod`, `synthetic-ui-demo`, `video-design`, `youtube-stats`, `openmontage-patterns`, `documentary-bridge`, `whiteboard-bridge`
+`acestep`, `blender`, `elevenlabs`, `ffmpeg`, `ideogram4`, `ltx2`, `moviepy`, `parody-short`, `playwright-recording`, `qwen-edit`, `remotion`, `remotion-best-practices`, `runpod`, `synthetic-ui-demo`, `video-design`, `youtube-stats`, `openmontage-patterns`, `documentary-bridge`, `whiteboard-bridge`, `dramatron-bridge`, `directing-bridge`, `screenwriting-bridge`, `teaching-video-bridge`

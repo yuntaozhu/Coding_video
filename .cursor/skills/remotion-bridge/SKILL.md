@@ -31,8 +31,13 @@ The hosted **Remotion MCP was shut down (2026-10)**. Do **not** add `remotion-do
 |------|------|
 | Zero-cloud sample | `examples/hello-world` → `npm run studio` / `npm run render` |
 | New toolkit project | `.cursor/skills/video` → `.claude/commands/video.md` |
+| Story film stubs | `dramatron_scaffold.py engines` → `artifacts/engines/remotion/` + `register.snippet.tsx` |
 | Templates | `templates/sprint-review`, `product-demo`, `howto`, `ds-release-notes`, … |
 | Shared UI | `lib/components/` (`Stage`, `Cursor`, charts, …) |
+
+Story / animation: after directing, `set-engine --shot SH-00N --engine remotion` (or blender), then copy
+`artifacts/engines/remotion/` into the Remotion `src/` and register the composition. Replace placeholder
+cards with real motion one shot per Studio turn.
 
 ## Cursor production loop (short iteration)
 

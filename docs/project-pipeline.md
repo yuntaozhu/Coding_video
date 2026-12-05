@@ -14,7 +14,8 @@ Enforce with `uv run tools/pipeline_gate.py` — soft markdown alone is not enou
 | `artifacts/checkpoint_<stage>.json` | Written when `pipeline_gate` passes |
 | `artifacts/decision_log.jsonl` | Append-only runtime / creative decisions |
 | `PLAN.md` | Story / brief |
-| `MOTION.md` | Shot order, seconds, transitions, on-screen lines |
+| `artifacts/dramatron/story.json` | Optional Dramatron hierarchy (logline→dialogs); see `dramatron-bridge` |
+| `MOTION.md` | Shot order / seconds / transitions; fill via `directing-bridge` after script |
 | `VOICEOVER-SCRIPT.md` | Narration |
 | `design.md` | Visual direction |
 | `styles/<playbook>.json` | Shared visual contract (see `styles/README.md`) |
@@ -25,6 +26,8 @@ Enforce with `uv run tools/pipeline_gate.py` — soft markdown alone is not enou
 uv run tools/init_pipeline.py --project projects/<name> --def teacher-explainer
 # or:
 uv run tools/init_pipeline.py --project projects/<name> --runtime ffmpeg --playbook teacher-explainer
+# feature / animation short:
+uv run tools/init_pipeline.py --project projects/<name> --def story-film
 ```
 
 Pipeline templates: `pipeline_defs/`. Scene plan shape: `schemas/artifacts/scene_plan.schema.json`
@@ -38,6 +41,32 @@ Documentary stills (`--def documentary-stills`) also require
 `artifacts/research_brief.json` and `artifacts/asset_manifest.json` before compose.
 Whiteboard explainers: `--def whiteboard-explainer`. Reference write-up:
 `docs/reference-cases/youtube-documentary-and-whiteboard.md`.
+
+### Story film / animation (`--def story-film`)
+
+`motion_led` promise. Script stage uses `dramatron-bridge`; motion stage uses `directing-bridge`.
+
+```bash
+uv run tools/dramatron_scaffold.py init --project projects/<name> --logline "…"
+# fill hierarchy, then:
+uv run tools/dramatron_scaffold.py export --project projects/<name> \
+  --voiceover --motion --scene-plan
+# refine SHOT_LIST / MOTION / scene_plan, then:
+uv run tools/dramatron_scaffold.py ready --project projects/<name>
+uv run tools/dramatron_scaffold.py engines --project projects/<name>
+# → artifacts/engines/ (Blender + Remotion stubs + HANDOFF.md)
+uv run tools/dramatron_scaffold.py audio-scenes --project projects/<name>
+uv run tools/copy_lint.py projects/<name>/public/audio/scenes/*.txt
+# voiceover.py --scene-dir … then:
+uv run tools/dramatron_scaffold.py sync-vo --project projects/<name>
+uv run tools/pipeline_gate.py --project projects/<name> --stage compose
+```
+
+Teaching / Manim lessons (not feature film): `--def teaching-explainer` + `teaching-video-bridge`.
+
+`story-film` sets `require_dramatron: true`. Compose fails without a complete Dramatron
+hierarchy, `MOTION.md` (## SH-…), `shot_list.json`, and `scene_plan.json`. Stub shot
+language is a warning at compose and an error at `complete`.
 
 ## Default stages
 

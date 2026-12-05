@@ -28,6 +28,20 @@ Also use these files when relevant:
 4. If the user request maps directly to this command, follow the original command flow in Cursor Agent mode.
 5. Run Python tools from the toolkit root with `uv run tools/...`.
 
+## Story film / Dramatron
+
+If the project used `dramatron_scaffold`, prefer per-scene files from:
+
+```bash
+uv run tools/dramatron_scaffold.py audio-scenes --project projects/<name>
+uv run tools/copy_lint.py projects/<name>/public/audio/scenes/*.txt
+uv run tools/voiceover.py --scene-dir projects/<name>/public/audio/scenes --json
+uv run tools/dramatron_scaffold.py sync-vo --project projects/<name>
+```
+
+Stems `s1.txt` → `s1.mp3`. `sync-vo` writes measured durations into `scene_plan` / `shot_list`.
+(`export --voiceover` also writes `audio-scenes` unless `--no-audio-scenes`.)
+
 ## Related Toolkit Skills
 
-`acestep`, `blender`, `elevenlabs`, `ffmpeg`, `ideogram4`, `ltx2`, `moviepy`, `parody-short`, `playwright-recording`, `qwen-edit`, `remotion`, `remotion-best-practices`, `runpod`, `synthetic-ui-demo`, `video-design`, `youtube-stats`
+`acestep`, `blender`, `elevenlabs`, `ffmpeg`, `ideogram4`, `ltx2`, `moviepy`, `parody-short`, `playwright-recording`, `qwen-edit`, `remotion`, `remotion-best-practices`, `runpod`, `synthetic-ui-demo`, `video-design`, `youtube-stats`, `dramatron-bridge`

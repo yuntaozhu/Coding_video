@@ -36,13 +36,16 @@ powershell -ExecutionPolicy Bypass -File <clone>/install/install.ps1 -Agent agen
 | Cast and props | `character-archetypes`, `character-artist`, `creature-artist`, `prop-artist`, `vehicle-artist`, `vegetation-artist`, `environment-artist` |
 | Visual style or mood | `noir-style`, `anime-style`, `cartoon-style`, `lowpoly-style`, `stylized-style`, `realistic-style`, `painterly-style`, `hand-painted-style`, `minimalist-style`, `isometric-style`, `hd-2d-style`, `stop-motion-craft-style`, `neon-retrofuturism`, `cozy-wholesome-mood`, `dark-gritty-mood`, `dream-surreal-mood`, `brutalist-mood` |
 
-## Production loop
+## Production loop (feature / animation)
 
-1. Check Blender: `uv run tools/blender_render.py doctor --no-bench` (exit 0 required).
-2. Prefer the toolkit's JSON shot spec and libraries (`uv run tools/blender_render.py library`) for characters, sets, cameras, lighting. Reach for these packs when the spec cannot say it: custom modelling, rigging, bakes, game export.
-3. Read the matching skill, then script with `blender-core`'s runner (EL4CTEO) or MCP (arjun988). Keep output under `projects/<name>/` or `scratch/`.
-4. On Windows where EEVEE/Vulkan crashes, render with `"engine": "cycles"`.
-5. Hand the clip to `remotion-bridge` (transparent WebM or MP4 plate), then `qc.py`.
+1. Script + shot list via `screenwriting-bridge` / `dramatron-bridge` (`write-screenplay` → `shot-design` / `shooting-script`) before modelling.
+2. After directing: `uv run tools/dramatron_scaffold.py engines --project projects/<name>` → start from
+   `artifacts/engines/blender_spec.stub.json` (cast + shot durations from Dramatron).
+3. Check Blender: `uv run tools/blender_render.py doctor --no-bench` (exit 0 required).
+4. Prefer the toolkit's JSON shot spec and libraries (`uv run tools/blender_render.py library`) for characters, sets, cameras, lighting. Reach for these packs when the spec cannot say it: custom modelling, rigging, bakes, game export. Style: `anime-style` / `cartoon-style` / … as needed.
+5. Read the matching skill, then script with `blender-core`'s runner (EL4CTEO) or MCP (arjun988). Keep output under `projects/<name>/` or `scratch/`.
+6. On Windows where EEVEE/Vulkan crashes, render with `"engine": "cycles"`.
+7. Hand the clip to `remotion-bridge` (transparent WebM or MP4 plate), then `qc.py`.
 
 ## Do not
 

@@ -87,7 +87,16 @@ _SLIDE_GRAMMAR_TYPES = frozenset(
         "callout",
     }
 )
-_REAL_MOTION_TYPES = frozenset({"video", "animation", "avatar", "blender", "footage"})
+_REAL_MOTION_TYPES = frozenset(
+    {
+        "video",
+        "animation",
+        "avatar",
+        "blender",
+        "footage",
+        "story_beat",  # Dramatron / story-film intentional motion shots
+    }
+)
 
 
 @dataclass

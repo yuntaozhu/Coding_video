@@ -8,15 +8,16 @@ Install the actual skills/apps into `.agents/skills/` (gitignored) or a sibling 
 | Lane | Add-on | Status |
 |------|--------|--------|
 | 1 | remotion-dev/skills, Remocn, HyperFrames packs | Present in `.agents/skills/` |
+| 1 | Dramatron scaffold + `dramatron-bridge` + `story-film` pipeline / `engines` | Installed |
 | 1 | screenwriting-skills (`sw-*`) | Installed |
-| 1 | storytelling-methods (awesome-story-skills) | Installed |
-| 1 | screen-creative-skills (`drama-*` / `story-*`) | Installed |
-| 1 | shuohao-skills (`novel-*`) | Installed |
-| 1 | how-to-make-script | Installed (git clone → `.agents/skills/`) |
-| 1 | short-drama (0xsline) | Installed (git clone → `.agents/skills/`) |
-| 1 | video-shotcraft | Installed |
-| 1 | anidoodle | Installed |
-| 1 | story-to-handdrawn-video | Installed |
+| 1 | storytelling-methods | Installed |
+| 1 | Story-Film (suite + screenplay + bibles + shots) | Installed |
+| 1 | cinematic-skills (`shot-director`, `still-to-film`) | Installed |
+| 1 | `ai-storyboard-generator` (Beatra for frames) | Installed |
+| 1 | `directing-bridge` / `teaching-video-bridge` | Installed (toolkit bridges) |
+| 1 | manim-skills + `video-production` | Installed |
+| 1 | how-to-make-script / formato | Installed |
+| 1 | anidoodle / story-to-handdrawn / blender packs | Installed |
 | 2 | OpenMotion Cloud MCP | `.cursor/mcp.json` → `https://motion.open-design.ai/mcp` (OAuth in Cursor) |
 | 2 | OpenMotion skill | `.agents/skills/openmotion` |
 | 2 | OpenMotion sibling | `G:\AICodingVideo\openmotion` (`npm ci` done; local API needs Docker Postgres/Redis; prefer Cloud) |
@@ -55,13 +56,17 @@ npx skills add remotion-dev/skills
 npx skills add Remocn/remocn
 npx skills add jtydhr88/screenwriting-skills -y --agent cursor
 npx skills add UnderleveledBuilder/awesome-story-skills -y --agent cursor
-npx skills add vangong1999/screen-creative-skills -y --agent cursor
-npx skills add eternityspring/shuohao-skills -y --agent cursor
+npx skills add https://github.com/badgids/Story-Film-Skills.git --skill story-film-suite --skill write-screenplay --skill revise-screenplay --skill write-story --skill beat-sheet --skill character-bible --skill world-bible --skill visual-bible --skill shot-design --skill storyboard-prompts --skill shooting-script --skill director-book --skill continuity-check --skill adapt-screenplay --skill story-architecture -y --agent cursor
+git clone --depth 1 https://github.com/AustinZ21/cinematic-skills.git scratch/cinematic-skills
+# copy scratch/cinematic-skills/skills/* → .agents/skills/
+npx skills add beatra-ai/ai-storyboard-generator-skill -y --agent cursor
+npx skills add iart-ai/manim-skills -y --agent cursor
+npx skills add speechlab0210/video-production-skill -y --agent cursor
 git clone --depth 1 https://github.com/XucroYuri/how-to-make-script.git .agents/skills/how-to-make-script
-git clone --depth 1 https://github.com/0xsline/short-drama.git .agents/skills/short-drama
 npx skills add Vincentwei1021/video-shotcraft -y --agent cursor
 npx skills add gnipbao/story-to-handdrawn-video -y --agent cursor
 npx skills add alexgreensh/anidoodle -y --agent cursor
+# 3D: blender-skills-bridge · teaching: teaching-video-bridge · directing: directing-bridge
 
 # Lane 2: Cloud MCP (default)
 # openmotion.url = https://motion.open-design.ai/mcp

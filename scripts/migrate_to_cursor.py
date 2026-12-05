@@ -631,7 +631,8 @@ Remotion templates, `video_job.py`, brands, voice/image/music tools, Playwright,
 | 4 Timeline MCP | Canvas + PR/Resolve export | pireel-agent | `pireel-bridge` (AGPL sibling) |
 | 1 Generate | Stock + Remotion review loop | remotion-superpowers | `superpowers-bridge` (keep toolkit TTS) |
 | 1 Generate | Edit router / platform export | agents-video-editing-skills | `editing-bridge` |
-| 1 Generate | Script / story craft + generation | screenwriting + how-to-make-script + screen-creative + shuohao + short-drama | `screenwriting-bridge` |
+| 1 Generate | Feature film / animation | Dramatron → craft → shot-director / storyboard → engines | `dramatron-bridge` → `directing-bridge` → `blender-skills-bridge` / `handdrawn-bridge` |
+| 1 Generate | Teaching / Manim explainer | manim-skills + video-production + toolkit VO | `teaching-video-bridge` |
 | 1 Generate | Blender modelling, rigging, export QA | EL4CTEO + arjun988 blender-skills | `blender-skills-bridge` |
 | 1 Generate | Illustrated / doodle | story-to-handdrawn / anidoodle | `handdrawn-bridge` |
 | 1 Generate | Product-page promo | video-shotcraft | `shotcraft-bridge` |

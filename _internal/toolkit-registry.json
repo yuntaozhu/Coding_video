@@ -811,12 +811,23 @@
     },
     "init_pipeline": {
       "path": "tools/init_pipeline.py",
-      "description": "Scaffold pipeline.yaml, artifacts/scene_plan.json stub, lock render_runtime/playbook/promise on project.json, append decision_log; --def teacher-explainer|clean-explainer|screen-demo|hybrid|documentary-stills|whiteboard-explainer",
+      "description": "Scaffold pipeline.yaml, artifacts/scene_plan.json stub, lock render_runtime/playbook/promise on project.json, append decision_log; --def teacher-explainer|clean-explainer|screen-demo|hybrid|documentary-stills|whiteboard-explainer|story-film|teaching-explainer",
       "usage": "uv run tools/init_pipeline.py --project projects/my-video --def teacher-explainer",
       "status": "beta",
       "category": "project",
       "created": "2026-12-02",
       "updated": "2026-12-02"
+    },
+    "dramatron_scaffold": {
+      "path": "tools/dramatron_scaffold.py",
+      "description": "Dramatron hierarchical scaffold; export PLAN/Fountain/MOTION/scene_plan; engines; audio-scenes for voiceover; list-shots; story-film gate; no hosted LLM",
+      "usage": "uv run tools/dramatron_scaffold.py audio-scenes --project projects/my-film",
+      "status": "beta",
+      "category": "project",
+      "created": "2026-12-05",
+      "updated": "2026-12-05",
+      "upstream": "https://github.com/google-deepmind/dramatron",
+      "pipeline_def": "story-film"
     },
     "motion_to_scene_plan": {
       "path": "tools/motion_to_scene_plan.py",

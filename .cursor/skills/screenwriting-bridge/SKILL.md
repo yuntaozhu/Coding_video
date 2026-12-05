@@ -1,63 +1,88 @@
 ---
 name: "screenwriting-bridge"
-description: "Feature film and animation screenwriting: craft skills, feature production suite, format gates, then hand off to Blender / handdrawn / Remotion."
+description: "Film/animation script lane: Dramatron → craft → directing/storyboard → Blender/handdrawn/Remotion; teaching explainers route via teaching-video-bridge."
 ---
 
 # Screenwriting bridge
 
-Lane **1 — Generate** (pre-production). Use for **feature films and animation** (not vertical short drama) before locking `VOICEOVER-SCRIPT.md` / `PLAN.md` / `MOTION.md` / screenplay drafts.
+Lane **1 — Generate** (pre-production). Default: **feature film / animation**. Teaching explainers → `teaching-video-bridge`. Not vertical short drama.
 
-## Which pack to load
+There is **no** single OSS project that covers idea → script → directing → finished feature. This toolkit **composes** verified packs.
 
-| Need | Pack (under `.agents/skills/`) | Upstream |
-|------|-------------------------------|----------|
-| Craft: three-act, character, dialogue, series bible | `sw-*`, `chekhov-dramaturgy`, `ozu-screenplay-style`, `succession-series-writing` | [screenwriting-skills](https://github.com/jtydhr88/screenwriting-skills) |
-| Feature film pipeline (story → screenplay → sequences → delivery) | `story-film-suite` | [Story-Film-Skills](https://github.com/badgids/Story-Film-Skills) |
-| Route + generate + self-check artifacts (logline, beat sheet, draft) | `how-to-make-script` (+ its `skills/`) | [how-to-make-script](https://github.com/XucroYuri/how-to-make-script) |
-| Industry page format / Fountain | `screenplay-formatting` | [a5c-ai/babysitter](https://github.com/a5c-ai/babysitter) |
-| Faceless / code-drawn short film formats | `whatif`, `runaway`, `drill`, `field-guide`, `specimen` | [formato-skills](https://github.com/angelocastellani/formato-skills) |
-| Pick a method from story-tool index | `storytelling-methods` | [awesome-story-skills](https://github.com/UnderleveledBuilder/awesome-story-skills) |
+## End-to-end map
 
-### Animation picture engines (after the script)
-
-| Look | Bridge / skills |
-|------|-----------------|
-| 3D character / set film | `blender-skills-bridge` (`blender-director`, `anime-style`, `cartoon-style`, `camera-cinematography`, …) + `tools/blender_render.py` |
-| Illustrated / doodle | `handdrawn-bridge` (`story-to-handdrawn-video`, `anidoodle`) |
-| Motion-graphics / synthetic UI | `remotion-bridge` / `openmotion-bridge` |
-
-## Default order
-
-1. Ambiguous brief → `storytelling-methods` (confirm feature vs animated short vs code film).
-2. Premise / structure / cast → `sw-workflow` + `sw-story-structure` + `sw-character-*` + `sw-dialogue`.
-3. Feature-length production state → `story-film-suite`.
-4. Gated artifact (beat sheet / draft) → `how-to-make-script`, then `screenplay-formatting`.
-5. Picture: Blender / handdrawn / Remotion (see table above). Keep toolkit TTS/music/`qc.py`.
-
-## Install
-
-```bash
-npx skills add jtydhr88/screenwriting-skills -y --agent cursor
-npx skills add UnderleveledBuilder/awesome-story-skills -y --agent cursor
-npx skills add https://github.com/badgids/Story-Film-Skills.git --skill story-film-suite -y --agent cursor
-npx skills add https://github.com/a5c-ai/babysitter --skill screenplay-formatting -y --agent cursor
-npx skills add angelocastellani/formato-skills -y --agent cursor
-git clone --depth 1 https://github.com/XucroYuri/how-to-make-script.git .agents/skills/how-to-make-script
+```text
+logline
+  → dramatron-bridge (hierarchy)
+  → craft (sw-* / Story-Film bibles / write-screenplay)
+  → directing-bridge (shot-director + shot-design + optional storyboard frames)
+  → MOTION.md / scene_plan.json
+  → picture: blender-skills-bridge | handdrawn-bridge | remotion-bridge | still-to-film
+  → toolkit TTS / music / qc.py / pipeline_gate
 ```
 
-On this checkout they live under `.agents/skills/` (gitignored).
+Teaching fork: brief → `teaching-video-bridge` (Manim + toolkit VO) → qc.
 
-## Production loop
+## Pack map
 
-1. Brief → feature / animation spine (acts, cast, visual set pieces).
-2. Write toolkit artifacts: `projects/<name>/PLAN.md`, screenplay or `VOICEOVER-SCRIPT.md`, optional `MOTION.md`.
-3. `uv run tools/copy_lint.py` on narration and on-screen lines.
-4. Hand off to `blender-skills-bridge`, `handdrawn-bridge`, `remotion-bridge`, or `openmotion-bridge`.
+| Stage | Skills / tools | Upstream |
+|-------|----------------|----------|
+| Hierarchical co-writing | `dramatron-bridge` + `tools/dramatron_scaffold.py` | [Dramatron](https://github.com/google-deepmind/dramatron) |
+| Craft / dramaturgy | `sw-*`, corpora | [screenwriting-skills](https://github.com/jtydhr88/screenwriting-skills) |
+| Feature docs | `story-film-suite`, `write-story`, bibles, `write-screenplay` | [Story-Film-Skills](https://github.com/badgids/Story-Film-Skills) |
+| Directing / shots | `directing-bridge` → `shot-director`, `still-to-film`, Story-Film shot packs, optional `ai-storyboard-generator` | cinematic-skills · beatra · Story-Film |
+| Code / faceless short | `whatif`, `runaway`, … | formato-skills |
+| Method picker | `storytelling-methods` | awesome-story-skills |
+| Teaching | `teaching-video-bridge` | manim-skills · video-production |
+
+## Picture engines
+
+| Look | Bridge |
+|------|--------|
+| 3D character / set | `blender-skills-bridge` + `tools/blender_render.py` (OpenToonz = optional local 2D install, not vendored) |
+| 2D illustrated / doodle | `handdrawn-bridge` |
+| Still → parallax | `still-to-film` (via `directing-bridge`) |
+| Motion graphics / UI | `remotion-bridge` / `openmotion-bridge` |
+| Math / science diagrams | `teaching-video-bridge` + `manim_render.py` |
+
+## Default order (film / animation)
+
+1. Route unclear → `storytelling-methods`.
+2. Scaffold: `uv run tools/init_pipeline.py --project projects/<name> --def story-film`
+3. **Dramatron** → `dramatron_scaffold init --logline "…"` → fill levels →
+   `export --voiceover --motion --scene-plan` (`PLAN.md` + Fountain + MOTION + scene_plan).
+4. Craft polish → `sw-*` / Story-Film `write-screenplay` / `revise-screenplay`.
+5. **Directing** → `directing-bridge` (`shot-director` first; Beatra frames only with user OK).
+6. Edit `MOTION.md` / `shot_list.json` → `sync-scene-plan [--from-motion]` → `copy_lint`.
+7. Picture engines → toolkit VO/music → `pipeline_gate` → `qc.py`.
+
+## Watchlist (not default)
+
+| Project | Why sidelined |
+|---------|----------------|
+| [SPLICE 87](https://github.com/rikilamadrid/splice87) | Premiere-oriented; young maturity |
+| [OpenToonz](https://github.com/opentoonz/opentoonz) | Engine only; install locally if needed |
+| [Storyboard AI](https://github.com/yogendra-yatnalkar/storyboard-ai) | GPL-3.0 + Gemini lock-in |
+| [Topic2Manim](https://github.com/mateolafalce/topic2manim) | Optional sibling for teaching |
+| Named-director “authorized” skills | None verified; use generic `shot-director` language only |
+
+## Install (script + directing core)
+
+```bash
+# Dramatron is toolkit-native (tools/dramatron_scaffold.py)
+npx skills add jtydhr88/screenwriting-skills -y --agent cursor
+npx skills add https://github.com/badgids/Story-Film-Skills.git --skill story-film-suite --skill write-screenplay --skill revise-screenplay --skill write-story --skill beat-sheet --skill character-bible --skill world-bible --skill visual-bible --skill shot-design --skill storyboard-prompts --skill shooting-script --skill director-book --skill continuity-check --skill adapt-screenplay --skill story-architecture -y --agent cursor
+git clone --depth 1 https://github.com/AustinZ21/cinematic-skills.git scratch/cinematic-skills
+# copy scratch/cinematic-skills/skills/* → .agents/skills/
+npx skills add beatra-ai/ai-storyboard-generator-skill -y --agent cursor
+npx skills add iart-ai/manim-skills -y --agent cursor
+npx skills add speechlab0210/video-production-skill -y --agent cursor
+```
 
 ## Do not
 
-- Do not load vertical short-drama / paywall packs for this lane.
-- Do not skip copy_lint on public words.
-- Do not start heavy Blender/Remotion work before the story spine is approved.
-- Do not vendor these skill trees into the git repo.
-- Do not silently swap toolkit TTS/music for a second stack unless the user asks.
+- Do not load short-drama paywall packs on this lane.
+- Do not claim a famous director's authorized method or copy Shot-by-Shot textbook prose/figures.
+- Do not spend Beatra / Gemini credits without explicit user OK.
+- Do not start heavy Blender/Remotion before story + shot intent are approved.
+- Prefer toolkit TTS/music/`qc.py` over third-party audio stacks unless asked.

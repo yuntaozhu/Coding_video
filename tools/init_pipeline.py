@@ -31,7 +31,7 @@ def main() -> int:
         "--def",
         dest="pipeline_def",
         default=None,
-        help="Copy stages from pipeline_defs/<name>.yaml (teacher-explainer|clean-explainer)",
+        help="Copy stages from pipeline_defs/<name>.yaml (teacher-explainer|story-film|teaching-explainer|…)",
     )
     parser.add_argument("--force", action="store_true", help="Overwrite pipeline.yaml")
     args = parser.parse_args()
@@ -126,6 +126,12 @@ def main() -> int:
         if not pj.get("style_playbook"):
             pj["style_playbook"] = args.playbook
             changed = True
+        if args.pipeline_def == "story-film" and not pj.get("require_dramatron"):
+            pj["require_dramatron"] = True
+            changed = True
+        if args.pipeline_def == "story-film" and not pj.get("brand"):
+            pj["brand"] = "default"
+            changed = True
         if changed:
             pj_path.write_text(json.dumps(pj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             print(f"updated {pj_path}")
@@ -138,6 +144,9 @@ def main() -> int:
             "style_playbook": args.playbook,
             "template": args.pipeline_def or project.name,
         }
+        if args.pipeline_def == "story-film":
+            pj["require_dramatron"] = True
+            pj["brand"] = "default"
         pj_path.write_text(json.dumps(pj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"wrote {pj_path}")
 

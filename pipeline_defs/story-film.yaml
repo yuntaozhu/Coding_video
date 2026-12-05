@@ -1,0 +1,54 @@
+# Feature / animation short: Dramatron → directing → Blender|handdrawn|Remotion
+name: story-film
+render_runtime: remotion
+delivery_promise: motion_led
+style_playbook: clean-professional
+category: story
+stability: beta
+default_playbook: clean-professional
+default_promise: motion_led
+default_runtime: remotion
+human_approval_default: true
+require_dramatron: true
+
+stages:
+  - id: research
+    produces: [PLAN.md]
+    approval: false
+  - id: script
+    skill: .cursor/skills/dramatron-bridge/SKILL.md
+    produces:
+      - artifacts/dramatron/story.json
+      - PLAN.md
+      - artifacts/dramatron/screenplay.fountain
+      - VOICEOVER-SCRIPT.md
+    approval: true
+  - id: motion_md
+    skill: .cursor/skills/directing-bridge/SKILL.md
+    produces:
+      - artifacts/dramatron/SHOT_LIST.md
+      - MOTION.md
+      - artifacts/scene_plan.json
+    approval: true
+  - id: assets
+    produces: [public, design.md]
+    approval: false
+  - id: voice
+    produces: [public/audio]
+    approval: false
+  - id: clips
+    skill: .cursor/skills/blender-skills-bridge/SKILL.md
+    produces:
+      - artifacts/engines/HANDOFF.md
+      - artifacts/engines/blender_spec.stub.json
+      - public
+    approval: false
+  - id: compose
+    skill: .cursor/skills/openmontage-patterns/directors/compose-director.md
+    produces: [out]
+    approval: true
+    success: pipeline_gate_compose
+  - id: qc
+    skill: .cursor/skills/openmontage-patterns/directors/qc-director.md
+    produces: [out]
+    success: pipeline_gate_complete
