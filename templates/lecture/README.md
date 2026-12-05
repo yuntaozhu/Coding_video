@@ -43,9 +43,16 @@ uv run tools/lecture.py render projects/my-talk      # one clip at a time, with 
 
 # 4. the board stills, the inset's backdrop, and the video
 cd projects/my-talk && npm run board && cd ../.. && uv run tools/lecture.py bg projects/my-talk
+uv run tools/qc.py --project projects/my-talk       # lecture, timeline, narration, captions and pane assets
 cd projects/my-talk && npm run render && cd ../..
 uv run tools/qc.py --project projects/my-talk --render projects/my-talk/out/lecture.mp4
 ```
+
+Project QC does not run Blender or replace `tools/lecture.py check`; it validates the lecture data and
+Remotion inputs. A rendered Manim clip is optional: put it under `public/`, reference it as a pane's `video`,
+and keep its generated `.events.json` beside it when present. QC checks that clip's asset path, duration entry,
+and optional event times without invoking Manim. For gated projects, the same `complete` stage still requires
+a render review record for the exact loudnorm master.
 
 `npm run studio` shows the board at any stage. Change a word in the script and run steps 2 and 3 again: every
 frame (the chalk, the windows, the acting) is looked up from the captions, so nothing has to be moved by hand.

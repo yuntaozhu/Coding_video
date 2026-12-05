@@ -38,8 +38,9 @@ rewritten in place with originals kept in `.qc-backup/`, and a render is
 written to a new `<name>.loudnorm.mp4` with the video stream copied.
 
 Understands Remotion projects (src/config/*-config.ts, audio in
-public/audio/scenes), howto projects (src/episode.ts and src/timing.json),
-and concept-explainer-short projects (scenes.json, audio in audio/scenes).
+public/audio/scenes), lecture projects (lecture.json and timeline.json),
+howto projects (src/episode.ts and src/timing.json), and
+concept-explainer-short projects (scenes.json, audio in audio/scenes).
 For projects without a template it checks the narration, caption and cue
 files it can find.
 
@@ -271,6 +272,413 @@ def is_howto_project(project: Path) -> bool:
         (project / "src" / "episode.ts").is_file()
         and (project / "src" / "howto" / "types.ts").is_file()
     )
+
+
+def is_lecture_project(project: Path) -> bool:
+    return (project / "lecture.json").is_file()
+
+
+def _lecture_norm(text: str) -> list[str]:
+    text = text.lower().replace("’", "'").replace("‘", "'")
+    text = re.sub(r"[^a-z0-9']+", " ", text)
+    return re.sub(r"(^| )'+|'+( |$)", r"\1\2", text).split()
+
+
+def _lecture_public_path(project: Path, ref: str) -> Path | None:
+    path = Path(ref)
+    public = (project / "public").resolve()
+    if path.is_absolute() or ".." in path.parts:
+        return None
+    resolved = (public / path).resolve()
+    return resolved if resolved.is_relative_to(public) else None
+
+
+def load_lecture_project(project: Path, report: Report) -> tuple[list[Path], dict[Path, str]]:
+    """Validate lecture.json, its generated timeline, narration, captions and pane assets."""
+    lecture_path = project / "lecture.json"
+    timeline_path = project / "timeline.json"
+    report.data["template_type"] = "lecture"
+    report.data["config"] = str(lecture_path)
+
+    try:
+        lecture = json.loads(lecture_path.read_text(encoding="utf-8-sig"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        report.add("error", "timing", f"lecture.json: could not read lecture data: {error}")
+        return [], {}
+    if not isinstance(lecture, dict):
+        report.add("error", "timing", "lecture.json: expected an object")
+        return [], {}
+
+    lecture_fps = lecture.get("fps", 30)
+    if type(lecture_fps) not in (int, float) or not math.isfinite(lecture_fps) or lecture_fps <= 0:
+        report.add("error", "timing", "lecture.json: fps must be a positive number")
+        lecture_fps = 30
+
+    segments = lecture.get("segments")
+    if not isinstance(segments, list) or not segments:
+        report.add("error", "timing", "lecture.json: segments must be a non-empty array")
+        segments = []
+    segment_ids: list[str] = []
+    for index, segment in enumerate(segments):
+        if not isinstance(segment, dict):
+            report.add("error", "timing", f"lecture.json: segments[{index}] must be an object")
+            continue
+        segment_id = segment.get("id")
+        if not isinstance(segment_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", segment_id):
+            report.add("error", "timing", f"lecture.json: segments[{index}].id must be a safe audio file stem")
+            continue
+        if segment_id in segment_ids:
+            report.add("error", "timing", f"lecture.json: duplicate segment id {segment_id!r}")
+            continue
+        segment_ids.append(segment_id)
+        for key in ("board", "acting", "windows", "closes"):
+            if key in segment and not isinstance(segment[key], list):
+                report.add("error", "timing", f"{segment_id}: {key} must be an array")
+
+    try:
+        timeline = json.loads(timeline_path.read_text(encoding="utf-8-sig"))
+    except FileNotFoundError:
+        report.add("error", "timing", "timeline.json: required lecture timeline not found; run tools/lecture.py timeline")
+        timeline = None
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
+        report.add("error", "timing", f"timeline.json: could not read lecture timeline: {error}")
+        timeline = None
+    if not isinstance(timeline, dict):
+        if timeline is not None:
+            report.add("error", "timing", "timeline.json: expected an object")
+        timeline = {}
+
+    timeline_fps = timeline.get("fps")
+    if type(timeline_fps) not in (int, float) or not math.isfinite(timeline_fps) or timeline_fps <= 0:
+        report.add("error", "timing", "timeline.json: fps must be a positive number")
+        timeline_fps = lecture_fps
+    elif timeline_fps != lecture_fps:
+        report.add("error", "timing", f"timeline.json: fps {timeline_fps:g} does not match lecture.json fps {lecture_fps:g}")
+
+    timeline_segments = timeline.get("segments")
+    if not isinstance(timeline_segments, list):
+        report.add("error", "timing", "timeline.json: segments must be an array")
+        timeline_segments = []
+    timeline_by_id: dict[str, dict] = {}
+    timeline_ids: list[str] = []
+    for index, entry in enumerate(timeline_segments):
+        if not isinstance(entry, dict) or not isinstance(entry.get("id"), str):
+            report.add("error", "timing", f"timeline.json: segments[{index}] needs a string id")
+            continue
+        segment_id = entry["id"]
+        if segment_id in timeline_by_id:
+            report.add("error", "timing", f"timeline.json: duplicate segment id {segment_id!r}")
+            continue
+        timeline_by_id[segment_id] = entry
+        timeline_ids.append(segment_id)
+    if timeline_ids != segment_ids:
+        report.add("error", "timing", "timeline.json: segment ids or order do not match lecture.json")
+    timeline_end = _num(timeline.get("end"))
+    total_frames = timeline.get("totalFrames")
+    if timeline_end is None or timeline_end <= 0 or type(total_frames) is not int or total_frames <= 0:
+        report.add("error", "timing", "timeline.json: end and totalFrames must be positive")
+    elif abs(total_frames - round(timeline_end * timeline_fps)) > 1:
+        report.add("error", "timing", "timeline.json: totalFrames does not match end and fps")
+
+    files: list[Path] = []
+    narration: dict[Path, str] = {}
+    captions_to_check: list[Path] = []
+    media_durations: dict[Path, float | None] = {}
+    expected_videos: set[str] = set()
+    assets_checked = 0
+    def check_public_ref(ref: object, context: str, *, video: bool = False) -> Path | None:
+        nonlocal assets_checked
+        if not isinstance(ref, str) or not ref.strip():
+            report.add("error", "assets", f"{context}: expected a path under public/")
+            return None
+        path = _lecture_public_path(project, ref)
+        if path is None:
+            report.add("error", "assets", f"{context}: invalid public asset path {ref!r}")
+            return None
+        assets_checked += 1
+        if not path.is_file():
+            report.add("error", "assets", f"{ref}: referenced by {context}, not found under public/", file=ref)
+            return None
+        if video:
+            expected_videos.add(ref)
+            media_durations[path] = get_audio_duration(str(path))
+            if media_durations[path] is None:
+                report.add("error", "timing", f"{ref}: ffprobe could not read referenced pane video duration", file=ref)
+        return path
+
+    def check_board(items: object, context: str) -> None:
+        if not isinstance(items, list):
+            report.add("error", "assets", f"{context}: board must be an array")
+            return
+        for index, item in enumerate(items):
+            if not isinstance(item, dict):
+                report.add("error", "assets", f"{context}: board[{index}] must be an object")
+                continue
+            pane = item.get("pane")
+            if pane is None:
+                continue
+            if not isinstance(pane, dict):
+                report.add("error", "assets", f"{context}: board[{index}].pane must be an object")
+                continue
+            for kind in ("image", "video"):
+                if kind in pane:
+                    check_public_ref(pane[kind], f"{context} pane {kind}", video=kind == "video")
+
+    audio_root = project / "public" / "audio" / "scenes"
+    audio_ids = list(segment_ids)
+    opening = lecture.get("opening")
+    opening_voice_id = None
+    if isinstance(opening, dict) and "voice" in opening:
+        voice = opening["voice"]
+        voice_id = voice.get("id") if isinstance(voice, dict) else None
+        if not isinstance(voice_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", voice_id):
+            report.add("error", "timing", 'lecture.json: opening.voice needs an audio file stem in "id"')
+        else:
+            opening_voice_id = voice_id
+            if voice_id not in audio_ids:
+                audio_ids.append(voice_id)
+        if isinstance(voice, dict) and (
+            type(voice.get("at", 0)) not in (int, float) or _num(voice.get("at", 0)) is None
+        ):
+            report.add("error", "timing", "lecture.json: opening.voice.at must be a number of seconds")
+    elif opening is not None and opening is not False and opening is not True and not isinstance(opening, dict):
+        report.add("error", "timing", 'lecture.json: opening must be an object, true, false or null')
+
+    for segment in segments:
+        if not isinstance(segment, dict):
+            continue
+        segment_id = segment.get("id")
+        if isinstance(segment_id, str) and segment_id in segment_ids and "board" in segment:
+            check_board(segment["board"], f"{segment_id}")
+
+    shorts = lecture.get("shorts", [])
+    if not isinstance(shorts, list):
+        report.add("error", "timing", "lecture.json: shorts must be an array")
+        shorts = []
+    known_segments = set(segment_ids)
+    for index, short in enumerate(shorts):
+        if not isinstance(short, dict):
+            report.add("error", "timing", f"lecture.json: shorts[{index}] must be an object")
+            continue
+        short_id = short.get("id")
+        if not isinstance(short_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", short_id):
+            report.add("error", "timing", f"lecture.json: shorts[{index}].id must be a safe identifier")
+        short_segments = short.get("segments")
+        if not isinstance(short_segments, list) or not short_segments:
+            report.add("error", "timing", f"lecture.json: shorts[{index}].segments must be a non-empty array")
+            continue
+        if any(not isinstance(segment_id, str) or segment_id not in known_segments for segment_id in short_segments):
+            report.add("error", "timing", f"lecture.json: shorts[{index}] references a segment not in lecture.json")
+        board_overrides = short.get("board", {})
+        if not isinstance(board_overrides, dict):
+            report.add("error", "assets", f"lecture.json: shorts[{index}].board must be an object")
+            continue
+        for segment_id, items in board_overrides.items():
+            if segment_id not in short_segments:
+                report.add("error", "timing", f"shorts[{index}].board.{segment_id}: segment is not in this Short")
+            check_board(items, f"shorts[{index}].board.{segment_id}")
+
+    presenter = lecture.get("presenter")
+    cast_ref = presenter.get("cast") if isinstance(presenter, dict) else None
+    if not isinstance(cast_ref, str) or not cast_ref:
+        report.add("warn", "assets", "lecture.json: presenter cast unavailable; optional Blender presenter checks skipped")
+    else:
+        assets_checked += 1
+        cast_path = Path(cast_ref)
+        cast_path = (project / cast_path).resolve() if not cast_path.is_absolute() and ".." not in cast_path.parts else None
+        if cast_path is None or not cast_path.is_relative_to(project.resolve()) or not cast_path.is_file():
+            report.add("warn", "assets", f"{cast_ref}: optional presenter cast not found; Blender clips cannot be generated")
+        else:
+            try:
+                cast = json.loads(cast_path.read_text(encoding="utf-8-sig"))
+                model = cast.get("model") if isinstance(cast, dict) else None
+                if isinstance(model, str) and model:
+                    assets_checked += 1
+                    model_path = cast_path.parent / model
+                    if not model_path.is_file():
+                        report.add("warn", "assets", f"{model}: optional fitted presenter model not found beside {cast_ref}")
+            except (OSError, UnicodeError, json.JSONDecodeError):
+                report.add("warn", "assets", f"{cast_ref}: optional presenter cast is unreadable; Blender checks skipped")
+
+    previous_segment_end = None
+    for audio_id in audio_ids:
+        audio = audio_root / f"{audio_id}.mp3"
+        captions = audio_root / f"{audio_id}.captions.json"
+        script = audio_root / f"{audio_id}.txt"
+        if not audio.is_file():
+            report.add("error", "assets", f"{audio.relative_to(project).as_posix()}: required lecture audio not found")
+        else:
+            files.append(audio)
+        if not captions.is_file():
+            report.add("error", "timing", f"{captions.relative_to(project).as_posix()}: required lecture captions not found")
+        else:
+            captions_to_check.append(captions)
+        if not script.is_file():
+            report.add("warn", "pacing", f"{script.relative_to(project).as_posix()}: narration text missing; pacing cannot be checked")
+        else:
+            try:
+                script_text = script.read_text(encoding="utf-8-sig")
+                if audio.is_file():
+                    narration[audio] = script_text
+            except (OSError, UnicodeError) as error:
+                report.add("warn", "pacing", f"{script.relative_to(project).as_posix()}: could not read narration text: {error}")
+
+        entry = timeline_by_id.get(audio_id)
+        if audio_id == opening_voice_id and audio_id not in segment_ids:
+            if captions.is_file() and audio in narration:
+                try:
+                    caption_data = json.loads(captions.read_text(encoding="utf-8-sig"))
+                    if not isinstance(caption_data, list) or any(
+                        not isinstance(caption, dict) or not isinstance(caption.get("text"), str)
+                        for caption in caption_data
+                    ):
+                        raise ValueError("caption words need text")
+                    if _lecture_norm(narration[audio]) != _lecture_norm(
+                        " ".join(caption["text"] for caption in caption_data)
+                    ):
+                        report.add("error", "timing", f"{audio_id}: captions differ from narration text")
+                except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError) as error:
+                    report.add("error", "timing", f"{captions.relative_to(project).as_posix()}: {error}")
+            continue
+        if entry is None:
+            continue
+        start = _num(entry.get("start"))
+        start_frame = entry.get("startFrame")
+        duration = _num(entry.get("dur"))
+        frames = entry.get("frames")
+        if start is None or start < 0 or duration is None or duration <= 0:
+            report.add("error", "timing", f"{audio_id}: timeline start must be nonnegative and dur must be positive")
+            continue
+        if type(start_frame) is not int or start_frame < 0 or type(frames) is not int or frames <= 0:
+            report.add("error", "timing", f"{audio_id}: timeline startFrame and frames must be nonnegative/positive integers")
+            continue
+        if start_frame != round(start * timeline_fps):
+            report.add("error", "timing", f"{audio_id}: startFrame does not match start and timeline fps")
+        if abs(frames - math.ceil(duration * timeline_fps)) > 1:
+            report.add("error", "timing", f"{audio_id}: frames do not match dur and timeline fps")
+        if audio_id in segment_ids:
+            if previous_segment_end is not None and start_frame < previous_segment_end:
+                report.add("error", "timing", f"{audio_id}: timeline overlaps the preceding lecture segment")
+            previous_segment_end = start_frame + frames
+        if audio.is_file():
+            measured = get_audio_duration(str(audio))
+            if measured is None:
+                report.add("error", "timing", f"{audio_id}.mp3: ffprobe could not read narration duration")
+            else:
+                if abs(duration - measured) > 1 / timeline_fps:
+                    report.add("error", "timing", f"{audio_id}: timeline duration differs from narration audio")
+                if abs(frames - math.ceil(measured * timeline_fps)) > 1:
+                    report.add("error", "timing", f"{audio_id}: timeline frames differ from narration audio")
+
+        words = entry.get("words")
+        if not isinstance(words, list):
+            report.add("error", "timing", f"{audio_id}: timeline words must be an array")
+            continue
+        if not captions.is_file():
+            continue
+        try:
+            caption_data = json.loads(captions.read_text(encoding="utf-8-sig"))
+            if not isinstance(caption_data, list):
+                raise ValueError("expected an array of caption words")
+            expected_words = []
+            caption_text = []
+            for caption in caption_data:
+                if not isinstance(caption, dict) or not isinstance(caption.get("text"), str):
+                    raise ValueError("caption words need text, startMs and endMs")
+                start_ms, end_ms = caption.get("startMs"), caption.get("endMs")
+                if type(start_ms) not in (int, float) or type(end_ms) not in (int, float) or not math.isfinite(start_ms) or not math.isfinite(end_ms):
+                    raise ValueError("caption startMs and endMs must be finite numbers")
+                if start_ms < 0 or end_ms < start_ms:
+                    raise ValueError("caption times must be nonnegative and ordered")
+                caption_text.append(caption["text"])
+                for word in _lecture_norm(caption["text"]):
+                    expected_words.append({
+                        "w": word,
+                        "f": start_frame + round(start_ms * timeline_fps / 1000),
+                        "e": start_frame + round(end_ms * timeline_fps / 1000),
+                    })
+            if words != expected_words:
+                report.add("error", "timing", f"{audio_id}: timeline words differ from captions; rerun tools/lecture.py timeline")
+            script_text = narration.get(audio)
+            if script_text is not None and _lecture_norm(script_text) != _lecture_norm(" ".join(caption_text)):
+                report.add("error", "timing", f"{audio_id}: captions differ from narration text")
+        except (OSError, UnicodeError, json.JSONDecodeError, TypeError, ValueError) as error:
+            report.add("error", "timing", f"{captions.relative_to(project).as_posix()}: {error}")
+
+    if opening_voice_id:
+        opening_timeline = timeline.get("opening")
+        voice_timeline = opening_timeline.get("voice") if isinstance(opening_timeline, dict) else None
+        if not isinstance(voice_timeline, dict) or voice_timeline.get("id") != opening_voice_id:
+            report.add("error", "timing", "timeline.json: opening voice does not match lecture.json")
+        else:
+            voice_at = _num(voice_timeline.get("at"))
+            voice_start = voice_timeline.get("startFrame")
+            voice_dur = _num(voice_timeline.get("dur"))
+            voice_frames = voice_timeline.get("frames")
+            source_voice = opening["voice"]
+            configured_at = _num(source_voice.get("at")) if "at" in source_voice else None
+            if configured_at is not None and voice_at != configured_at:
+                report.add("error", "timing", "timeline.json: opening voice start does not match lecture.json")
+            if (voice_at is None or voice_at < 0 or type(voice_start) is not int or voice_start < 0
+                    or type(voice_frames) is not int or voice_frames <= 0):
+                report.add("error", "timing", "timeline.json: opening voice needs valid at, startFrame and frames")
+            elif voice_start != round(voice_at * timeline_fps):
+                report.add("error", "timing", "timeline.json: opening voice startFrame does not match its start")
+            voice_audio = audio_root / f"{opening_voice_id}.mp3"
+            measured_voice = get_audio_duration(str(voice_audio)) if voice_audio.is_file() else None
+            if voice_audio.is_file() and measured_voice is None:
+                report.add("error", "timing", "timeline.json: ffprobe could not read opening voice duration")
+            elif measured_voice is not None:
+                if voice_dur is None or voice_dur <= 0 or abs(voice_dur - measured_voice) > 1 / timeline_fps:
+                    report.add("error", "timing", "timeline.json: opening voice duration differs from narration audio")
+                if type(voice_frames) is int and abs(voice_frames - math.ceil(measured_voice * timeline_fps)) > 1:
+                    report.add("error", "timing", "timeline.json: opening voice frames differ from narration audio")
+                first_segment = timeline_by_id.get(segment_ids[0]) if segment_ids else None
+                first_start = _num(first_segment.get("start")) if isinstance(first_segment, dict) else None
+                if voice_at is not None and first_start is not None and voice_at + measured_voice > first_start - 0.2:
+                    report.add("error", "timing", "timeline.json: opening voice does not finish before the first segment")
+
+    timeline_videos = timeline.get("videos", {})
+    if not isinstance(timeline_videos, dict):
+        report.add("error", "timing", "timeline.json: videos must be an object")
+        timeline_videos = {}
+    for ref in sorted(expected_videos):
+        path = _lecture_public_path(project, ref)
+        if path is None or not path.is_file():
+            continue
+        video_frames = timeline_videos.get(ref)
+        if type(video_frames) is not int or video_frames <= 0:
+            report.add("error", "timing", f"{ref}: referenced pane video is missing a positive timeline.videos entry")
+            continue
+        duration = media_durations.get(path)
+        if duration is not None and math.floor(duration * timeline_fps) != video_frames:
+            report.add("error", "timing", f"{ref}: timeline video frames differ from the referenced clip duration")
+
+    timing_files = [path for path in [timeline_path, *captions_to_check] if path.is_file()]
+    for ref in sorted(expected_videos):
+        video_path = _lecture_public_path(project, ref)
+        if video_path is None or not video_path.is_file():
+            continue
+        events_path = video_path.with_suffix(".events.json")
+        if events_path.is_file():
+            timing_files.append(events_path)
+            duration = media_durations.get(video_path)
+            if duration is not None:
+                try:
+                    events = json.loads(events_path.read_text(encoding="utf-8-sig"))
+                    if isinstance(events, list):
+                        for event in events:
+                            at = _num(event.get("at")) if isinstance(event, dict) else None
+                            if at is not None and at > duration + 0.1:
+                                report.add("error", "timing", f"{events_path.relative_to(project).as_posix()}: event at {at:g}s exceeds the clip duration")
+                except (OSError, UnicodeError, json.JSONDecodeError):
+                    pass
+    check_standalone_timings(timing_files, files, project, report)
+    report.data["lecture_segments_checked"] = len(segment_ids)
+    report.data["scenes_timed"] = sum(1 for segment_id in segment_ids if segment_id in timeline_by_id)
+    report.data["audio_files_checked"] = len(set(files))
+    report.data["assets_checked"] = assets_checked
+    return sorted(set(files)), narration
 
 
 def _ts_object_end(source: str, opening: int) -> int | None:
@@ -1652,9 +2060,13 @@ Examples:
     timed, files = [], []
     standalone = False
     howto = False
+    lecture = False
     try:
         if not project.is_dir():
             report.add("error", "assets", f"{project}: project directory not found")
+        elif not args.config and is_lecture_project(project):
+            lecture = True
+            files, narration = load_lecture_project(project, report)
         elif (project / "scenes.json").is_file() and not args.config:
             audio_dir, timed, narration = load_scenes_json(project, report)
             files = scene_audio_files(audio_dir, timed)
@@ -1679,8 +2091,8 @@ Examples:
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         report.add("error", "assets", f"Could not load project: {error}")
 
-    names = {p: p.relative_to(project).as_posix() if standalone or howto else p.name for p in files}
-    if not howto:
+    names = {p: p.relative_to(project).as_posix() if standalone or howto or lecture else p.name for p in files}
+    if not howto and not lecture:
         check_timing(timed, report)
     check_pacing(files, narration, report, names)
 

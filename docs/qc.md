@@ -47,6 +47,25 @@ Node.js and the toolkit's Playwright installation are available. It uses the com
 unless `--composition` is supplied. This pre-render check does not replace the final-render review: the
 `complete` pipeline gate still requires `artifacts/render_review.json` for the exact loudnorm master.
 
+### Lecture projects
+
+`qc.py --project` recognizes a lecture by `lecture.json`. It checks that its segment IDs and order match
+`timeline.json`, narration MP3s and caption files exist, caption words agree with both the timeline and
+`.txt` scripts, frame times and durations agree with the audio, and pane `image`/`video` paths resolve under
+`public/`. Missing narration text is a pacing warning. The presenter cast and fitted model are optional for
+the Remotion board render, so unavailable Blender files are warnings; `tools/lecture.py check` remains the
+separate check for generated presenter clips and joins. `--layout` does not inspect lecture compositions.
+
+When a lecture pane references a rendered video, QC also checks its `timeline.json` frame entry. If the clip
+has an adjacent `.events.json` sidecar, event timestamps are checked against the clip duration. This supports
+an optional Manim clip without installing or running Manim; it does not generate clips or judge their visuals.
+Manim is also an optional `offline_clip` in a gated scene plan, with its source and file recorded in the
+asset manifest when that gate requires one. The complete gate remains independent and requires the final
+render review record bound to the exact loudnorm master.
+
+Motion Canvas has no checked-in renderer, template, or project-aware QC path. Treat it as an optional external
+source of clips, not as a toolkit integration verified by these checks.
+
 **`--render` also watches the picture** (a few seconds even for a 4-minute render; `--skip-frames` to
 skip):
 - **Still stretches:** more than 3s (`--max-still`) where nothing on screen changes. The comparison is per

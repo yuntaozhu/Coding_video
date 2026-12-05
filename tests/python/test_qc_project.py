@@ -1,4 +1,5 @@
 import json
+import math
 import shutil
 import subprocess
 import sys
@@ -280,3 +281,177 @@ class HowtoProjectTest(unittest.TestCase):
         errors = [f["message"] for f in report["findings"] if f["level"] == "error"]
         self.assertTrue(any("episode scene has no timing entry" in message for message in errors), errors)
         self.assertTrue(any("captions differ from src/timing.json" in message for message in errors), errors)
+
+
+@unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"), "needs FFmpeg")
+class LectureProjectTest(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.project = Path(directory.name)
+        audio_dir = self.project / "public" / "audio" / "scenes"
+        audio_dir.mkdir(parents=True)
+        self.audio = audio_dir / "01_intro.mp3"
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
+             "-t", "2", "-q:a", "9", str(self.audio)],
+            check=True,
+            capture_output=True,
+        )
+        self.audio_duration = float(subprocess.check_output(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(self.audio)],
+            text=True,
+        ).strip())
+        self.captions = [
+            {"text": "Hello", "startMs": 100, "endMs": 400},
+            {"text": " world.", "startMs": 450, "endMs": 800},
+        ]
+        self.audio.with_suffix(".txt").write_text("Hello world.", encoding="utf-8")
+        self.audio.with_suffix(".captions.json").write_text(json.dumps(self.captions), encoding="utf-8")
+        self.video = self.project / "public" / "manim" / "diagram.mp4"
+        self.video.parent.mkdir(parents=True)
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=black:s=64x36:r=30",
+             "-t", "1.5", "-pix_fmt", "yuv420p", str(self.video)],
+            check=True,
+            capture_output=True,
+        )
+        self.video_duration = float(subprocess.check_output(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(self.video)],
+            text=True,
+        ).strip())
+        (self.video.with_suffix(".events.json")).write_text('[{"at":0.5,"what":"hit"}]', encoding="utf-8")
+        cast = self.project / "cast"
+        cast.mkdir()
+        (cast / "presenter.json").write_text(json.dumps({"model": "not-fitted.blend"}), encoding="utf-8")
+        self.lecture = self.project / "lecture.json"
+        self.lecture_data = {
+            "title": "Lecture",
+            "presenter": {"cast": "cast/presenter.json"},
+            "segments": [{
+                "id": "01_intro",
+                "heading": "Hello",
+                "board": [{"at": "Hello", "pane": {"x": 0, "y": 0, "w": 64, "h": 36,
+                                                     "title": "Diagram", "video": "manim/diagram.mp4",
+                                                     "out": "world"}}],
+            }],
+        }
+        self.write_lecture()
+        self.timeline = self.project / "timeline.json"
+        self.timeline_data = {
+            "fps": 30,
+            "segments": [{
+                "id": "01_intro",
+                "start": 0,
+                "startFrame": 0,
+                "dur": round(self.audio_duration, 3),
+                "frames": math.ceil(self.audio_duration * 30),
+                "words": [
+                    {"w": "hello", "f": 3, "e": 12},
+                    {"w": "world", "f": 14, "e": 24},
+                ],
+            }],
+            "end": round(self.audio_duration + 1.2, 3),
+            "totalFrames": round((self.audio_duration + 1.2) * 30),
+            "videos": {"manim/diagram.mp4": math.floor(self.video_duration * 30)},
+        }
+        self.write_timeline()
+
+    def write_lecture(self):
+        self.lecture.write_text(json.dumps(self.lecture_data), encoding="utf-8")
+
+    def write_timeline(self):
+        self.timeline.write_text(json.dumps(self.timeline_data), encoding="utf-8")
+
+    def check(self):
+        result = subprocess.run(
+            [sys.executable, str(TOOL), "--project", str(self.project), "--json", "--skip-loudness"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+        )
+        return result.returncode, json.loads(result.stdout)
+
+    def test_checks_lecture_timeline_captions_and_referenced_clip_events(self):
+        code, report = self.check()
+        self.assertEqual(code, 0, report["findings"])
+        self.assertEqual(report["template_type"], "lecture")
+        self.assertEqual(report["lecture_segments_checked"], 1)
+        self.assertEqual(report["scenes_timed"], 1)
+        self.assertEqual(report["audio_files_checked"], 1)
+        self.assertTrue(any("optional fitted presenter model" in f["message"] for f in report["findings"]
+                            if f["level"] == "warn"), report["findings"])
+
+    def test_rejects_stale_timeline_words_and_missing_pane_media(self):
+        self.timeline_data["segments"][0]["words"][0]["w"] = "stale"
+        self.write_timeline()
+        self.video.unlink()
+        code, report = self.check()
+        self.assertEqual(code, 1)
+        errors = [f["message"] for f in report["findings"] if f["level"] == "error"]
+        self.assertTrue(any("timeline words differ from captions" in message for message in errors), errors)
+        self.assertTrue(any("referenced by 01_intro pane video" in message for message in errors), errors)
+
+    def test_checks_manims_optional_event_sidecar_against_clip_duration(self):
+        (self.video.with_suffix(".events.json")).write_text('[{"at":9,"what":"late hit"}]', encoding="utf-8")
+        code, report = self.check()
+        self.assertEqual(code, 1)
+        errors = [f["message"] for f in report["findings"] if f["level"] == "error"]
+        self.assertTrue(any("event at 9s exceeds the clip duration" in message for message in errors), errors)
+
+    def test_checks_opening_voice_assets_and_timeline_metadata(self):
+        opening_audio = self.audio.parent / "00_hook.mp3"
+        subprocess.run(
+            ["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono",
+             "-t", "1", "-q:a", "9", str(opening_audio)],
+            check=True,
+            capture_output=True,
+        )
+        opening_duration = float(subprocess.check_output(
+            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(opening_audio)],
+            text=True,
+        ).strip())
+        opening_audio.with_suffix(".txt").write_text("Welcome.", encoding="utf-8")
+        opening_audio.with_suffix(".captions.json").write_text(
+            '[{"text":"Welcome.","startMs":100,"endMs":700}]',
+            encoding="utf-8",
+        )
+        self.lecture_data["opening"] = {"voice": {"id": "00_hook", "at": 1}}
+        self.write_lecture()
+        segment = self.timeline_data["segments"][0]
+        segment.update({"start": 9.5, "startFrame": 285, "words": [
+            {"w": "hello", "f": 288, "e": 297},
+            {"w": "world", "f": 299, "e": 309},
+        ]})
+        self.timeline_data.update({
+            "roomFrames": 270,
+            "end": round(9.5 + self.audio_duration + 1.2, 3),
+            "totalFrames": round((9.5 + self.audio_duration + 1.2) * 30),
+            "opening": {"fadeFrom": 28, "fadeFrames": 21, "voice": {
+                "id": "00_hook", "at": 1, "startFrame": 30,
+                "dur": round(opening_duration, 3), "frames": math.ceil(opening_duration * 30),
+            }},
+        })
+        self.write_timeline()
+        code, report = self.check()
+        self.assertEqual(code, 0, report["findings"])
+        self.assertEqual(report["audio_files_checked"], 2)
+
+    def test_requires_segment_audio_and_captions_and_matches_script_text(self):
+        audio_bytes = self.audio.read_bytes()
+        captions_bytes = self.audio.with_suffix(".captions.json").read_bytes()
+        self.audio.unlink()
+        self.audio.with_suffix(".captions.json").unlink()
+        code, report = self.check()
+        self.assertEqual(code, 1)
+        errors = [f["message"] for f in report["findings"] if f["level"] == "error"]
+        self.assertTrue(any("required lecture audio not found" in message for message in errors), errors)
+        self.assertTrue(any("required lecture captions not found" in message for message in errors), errors)
+
+        self.audio.write_bytes(audio_bytes)
+        self.audio.with_suffix(".captions.json").write_bytes(captions_bytes)
+        self.audio.with_suffix(".txt").write_text("Goodbye world.", encoding="utf-8")
+        code, report = self.check()
+        self.assertEqual(code, 1)
+        errors = [f["message"] for f in report["findings"] if f["level"] == "error"]
+        self.assertTrue(any("captions differ from narration text" in message for message in errors), errors)
