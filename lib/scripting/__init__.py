@@ -1,4 +1,4 @@
-"""Hierarchical screenplay scaffolding (Dramatron-inspired)."""
+"""Hierarchical screenplay scaffolding (Dramatron-inspired) + teaching helpers."""
 
 from .dramatron import (
     LEVELS,
@@ -15,6 +15,7 @@ from .dramatron import (
     parse_motion_shot_sections,
     merge_shots_from_motion,
     story_film_readiness,
+    suggest_next_steps,
     validate_fountain_text,
     export_engine_stubs,
     export_remotion_tsx,
@@ -29,6 +30,14 @@ from .dramatron import (
     merge_shots_with_existing,
     export_shot_artifacts,
     export_toolkit_artifacts,
+)
+from .teaching import (
+    parse_vo_sections,
+    build_teaching_scene_plan,
+    export_audio_from_sections,
+    export_manim_stubs,
+    export_teaching_motion,
+    teaching_next_steps,
 )
 
 __all__ = [
@@ -46,6 +55,7 @@ __all__ = [
     "parse_motion_shot_sections",
     "merge_shots_from_motion",
     "story_film_readiness",
+    "suggest_next_steps",
     "validate_fountain_text",
     "export_engine_stubs",
     "export_remotion_tsx",
@@ -60,4 +70,10 @@ __all__ = [
     "merge_shots_with_existing",
     "export_shot_artifacts",
     "export_toolkit_artifacts",
+    "parse_vo_sections",
+    "build_teaching_scene_plan",
+    "export_audio_from_sections",
+    "export_manim_stubs",
+    "export_teaching_motion",
+    "teaching_next_steps",
 ]

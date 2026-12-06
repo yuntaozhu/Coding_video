@@ -210,7 +210,9 @@ def story_film_readiness(project: Path) -> dict[str, Any]:
         text = motion.read_text(encoding="utf-8")
         sections = parse_motion_shot_sections(text)
         has_table = bool(re.search(r"\|\s*t\s*\(s\)\s*\|", text, re.I))
-        stub_hits = sum(1 for m in _STUB_MARKERS if m.lower() in text.lower())
+        # Prefer shot_list stub status; MOTION Duration_s: TBD alone is not a craft stub
+        craft_markers = ("stub: refine", "until directed", "screen direction TBD")
+        stub_hits = sum(1 for m in craft_markers if m.lower() in text.lower())
         checks["motion"] = {
             "ok": bool(sections),
             "sections": len(sections),
@@ -309,6 +311,150 @@ def story_film_readiness(project: Path) -> dict[str, Any]:
         "warnings": warnings,
         "checks": checks,
     }
+
+
+def suggest_next_steps(project: Path) -> dict[str, Any]:
+    """Ordered next actions for story-film from current disk state."""
+    steps: list[dict[str, str]] = []
+    proj = project.as_posix()
+
+    def add(cmd: str, why: str) -> None:
+        steps.append({"cmd": cmd, "why": why})
+
+    story = load_story(project)
+    if story is None:
+        add(
+            f'uv run tools/dramatron_scaffold.py init --project {proj} --logline "…"',
+            "No story.json yet",
+        )
+        return {"steps": steps, "ready": story_film_readiness(project)}
+
+    status = story_status(story)
+    if not status["complete"]:
+        nxt = status["next_level"]
+        hints = {
+            "title": f'uv run tools/dramatron_scaffold.py set --project {proj} --title "…"',
+            "characters": (
+                f'uv run tools/dramatron_scaffold.py set-character --project {proj} '
+                f'--name "…" --description "…"'
+            ),
+            "scenes": (
+                f'uv run tools/dramatron_scaffold.py add-scene --project {proj} '
+                f'--place "…" --plot Beginning --beat "…"'
+            ),
+            "places": (
+                f'uv run tools/dramatron_scaffold.py set-place --project {proj} '
+                f'--name "…" --description "…"'
+            ),
+            "dialogs": (
+                f'uv run tools/dramatron_scaffold.py set-dialog --project {proj} '
+                f'--scene 1 --text "…"'
+            ),
+            "logline": (
+                f'uv run tools/dramatron_scaffold.py set --project {proj} --logline "…"'
+            ),
+        }
+        add(hints.get(nxt, f"Fill Dramatron level: {nxt}"), f"Hierarchy next={nxt}")
+        return {"steps": steps, "ready": story_film_readiness(project)}
+
+    if not (project / "pipeline.yaml").is_file():
+        add(
+            f"uv run tools/init_pipeline.py --project {proj} --def story-film",
+            "No pipeline.yaml for story-film gates",
+        )
+
+    need_export = not (project / "MOTION.md").is_file() or not (
+        project / "artifacts" / "scene_plan.json"
+    ).is_file()
+    if need_export or not (project / "artifacts" / "dramatron" / "shot_list.json").is_file():
+        add(
+            f"uv run tools/dramatron_scaffold.py export --project {proj} "
+            f"--voiceover --motion --scene-plan",
+            "Missing MOTION / scene_plan / shot_list export",
+        )
+        return {"steps": steps, "ready": story_film_readiness(project)}
+
+    ready = story_film_readiness(project)
+    shot_check = (ready.get("checks") or {}).get("shot_list") or {}
+    stub_ids = shot_check.get("stub_shot_ids") or []
+    undecided = shot_check.get("undecided_engine_ids") or []
+
+    if stub_ids:
+        sid = stub_ids[0]
+        add(
+            f'uv run tools/dramatron_scaffold.py set-shot --project {proj} '
+            f'--shot {sid} --size "…" --move "…" --dur 8 --purpose "…"',
+            f"Seal craft on {sid} (and remaining stubs)",
+        )
+
+    if undecided:
+        sid = undecided[0]
+        add(
+            f"uv run tools/dramatron_scaffold.py set-engine --project {proj} "
+            f"--shot {sid} --engine blender",
+            f"Narrow engine_hint for {sid} (and remaining undecided)",
+        )
+
+    if not (project / "artifacts" / "engines" / "HANDOFF.md").is_file():
+        add(
+            f"uv run tools/dramatron_scaffold.py engines --project {proj}",
+            "Generate Blender/Remotion/handdrawn handoff stubs",
+        )
+
+    audio = ready.get("checks", {}).get("audio_scenes") or {}
+    if not audio.get("ok"):
+        add(
+            f"uv run tools/dramatron_scaffold.py audio-scenes --project {proj}",
+            "Write public/audio/scenes/sN.txt for TTS",
+        )
+    else:
+        scenes_dir = project / "public" / "audio" / "scenes"
+        has_vo = False
+        if scenes_dir.is_dir():
+            has_vo = any(
+                p.suffix.lower() in (".mp3", ".wav", ".m4a") and re.fullmatch(r"s\d+", p.stem, re.I)
+                for p in scenes_dir.iterdir()
+            )
+        if not has_vo:
+            add(
+                f"uv run tools/copy_lint.py {proj}/public/audio/scenes/*.txt && "
+                f"uv run tools/voiceover.py --scene-dir {proj}/public/audio/scenes --json",
+                "Generate per-scene VO (sN.mp3)",
+            )
+        else:
+            plan_path = project / "artifacts" / "scene_plan.json"
+            deferred = True
+            if plan_path.is_file():
+                try:
+                    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+                    scenes = plan.get("scenes") or []
+                    deferred = any(
+                        isinstance(s, dict) and s.get("exclude_from_vo_sync", True) for s in scenes
+                    )
+                except json.JSONDecodeError:
+                    deferred = True
+            if deferred:
+                add(
+                    f"uv run tools/dramatron_scaffold.py sync-vo --project {proj}",
+                    "Apply measured VO durations into scene_plan",
+                )
+
+    if stub_ids or undecided:
+        add(
+            f"uv run tools/dramatron_scaffold.py ready --project {proj}",
+            "Re-check after directing / engine choices",
+        )
+    else:
+        add(
+            f"uv run tools/pipeline_gate.py --project {proj} --stage compose",
+            "Compose gate when picture stubs + VO path are in place",
+        )
+        add(
+            "Picture: blender-skills-bridge / remotion-bridge / handdrawn-bridge per HANDOFF.md",
+            "Render plates, then qc.py --render --loudnorm and pipeline_gate --stage complete",
+        )
+
+    return {"steps": steps, "ready": ready}
 
 
 def story_status(story: DramatronStory) -> dict[str, Any]:

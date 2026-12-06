@@ -129,7 +129,7 @@ def main() -> int:
         if args.pipeline_def == "story-film" and not pj.get("require_dramatron"):
             pj["require_dramatron"] = True
             changed = True
-        if args.pipeline_def == "story-film" and not pj.get("brand"):
+        if args.pipeline_def in ("story-film", "teaching-explainer") and not pj.get("brand"):
             pj["brand"] = "default"
             changed = True
         if changed:
@@ -147,11 +147,28 @@ def main() -> int:
         if args.pipeline_def == "story-film":
             pj["require_dramatron"] = True
             pj["brand"] = "default"
+        if args.pipeline_def == "teaching-explainer":
+            pj["brand"] = "default"
         pj_path.write_text(json.dumps(pj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"wrote {pj_path}")
 
     scene_plan = artifacts / "scene_plan.json"
     if not scene_plan.exists():
+        if args.pipeline_def == "teaching-explainer":
+            notes = (
+                "Empty until teaching_scaffold from-vo. Author VOICEOVER-SCRIPT.md with "
+                "## sections, then: uv run tools/teaching_scaffold.py from-vo --project <path>."
+            )
+        elif args.pipeline_def == "story-film":
+            notes = (
+                "Empty until dramatron_scaffold export. Run: "
+                "uv run tools/dramatron_scaffold.py next --project <path>."
+            )
+        else:
+            notes = (
+                "Fill scenes before compose. Each needs shot_intent and visual_mode "
+                "(code_motion | generated_plate | hybrid | live_action | static_graphic)."
+            )
         stub = {
             "version": "1.0",
             "style_playbook": args.playbook,
@@ -165,10 +182,7 @@ def main() -> int:
             "render_runtime": args.runtime,
             "require_visual_mode": args.runtime == "remotion",
             "scenes": [],
-            "notes": (
-                "Fill scenes before compose. Each needs shot_intent and visual_mode "
-                "(code_motion | generated_plate | hybrid | live_action | static_graphic)."
-            ),
+            "notes": notes,
         }
         scene_plan.write_text(json.dumps(stub, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"wrote {scene_plan} (empty scenes — fill before compose)")
@@ -194,8 +208,17 @@ def main() -> int:
     else:
         print(f"warn: playbook {args.playbook} not found under styles/")
 
-    print("next: write MOTION.md / fill scene_plan, then:")
-    print(f"  uv run tools/pipeline_gate.py --project {project.as_posix()} --stage compose")
+    proj = project.as_posix()
+    if args.pipeline_def == "teaching-explainer":
+        print("next: author VOICEOVER-SCRIPT.md with ## sections, then:")
+        print(f"  uv run tools/teaching_scaffold.py from-vo --project {proj}")
+        print(f"  uv run tools/teaching_scaffold.py next --project {proj}")
+    elif args.pipeline_def == "story-film":
+        print("next: hierarchical story scaffold, then:")
+        print(f"  uv run tools/dramatron_scaffold.py next --project {proj}")
+    else:
+        print("next: write MOTION.md / fill scene_plan, then:")
+        print(f"  uv run tools/pipeline_gate.py --project {proj} --stage compose")
     return 0
 
 

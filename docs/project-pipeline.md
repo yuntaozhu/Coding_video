@@ -65,7 +65,14 @@ uv run tools/dramatron_scaffold.py sync-vo --project projects/<name>
 uv run tools/pipeline_gate.py --project projects/<name> --stage compose
 ```
 
-Teaching / Manim lessons (not feature film): `--def teaching-explainer` + `teaching-video-bridge`.
+Teaching / Manim lessons (not feature film):
+
+```bash
+uv run tools/init_pipeline.py --project projects/<name> --def teaching-explainer
+# VOICEOVER-SCRIPT.md with ## sections, then:
+uv run tools/teaching_scaffold.py from-vo --project projects/<name>
+uv run tools/teaching_scaffold.py next --project projects/<name>
+```
 
 `story-film` sets `require_dramatron: true`. Compose fails without a complete Dramatron
 hierarchy, `MOTION.md` (## SH-…), `shot_list.json`, and `scene_plan.json`. Stub shot

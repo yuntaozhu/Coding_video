@@ -20,12 +20,17 @@ Lane **1 — Generate** for **lesson / concept explainers** (not feature charact
 
 ## Default order
 
-1. Brief + word budget (`docs/timing.md`) → `VOICEOVER-SCRIPT.md` / Dramatron only if narrative-led.
-2. `design.md` + `init_pipeline --def teaching-explainer` (or `clean-explainer` / `whiteboard-explainer` / `teacher-explainer`).
-3. Diagrams: write Manim with `manim` skill → `uv run tools/manim_render.py … --out public/manim/…`.
-4. Voice: toolkit `voiceover.py` (not a second TTS stack unless asked).
-5. Captions / assemble via toolkit tools or Remotion; finish `qc.py --render --fix`.
-6. Gates: `pipeline_gate` compose → complete.
+1. Brief + word budget (`docs/timing.md`) → `VOICEOVER-SCRIPT.md` with `##` beat sections.
+2. `uv run tools/init_pipeline.py --project projects/<name> --def teaching-explainer`
+3. `uv run tools/teaching_scaffold.py from-vo --project projects/<name>`
+   → `scene_plan.json`, `MOTION.md`, `public/audio/scenes/sN.txt`, `public/manim/teaching_stubs.py`
+4. `uv run tools/teaching_scaffold.py next --project projects/<name>` (or `dramatron_scaffold.py next --teaching`)
+5. Diagrams: edit Manim stubs / `manim` skill → `uv run tools/manim_render.py render … --out public/manim/…`
+6. Voice: `copy_lint` + toolkit `voiceover.py --scene-dir public/audio/scenes`
+7. Captions / assemble via toolkit tools or Remotion; `qc.py --render --fix`
+8. Gates: `pipeline_gate` compose → complete
+
+Narrative character films use `story-film` + `dramatron-bridge` instead.
 
 ## Install
 

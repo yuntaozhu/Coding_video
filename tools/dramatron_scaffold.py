@@ -29,6 +29,7 @@ each level: logline → title → characters → scenes → places → dialogs.
     uv run tools/dramatron_scaffold.py list-shots --project projects/my-film
     uv run tools/dramatron_scaffold.py audio-scenes --project projects/my-film
     uv run tools/dramatron_scaffold.py sync-vo --project projects/my-film
+    uv run tools/dramatron_scaffold.py next --project projects/my-film
     uv run tools/dramatron_scaffold.py ready --project projects/my-film
     uv run tools/dramatron_scaffold.py validate --project projects/my-film
 
@@ -538,6 +539,60 @@ def cmd_sync_vo(args: argparse.Namespace) -> int:
     return 0 if report["measured"] > 0 else 1
 
 
+def cmd_next(args: argparse.Namespace) -> int:
+    """Print ordered next commands for this story-film project."""
+    from lib.scripting.dramatron import suggest_next_steps
+    from lib.scripting.teaching import teaching_next_steps
+
+    project = _project(args.project)
+    # Teaching lane: route when template/pipeline says so and no Dramatron story
+    pj = {}
+    pj_path = project / "project.json"
+    if pj_path.is_file():
+        try:
+            pj = json.loads(pj_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError:
+            pj = {}
+    pipe_name = ""
+    pipe_path = project / "pipeline.yaml"
+    if pipe_path.is_file():
+        for line in pipe_path.read_text(encoding="utf-8").splitlines():
+            if line.startswith("name:"):
+                pipe_name = line.split(":", 1)[1].strip()
+                break
+    is_teaching = (
+        pj.get("template") == "teaching-explainer"
+        or pipe_name == "teaching-explainer"
+        or (
+            not (project / "artifacts" / "dramatron" / "story.json").is_file()
+            and (project / "VOICEOVER-SCRIPT.md").is_file()
+            and args.teaching
+        )
+    )
+    if is_teaching and not (project / "artifacts" / "dramatron" / "story.json").is_file():
+        report = {"steps": teaching_next_steps(project)["steps"], "ready": {"ok": True}}
+    else:
+        report = suggest_next_steps(project)
+    if args.json:
+        # Avoid dumping full ready tree unless asked
+        payload = {
+            "project": str(project),
+            "steps": report["steps"],
+            "ready_ok": (report.get("ready") or {}).get("ok"),
+            "ready_errors": (report.get("ready") or {}).get("errors"),
+            "ready_warnings": (report.get("ready") or {}).get("warnings"),
+        }
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
+        return 0 if report["steps"] else 0
+    print(f"Next for {project}")
+    for i, step in enumerate(report["steps"], 1):
+        print(f"{i}. {step['why']}")
+        print(f"   {step['cmd']}")
+    if not report["steps"]:
+        print("  (nothing queued)")
+    return 0
+
+
 def cmd_ready(args: argparse.Namespace) -> int:
     """Story-film pre-compose readiness (hierarchy + MOTION + scene_plan + fountain)."""
     from lib.scripting.dramatron import story_film_readiness
@@ -770,6 +825,19 @@ def main() -> int:
     p_svo.add_argument("--json", action="store_true")
     p_svo.add_argument("--default-dur", type=float, default=8.0)
     p_svo.set_defaults(func=cmd_sync_vo)
+
+    p_next = sub.add_parser(
+        "next",
+        help="Suggest ordered next commands from project disk state",
+    )
+    p_next.add_argument("--project", required=True)
+    p_next.add_argument("--json", action="store_true")
+    p_next.add_argument(
+        "--teaching",
+        action="store_true",
+        help="Prefer teaching-explainer next steps when no Dramatron story",
+    )
+    p_next.set_defaults(func=cmd_next)
 
     p_ready = sub.add_parser(
         "ready",

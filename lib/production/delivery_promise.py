@@ -95,6 +95,7 @@ _REAL_MOTION_TYPES = frozenset(
         "blender",
         "footage",
         "story_beat",  # Dramatron / story-film intentional motion shots
+        "teaching_beat",  # Manim / teaching-explainer diagram beats
     }
 )
 

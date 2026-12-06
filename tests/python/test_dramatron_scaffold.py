@@ -327,6 +327,12 @@ class DramatronScaffoldTests(unittest.TestCase):
                 )
             )
 
+            nxt = self._run("next", "--project", str(project), "--json")
+            self.assertEqual(nxt.returncode, 0, nxt.stderr)
+            nxt_payload = json.loads(nxt.stdout)
+            self.assertGreaterEqual(len(nxt_payload["steps"]), 1)
+            self.assertTrue(nxt_payload["steps"][0]["cmd"])
+
             # Re-export must preserve directing craft (dur may already be VO-synced)
             before = json.loads(
                 (project / "artifacts" / "dramatron" / "shot_list.json").read_text(

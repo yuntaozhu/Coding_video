@@ -820,14 +820,24 @@
     },
     "dramatron_scaffold": {
       "path": "tools/dramatron_scaffold.py",
-      "description": "Dramatron hierarchical scaffold; export PLAN/Fountain/MOTION/scene_plan; engines; audio-scenes for voiceover; list-shots; story-film gate; no hosted LLM",
-      "usage": "uv run tools/dramatron_scaffold.py audio-scenes --project projects/my-film",
+      "description": "Dramatron hierarchical scaffold; export/engines/audio-scenes/sync-vo/next/ready; story-film gate; no hosted LLM",
+      "usage": "uv run tools/dramatron_scaffold.py next --project projects/my-film",
       "status": "beta",
       "category": "project",
       "created": "2026-12-05",
       "updated": "2026-12-05",
       "upstream": "https://github.com/google-deepmind/dramatron",
       "pipeline_def": "story-film"
+    },
+    "teaching_scaffold": {
+      "path": "tools/teaching_scaffold.py",
+      "description": "Teaching explainer scaffold: VOICEOVER ## sections → scene_plan, MOTION, audio scenes, Manim ToolkitScene stubs",
+      "usage": "uv run tools/teaching_scaffold.py from-vo --project projects/my-lesson",
+      "status": "beta",
+      "category": "project",
+      "created": "2026-12-06",
+      "updated": "2026-12-06",
+      "pipeline_def": "teaching-explainer"
     },
     "motion_to_scene_plan": {
       "path": "tools/motion_to_scene_plan.py",

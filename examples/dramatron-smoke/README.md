@@ -43,6 +43,7 @@ uv run tools/dramatron_scaffold.py set-shot --project examples/dramatron-smoke \
   --shot SH-001 --size "CU, 40mm" --move "slow push-in" --dur 7.5 --purpose "…"
 uv run tools/dramatron_scaffold.py list-shots --project examples/dramatron-smoke
 uv run tools/dramatron_scaffold.py audio-scenes --project examples/dramatron-smoke
+uv run tools/dramatron_scaffold.py next --project examples/dramatron-smoke
 # Remotion TSX / handdrawn / storyboard_prompts under artifacts/engines/
 # VO: copy_lint scenes, then voiceover.py --scene-dir …/public/audio/scenes
 uv run tools/motion_to_scene_plan.py --project examples/dramatron-smoke \

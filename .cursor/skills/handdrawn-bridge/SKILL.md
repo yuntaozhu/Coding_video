@@ -24,10 +24,11 @@ On this checkout: `.agents/skills/anidoodle` and `.agents/skills/story-to-handdr
 ## Production loop (film / animation)
 
 1. Script spine via `dramatron-bridge` / `screenwriting-bridge` (logline hierarchy → `PLAN.md` / Fountain).
-2. Lock visual style in `design.md` (palette, line weight, cast silhouettes).
-3. Generate illustrated beats / loops with `story-to-handdrawn-video` or `anidoodle`.
-4. Place stills/clips in `projects/<name>/public/`; compose in Remotion or HyperFrames.
-5. Voice via toolkit `voiceover.py`; music via toolkit tools; `qc.py --render --fix`.
+2. After directing: `set-engine --shot SH-00N --engine handdrawn` → `engines` writes `handdrawn_shots.md`.
+3. Lock visual style in `design.md` (palette, line weight, cast silhouettes).
+4. Generate illustrated beats / loops with `story-to-handdrawn-video` or `anidoodle` (`storyboard_prompts.md`).
+5. Place stills/clips in `projects/<name>/public/`; compose in Remotion or HyperFrames.
+6. Voice via toolkit `voiceover.py` (`audio-scenes` → `sync-vo`); `qc.py --render --fix`.
 
 ## Do not
 

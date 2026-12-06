@@ -210,8 +210,8 @@ Which template would you like to use?
 > refine with `directing-bridge` / `shot-director` / `set-shot`,
 > `engines` + `audio-scenes` → `voiceover.py` → `sync-vo`. Picture via
 > `blender-skills-bridge` / `handdrawn-bridge` / `remotion-bridge`. Teaching
-> explainers: `--def teaching-explainer` + `teaching-video-bridge`. See
-> `examples/dramatron-smoke`.
+> explainers: `--def teaching-explainer` + `teaching_scaffold.py from-vo` +
+> `teaching-video-bridge`. See `examples/dramatron-smoke` for story-film.
 
 **Brand Selection:**
 
