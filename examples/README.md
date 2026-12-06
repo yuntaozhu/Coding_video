@@ -18,6 +18,7 @@ Curated showcase projects demonstrating toolkit capabilities.
 | blender-ident | Blender shot spec (studio set) | | Opening and closing idents from an SVG logo: the mark alone on a dark stage, and the same move on a keycap, with the sounds on the hit and the last frame checked against the flat mark. 16:9 and 9:16 from one spec. Needs Blender. | Intermediate |
 | manim-ident | Manim scene file | | Two idents drawn from a brand's `mark.svg`: `/video` typed and folded into the mark, and script to voice to picture to video as one chain of morphs. Sound placed from the scene, all CC0. Needs Manim (optional, experimental). | Intermediate |
 | manim-diagram | Manim scene file | | 19s architecture diagram that builds on the narration's words, opaque or transparent for a Remotion scene. Ships the script and word timings, no audio. Needs Manim (optional, experimental). | Beginner |
+| manim-lecture | Manim + lecture + Remotion | | A short no-LaTeX Manim diagram rendered as an opaque MP4 pane in the lecture template, with its timing and media checked by the existing lecture QC path. Needs Manim (optional). | Beginner |
 | terminal-session | Remotion (custom) + `TerminalSession` | | 28s agent CLI session (setting up Modal) with every line kind: prompt, streamed prose, tool calls, permission prompt, question picker, todos, spinner, diff, zoom and highlight. Four compositions: Claude Code, Codex and shell skins, and 9:16. No narration; all assets committed. | Beginner |
 | agent-video-comparison | `video_job.py` + concept-explainer-short | [AsharibAli](https://github.com/AsharibAli) | One cycling brief planned by Claude Code, Codex and OpenCode, each plan rendered through the same video job settings. Ships the brief, the three specs and the measurements; the renders play from the links in its README. | Beginner |
 | agent-comparison-manim | Manim + moviepy, whole working sessions | | One brief for a Manim explainer given to Codex, Claude Code and OpenCode (Kimi K3), each making the whole video in a working session. Ships the brief, the results and what each agent found wrong in the toolkit; the renders play from the links in its README. | Intermediate |
@@ -61,6 +62,9 @@ uv run build.py         # produces out.mp4 in the example directory
 ```
 
 These are fully self-contained references for the moviepy skill. Read the `build.py` and `README.md` in each.
+
+**Manim in lecture** (`manim-lecture`) is a recipe using the assets in `templates/lecture`; follow its README to
+render the optional clip, add it to `lecture.json`, and run the lecture timeline and QC.
 
 ## Adding Demo Assets
 

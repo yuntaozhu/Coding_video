@@ -2308,6 +2308,13 @@
       "stack": "manim",
       "complexity": "beginner",
       "created": "2026-11-23"
+    },
+    "manim-lecture": {
+      "path": "examples/manim-lecture/",
+      "description": "Optional no-LaTeX Manim clip used as a video pane in the lecture template; narration cues time the pane and lecture QC checks the clip through the existing timeline",
+      "stack": "manim+lecture+remotion",
+      "complexity": "beginner",
+      "created": "2026-12-05"
     }
   },
   "config": {
