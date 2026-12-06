@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -250,6 +251,54 @@ def validate_asset_manifest(
         elif require_approval:
             errors.append(f"assets[{i}] approval is pending")
 
+        if "generation" in a:
+            generation = a["generation"]
+            prefix = f"assets[{i}].generation"
+            if not isinstance(generation, dict):
+                errors.append(f"{prefix} must be an object")
+            else:
+                for field in ("provider", "gateway", "model", "operation", "prompt", "job_id"):
+                    if not isinstance(generation.get(field), str) or not generation[field].strip():
+                        errors.append(f"{prefix}.{field} must be a non-empty string")
+                if generation.get("operation") not in {"text-to-image", "image-to-image"}:
+                    errors.append(f"{prefix}.operation must be text-to-image or image-to-image")
+                if not isinstance(generation.get("parameters"), dict):
+                    errors.append(f"{prefix}.parameters must be an object")
+                digest = generation.get("sha256")
+                if (
+                    not isinstance(digest, str)
+                    or len(digest) != 64
+                    or any(char not in "0123456789abcdef" for char in digest)
+                ):
+                    errors.append(f"{prefix}.sha256 must be a lowercase SHA-256 digest")
+                if generation.get("rights_review_status") not in {"unreviewed", "reviewed"}:
+                    errors.append(f"{prefix}.rights_review_status must be unreviewed or reviewed")
+                usage = generation.get("usage")
+                if not isinstance(usage, dict):
+                    errors.append(f"{prefix}.usage must be an object")
+                else:
+                    for field in ("estimated_cost_usd", "actual_cost_usd", "currency"):
+                        if field not in usage:
+                            errors.append(f"{prefix}.usage.{field} is required")
+                    estimated = usage.get("estimated_cost_usd")
+                    actual = usage.get("actual_cost_usd")
+                    if (
+                        isinstance(estimated, bool)
+                        or not isinstance(estimated, (int, float))
+                        or not math.isfinite(float(estimated))
+                        or estimated < 0
+                    ):
+                        errors.append(f"{prefix}.usage.estimated_cost_usd must be non-negative")
+                    if actual is not None and (
+                        isinstance(actual, bool)
+                        or not isinstance(actual, (int, float))
+                        or not math.isfinite(float(actual))
+                        or actual < 0
+                    ):
+                        errors.append(f"{prefix}.usage.actual_cost_usd must be null or non-negative")
+                    if usage.get("currency") != "USD":
+                        errors.append(f"{prefix}.usage.currency must be USD")
+
         if project is not None:
             rel = (
                 a["path"]
@@ -271,6 +320,16 @@ def validate_asset_manifest(
                         errors.append(
                             f"assets[{i}].status must be present when the local file exists"
                         )
+                    generation = a.get("generation")
+                    digest = generation.get("sha256") if isinstance(generation, dict) else None
+                    if (
+                        full.is_file()
+                        and isinstance(digest, str)
+                        and len(digest) == 64
+                        and not any(char not in "0123456789abcdef" for char in digest)
+                        and sha256_file(full) != digest
+                    ):
+                        errors.append(f"assets[{i}].generation.sha256 does not match the local file")
     return errors
 
 

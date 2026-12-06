@@ -117,6 +117,15 @@ the `session` routes and what each needs from them, each with its demo link from
 
 The rest of this file is the job route, then the individual tools.
 
+### Optional image provider
+
+For one cloud image generation or edit, use the local CLI described in
+`docs/media-provider-images.md`. It uses MuAPI, requires a configured per-job
+USD ceiling, and asks for typed user approval before quote data is sent and
+before generation is submitted. The generated file is only an asset candidate
+until its manifest approval passes the existing project gates. This is separate
+from the unattended `video_job.py` flow.
+
 ## Where the toolkit is
 
 Every command below runs **from the toolkit root**. Find it, in this order:

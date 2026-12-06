@@ -158,6 +158,7 @@ Read the file before using a tool in its row. Each holds the commands, the choic
 | `qc.py` (project, `--render`, `--layout`, loudness), sound effects on generated movement | `docs/qc.md` |
 | Burned captions, SRT and VTT | `docs/captions.md` |
 | Cloud GPU setup, FLUX.2 or Ideogram 4, image editing, upscaling, watermark removal | `docs/image-tools.md` |
+| Optional MuAPI image generation and editing with Cursor approval and provenance | `docs/media-provider-images.md` |
 | Music, choosing a take, ducking, stock sound effects | `docs/music-and-sound.md` |
 | Cut-downs to 9:16 or 1:1, highlights, redub, NotebookLM branding | `docs/repurposing.md` |
 | Talking heads (SoulX is the default, SadTalker when Modal is unavailable) | `docs/soulx.md`, `docs/sadtalker.md` |
