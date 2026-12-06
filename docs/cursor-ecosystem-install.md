@@ -13,8 +13,10 @@ Install the actual skills/apps into `.agents/skills/` (gitignored) or a sibling 
 | 1 | storytelling-methods | Installed |
 | 1 | Story-Film (suite + screenplay + bibles + shots) | Installed |
 | 1 | cinematic-skills (`shot-director`, `still-to-film`) | Installed |
+| 1 | DirectorSKILL (`cinematic-director`, 20 style lenses) | Installed |
+| 1 | ai-film-skills `director-agent` (sparse) | Installed |
 | 1 | `ai-storyboard-generator` (Beatra for frames) | Installed |
-| 1 | `directing-bridge` / `teaching-video-bridge` | Installed (toolkit bridges) |
+| 1 | `directing-bridge` / `director-lens-bridge` / `teaching-video-bridge` | Installed (toolkit bridges) |
 | 1 | manim-skills + `video-production` | Installed |
 | 1 | how-to-make-script / formato | Installed |
 | 1 | anidoodle / story-to-handdrawn / blender packs | Installed |
@@ -59,6 +61,9 @@ npx skills add UnderleveledBuilder/awesome-story-skills -y --agent cursor
 npx skills add https://github.com/badgids/Story-Film-Skills.git --skill story-film-suite --skill write-screenplay --skill revise-screenplay --skill write-story --skill beat-sheet --skill character-bible --skill world-bible --skill visual-bible --skill shot-design --skill storyboard-prompts --skill shooting-script --skill director-book --skill continuity-check --skill adapt-screenplay --skill story-architecture -y --agent cursor
 git clone --depth 1 https://github.com/AustinZ21/cinematic-skills.git scratch/cinematic-skills
 # copy scratch/cinematic-skills/skills/* → .agents/skills/
+git clone --depth 1 https://github.com/wuwangzhang1216/DirectorSKILL.git scratch/DirectorSKILL
+# copy → .agents/skills/cinematic-director/
+# optional sparse: 62656456/ai-film-skills skills/director-agent → .agents/skills/director-agent/
 npx skills add beatra-ai/ai-storyboard-generator-skill -y --agent cursor
 npx skills add iart-ai/manim-skills -y --agent cursor
 npx skills add speechlab0210/video-production-skill -y --agent cursor
@@ -66,7 +71,7 @@ git clone --depth 1 https://github.com/XucroYuri/how-to-make-script.git .agents/
 npx skills add Vincentwei1021/video-shotcraft -y --agent cursor
 npx skills add gnipbao/story-to-handdrawn-video -y --agent cursor
 npx skills add alexgreensh/anidoodle -y --agent cursor
-# 3D: blender-skills-bridge · teaching: teaching-video-bridge · directing: directing-bridge
+# 3D: blender-skills-bridge · teaching: teaching-video-bridge · directing: directing-bridge · lenses: director-lens-bridge
 
 # Lane 2: Cloud MCP (default)
 # openmotion.url = https://motion.open-design.ai/mcp

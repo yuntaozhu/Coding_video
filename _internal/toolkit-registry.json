@@ -28,6 +28,28 @@
       "created": "2026-12-04",
       "updated": "2026-12-05"
     },
+    "director-lens-bridge": {
+      "path": ".cursor/skills/director-lens-bridge/",
+      "description": "Optional named-director method lenses via cinematic-director (Spielberg…Coen); one lens per scene; pairs with directing-bridge / dramatron next",
+      "status": "beta",
+      "upstream": "https://github.com/wuwangzhang1216/DirectorSKILL",
+      "created": "2026-12-06",
+      "updated": "2026-12-06"
+    },
+    "directing-bridge": {
+      "path": ".cursor/skills/directing-bridge/",
+      "description": "Shot language + storyboard handoff after screenplay: optional director lens, shot-director, Story-Film packs, engines",
+      "status": "beta",
+      "created": "2026-12-05",
+      "updated": "2026-12-06"
+    },
+    "screenwriting-bridge": {
+      "path": ".cursor/skills/screenwriting-bridge/",
+      "description": "Film/animation script lane: Dramatron → craft → optional director lens → directing → picture engines",
+      "status": "beta",
+      "created": "2026-12-05",
+      "updated": "2026-12-06"
+    },
     "video-design": {
       "path": ".claude/skills/video-design/",
       "description": "Visual design for videos: colour fields by act (two or three, ordered by lightness), one data accent, five type steps, two-line titles, chart and layout rules; a design.md handoff any design source can fill; a contact-sheet critique with a weighted score and caps",
@@ -820,12 +842,12 @@
     },
     "dramatron_scaffold": {
       "path": "tools/dramatron_scaffold.py",
-      "description": "Dramatron hierarchical scaffold; export/engines/audio-scenes/sync-vo/next/ready; story-film gate; no hosted LLM",
+      "description": "Dramatron hierarchical scaffold; export/engines/audio-scenes/sync-vo/next/ready; optional director-lens hint; story-film gate; no hosted LLM",
       "usage": "uv run tools/dramatron_scaffold.py next --project projects/my-film",
       "status": "beta",
       "category": "project",
       "created": "2026-12-05",
-      "updated": "2026-12-05",
+      "updated": "2026-12-06",
       "upstream": "https://github.com/google-deepmind/dramatron",
       "pipeline_def": "story-film"
     },

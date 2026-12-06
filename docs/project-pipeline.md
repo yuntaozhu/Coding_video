@@ -54,6 +54,7 @@ uv run tools/dramatron_scaffold.py init --project projects/<name> --logline "…
 # fill hierarchy, then:
 uv run tools/dramatron_scaffold.py export --project projects/<name> \
   --voiceover --motion --scene-plan
+# optional: director-lens-bridge (one style lens) + directing-bridge / shot-director
 # refine SHOT_LIST / MOTION / scene_plan, then:
 uv run tools/dramatron_scaffold.py ready --project projects/<name>
 uv run tools/dramatron_scaffold.py engines --project projects/<name>

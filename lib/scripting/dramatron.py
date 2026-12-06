@@ -379,6 +379,15 @@ def suggest_next_steps(project: Path) -> dict[str, Any]:
     stub_ids = shot_check.get("stub_shot_ids") or []
     undecided = shot_check.get("undecided_engine_ids") or []
 
+    lens_path = project / "artifacts" / "engines" / "DIRECTOR_LENS.md"
+    if stub_ids and not lens_path.is_file():
+        add(
+            "Optional: director-lens-bridge — pick ONE style lens "
+            "(e.g. hitchcock / wong_kar_wai / kubrick), write "
+            f"{proj}/artifacts/engines/DIRECTOR_LENS.md, then refine stubs",
+            "No DIRECTOR_LENS.md yet; method overlay before sealing shot craft",
+        )
+
     if stub_ids:
         sid = stub_ids[0]
         add(
@@ -1297,8 +1306,8 @@ def export_remotion_tsx(
                     "      }}",
                     "    >",
                     "      <div style={{ maxWidth: 1100, textAlign: \"center\" }}>",
-                    f"        <div style={{ fontSize: 28, opacity: 0.55, marginBottom: 16 }}>{sid}</div>",
-                    f"        <div style={{ fontSize: 48, lineHeight: 1.2 }}>{intent or 'Shot intent'}</div>",
+                    f"        <div style={{{{ fontSize: 28, opacity: 0.55, marginBottom: 16 }}}}>{sid}</div>",
+                    f"        <div style={{{{ fontSize: 48, lineHeight: 1.2 }}}}>{intent or 'Shot intent'}</div>",
                     (
                         f'        <div style={{{{ fontSize: 24, marginTop: 28, opacity: 0.8 }}}}>{on_screen}</div>'
                         if on_screen

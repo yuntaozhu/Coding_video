@@ -7,6 +7,7 @@ Tested on Blender 5.3.
 from __future__ import annotations
 
 import math
+import os
 
 import bmesh
 import bpy
@@ -309,7 +310,12 @@ def unit_y_limb(name, r, m, parent, loc):
 
 
 def cycles_gpu():
-    """Turn on the first GPU backend this machine has (Metal, OptiX, CUDA, HIP, oneAPI). Returns its name or None."""
+    """Turn on the first GPU backend this machine has (Metal, OptiX, CUDA, HIP, oneAPI). Returns its name or None.
+
+    Set CYCLES_DEVICE=CPU to skip GPU (Windows VRAM / shared-host OOM, or a bad driver).
+    """
+    if os.environ.get("CYCLES_DEVICE", "").strip().upper() == "CPU":
+        return None
     try:
         prefs = bpy.context.preferences.addons["cycles"].preferences
     except KeyError:
@@ -343,7 +349,11 @@ def setup_render(fps, res, engine="eevee", exposure=-0.9, look="AgX - Punchy", s
         if backend:
             sc.cycles.device = "GPU"
         print("cycles device:", backend or "CPU (no GPU backend found: correct, only slower)")
-        sc.cycles.samples, sc.cycles.use_denoising = max(samples, 64), True
+        # Default floor: GPU 64 / CPU 16. An explicit lower "samples" in the spec is kept for drafts.
+        sample_floor = 16 if backend is None else 64
+        sc.cycles.samples = samples if samples < sample_floor else max(samples, sample_floor)
+        sc.cycles.use_denoising = True
+        print(f"cycles samples: {sc.cycles.samples}")
     else:
         names = bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys()
         sc.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in names else "BLENDER_EEVEE"

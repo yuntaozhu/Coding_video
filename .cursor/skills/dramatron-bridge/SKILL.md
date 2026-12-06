@@ -59,7 +59,8 @@ Artifacts: `artifacts/dramatron/`, `artifacts/engines/`, `public/audio/scenes/sN
 5. Expand each unique **place**; `set-place`.
 6. Write **dialog** per scene (visual-first for animation); `set-dialog`. Pair with `sw-dialogue` / `write-screenplay`.
 7. `export --motion --scene-plan` (or `shots --motion --scene-plan`) → `copy_lint` →
-   `ready` → `directing-bridge` refine stubs → `engines` / `set-shot` →
+   `ready` → optional `director-lens-bridge` (one style lens) → `directing-bridge`
+   refine stubs → `engines` / `set-shot` →
    `audio-scenes` → toolkit `voiceover.py --scene-dir public/audio/scenes` →
    Blender / handdrawn / Remotion → `pipeline_gate` (`require_dramatron` on story-film).
 

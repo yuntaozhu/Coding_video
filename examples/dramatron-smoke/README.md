@@ -30,6 +30,10 @@ Then open:
 - `pipeline.yaml` (after `init_pipeline --def story-film`)
 
 Refine shots with `.cursor/skills/directing-bridge` / `shot-director`. After editing
+Optional directing polish after export: `director-lens-bridge` (one style lens from
+`cinematic-director`, e.g. `wong_kar_wai` / `kubrick`) then `directing-bridge` /
+`shot-director`. Methods only — do not copy real-film shots.
+
 `MOTION.md` Duration_s / Purpose fields:
 
 ```bash

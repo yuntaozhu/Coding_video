@@ -153,7 +153,11 @@ def checks() -> list[dict]:
         "how-to-make-script",
         "whatif",
         "shot-director",
+        "cinematic-director",
+        "director-agent",
         "ai-storyboard-generator",
+        "ozu-screenplay-style",
+        "sw-truby-anatomy",
         "manim",
         "video-production",
         "anime-style",
@@ -339,6 +343,20 @@ def checks() -> list[dict]:
         "toolkit:directing-bridge",
         ok=(ROOT / ".cursor" / "skills" / "directing-bridge" / "SKILL.md").is_file(),
         detail="shot-director / storyboard handoff after screenplay",
+        lane="1",
+        required=False,
+    )
+    add(
+        "toolkit:director-lens-bridge",
+        ok=(ROOT / ".cursor" / "skills" / "director-lens-bridge" / "SKILL.md").is_file(),
+        detail="optional cinematic-director style lenses (methods only)",
+        lane="1",
+        required=False,
+    )
+    add(
+        "toolkit:screenwriting-bridge",
+        ok=(ROOT / ".cursor" / "skills" / "screenwriting-bridge" / "SKILL.md").is_file(),
+        detail="Dramatron → craft → directing/lens → picture engines",
         lane="1",
         required=False,
     )
