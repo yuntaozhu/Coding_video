@@ -13,23 +13,24 @@ for Ireland in the Telling (2026-11), written so another series can copy it.
 | In the hub | What |
 |------------|------|
 | `CLAUDE.md` | start here: what the series is, the rules, the pipeline, what's where |
-| `series.json` | the state: channel, people, stages, characters, episodes, approvals, open questions, sessions |
-| `series.py` | `status` (a one-screen dashboard), `check` (files on disk against the state), `stage`, `approve`, `log` |
+| `series.json` | optional manually maintained state: channel, people, stages, characters, episodes, approvals, open questions, sessions |
 | `BIBLE.md` | the series bible (below) |
 | `characters/<id>/` | a character's description, the artist's originals in `art/` (never edited), derived files in `work/` |
 | `sets/`, `props/` | the shared library |
 | `episodes/<id>/` | the script, the brief, review notes |
 | `DECISIONS.md` | what was decided, when and by whom |
 
-Change state only through the script, and start every session with `status`. A fresh session then knows
-where everything stands in one command.
+This hub layout is a manual convention; the toolkit does not currently provide a `series.py` command or
+automatically synchronize hub assets into episode projects. Record decisions and approvals in the hub, then
+stage each reused file in the episode project before composition. Start each session by checking the hub's
+state and files.
 
 ## Approvals stay with people
 
 Some decisions are people's: approving the bible, a character, an episode brief, the final cut, and making a
-video public. The state records each one with who gave it and when, and the script refuses to move an episode
-into a stage whose approval is missing (animation waits for approved characters, release waits for the final
-cut). Record an approval only when the person has said it in words. Uploads stay private for review.
+video public. Record each approval with who gave it and when, and only after the person has said it in words.
+The series hub does not enforce these lifecycle decisions; the pipeline gate enforces only per-asset approval
+records in an episode's asset manifest. Uploads stay private for review.
 
 ## The series bible
 
@@ -49,6 +50,13 @@ The channel art is a good first draft of the bible: it already chose a palette, 
 Characters and places recur, so make each once, get it approved, and reuse it; per episode, make only what
 that story needs (a ship, a flood, a landing). Each episode then costs less than the one before. With Blender,
 the library is the cast JSON (`kits/<name>/cast/`), sets and imported props; see `docs/blender.md`.
+
+For each staged episode asset, add an entry to `artifacts/asset_manifest.json`. Set `path` to the file inside
+the episode project and `source_reference` to its hub/library origin. Record `source`, `license`,
+`license_status`, `status`, and `approval` per `schemas/artifacts/asset_manifest.schema.json`. Use
+`license: "unknown"` and `license_status: "unverified"` when rights have not been checked. The pipeline checks
+the declaration, local file, and approval state; it does not resolve hub paths or verify license terms or
+third-party authorization.
 
 ## Per episode
 

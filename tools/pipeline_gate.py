@@ -357,12 +357,32 @@ def check_project(project: Path, stage: str) -> tuple[list[str], list[str], dict
                 "(named asset pack / require_asset_manifest)"
             )
         else:
-            am_errors = validate_asset_manifest(_load_json(am_path), project)
+            manifest = _load_json(am_path)
+            am_errors = validate_asset_manifest(
+                manifest, project, require_approval=True
+            )
             for e in am_errors:
                 errors.append(f"asset_manifest: {e}")
+            assets = manifest.get("assets", []) if isinstance(manifest, dict) else []
+            if not isinstance(assets, list):
+                assets = []
+            unverified_licenses = sum(
+                1
+                for asset in assets
+                if isinstance(asset, dict)
+                and asset.get("license_status") == "unverified"
+            )
+            if unverified_licenses:
+                warnings.append(
+                    f"asset_manifest: {unverified_licenses} license declaration(s) "
+                    "are unverified; this gate checks declarations and local files, not rights"
+                )
             report["checks"]["asset_manifest"] = {
                 "path": str(am_path),
                 "ok": not am_errors,
+                "asset_count": len(assets),
+                "unverified_license_count": unverified_licenses,
+                "rights_verified_by_gate": False,
             }
 
     # --- scene_plan ---

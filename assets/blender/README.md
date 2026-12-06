@@ -5,6 +5,10 @@ uv run tools/blender_render.py library
 uv run tools/blender_render.py library --json
 ```
 
+库中的角色卡和预设是制作描述，不是单个下载模型的来源或授权记录。把模型、贴图或 HDRI 放入项目时，
+请在 `artifacts/asset_manifest.json` 记录项目内路径、来源、声明的许可和审批状态；具体格式见
+`schemas/artifacts/asset_manifest.schema.json`。流水线只检查这些声明和本地文件，不会核实许可条款或第三方授权。
+
 ## 1. 人物库 (`assets/blender/cast/`，67)
 
 按 blender-skills 的 `character-archetypes` 分类：日常角色（学生/导师/家长/祖父母/医生/设计师/工程师/画家/厨师/歌手）+ 现代职业/创作/运动/科技原型（创业者/研究员/播客主播/升学顾问/校长/程序员/高中生/体育生/独立音乐人/摄影导演/赛博跑者/智者长老/机甲驾驶员 `mecha_pilot_kai`/甜点师 `chef_pastry_mimi`/游戏主播 `gamer_streamer_k`/建筑师 `architect_lin`/植物生态学家 `botanist_ye`/雕塑家 `sculptor_chen`/珠宝设计师 `jeweler_su`/特效师 `vfx_artist_lei`）+ 职业原型（侦探/牛仔/士兵/农夫/护士/水手/宇航员/小骑士/小巫师/海盗/科幻舰长 `scifi_captain_xing`）+ 奇幻与二次元（精灵/矮人/吸血鬼/僵尸/外星人/机器人/忍者/超级英雄/武士/小丑/大法师 `wizard_archmage_mo`/二次元偶像 `anime_idol_miku`，用 hex 皮肤色描绘种族）。

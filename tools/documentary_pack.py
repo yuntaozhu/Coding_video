@@ -122,10 +122,13 @@ def cmd_assets(project: Path, apply: bool) -> int:
                 "path": f"public/props/{filename}",
                 "role": "still",
                 "scene_ids": [f"s{i+1}"],
-                "source": "needed",
+                "source": "unknown",
+                "license": "unknown",
+                "license_status": "unverified",
                 "prompt": f"Documentary still for beat: {cue}. Period atmosphere, no modern UI, no logos.",
                 "search_terms": cue.replace("_", " "),
                 "status": "needed",
+                "approval": {"status": "pending"},
             }
         )
     manifest = {
@@ -151,6 +154,7 @@ def cmd_status(project: Path) -> int:
     )
 
     errors: list[str] = []
+    warnings: list[str] = []
     rb = project / "artifacts" / "research_brief.json"
     am = project / "artifacts" / "asset_manifest.json"
     if not rb.exists():
@@ -160,9 +164,22 @@ def cmd_status(project: Path) -> int:
     if not am.exists():
         errors.append("missing asset_manifest.json")
     else:
-        errors.extend(
-            validate_asset_manifest(json.loads(am.read_text(encoding="utf-8")), project)
-        )
+        manifest = json.loads(am.read_text(encoding="utf-8"))
+        errors.extend(validate_asset_manifest(manifest, project))
+        assets = manifest.get("assets", []) if isinstance(manifest, dict) else []
+        if not isinstance(assets, list):
+            assets = []
+        for i, asset in enumerate(assets):
+            if not isinstance(asset, dict):
+                continue
+            if asset.get("license_status") == "unverified":
+                warnings.append(
+                    f"asset {asset.get('id', i)} license declaration is unverified; "
+                    "this check does not verify rights"
+                )
+            approval = asset.get("approval", {})
+            if isinstance(approval, dict) and approval.get("status") == "pending":
+                warnings.append(f"asset {asset.get('id', i)} approval is pending")
     audio = project / "public" / "audio"
     has_vo = False
     vo_files: list[Path] = []
@@ -184,8 +201,13 @@ def cmd_status(project: Path) -> int:
             )
     for e in errors:
         print(f"  FAIL: {e}")
+    for warning in warnings:
+        print(f"  WARN: {warning}")
     if not errors:
-        print("  OK — research, assets, audio, and captions look ready")
+        if warnings:
+            print("  OK — local files and declarations are structurally ready; review warnings")
+        else:
+            print("  OK — research, assets, audio, and captions look ready")
     return 0 if not errors else 1
 
 

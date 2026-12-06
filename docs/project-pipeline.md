@@ -35,7 +35,10 @@ Three/R3F → `remotion_3d`; Babylon → `babylon_3d`; Pixi → `pixi_2d`; Rapie
 Tone offline WAV: `examples/tone-offline`. Routing: `.cursor/skills/render-layers/SKILL.md`. Doctor: `uv run tools/render_engines_doctor.py`.
 
 Documentary stills (`--def documentary-stills`) also require
-`artifacts/research_brief.json` and `artifacts/asset_manifest.json` before compose.
+`artifacts/research_brief.json` and `artifacts/asset_manifest.json` before compose. Each manifest entry records
+source, a declared license and its verification state, local file status, and approval; the compose gate requires
+approval to be `approved` or `not_required` with a reason. The gate checks declarations and local files only.
+It does not verify license terms or third-party rights; unverified license declarations remain warnings.
 Whiteboard explainers: `--def whiteboard-explainer`. Reference write-up:
 `docs/reference-cases/youtube-documentary-and-whiteboard.md`.
 
@@ -50,7 +53,7 @@ research → script → motion_md → assets → voice → clips → compose →
 | research | notes, source PDF/links | Facts checked |
 | script | `VOICEOVER-SCRIPT.md`, `PLAN.md` | `copy_lint` clean; word budget OK |
 | motion_md | `MOTION.md`, `artifacts/scene_plan.json` | Beats + VO sync; Remotion Studio short loop; tag `visual_mode` (`code_motion` / `generated_plate` / `hybrid`) |
-| assets | `public/sets/`, `public/props/` | Ideogram/PDF/stock present; `brands/<brand>/` exists |
+| assets | `public/sets/`, `public/props/`, `artifacts/asset_manifest.json` | Local files match manifest; provenance declarations recorded; approval stated |
 | voice | `public/audio/*.mp3` | Duration measured; drives scene lengths |
 | clips | Blender/Manim/LTX under `public/` | `check` / contact sheet OK |
 | compose | Locked runtime output | `pipeline_gate --stage compose` |
@@ -77,6 +80,7 @@ Compose fails when:
 6. Scene span vs measured VO drifts by more than 1.5s
 7. Remotion picture source (`remotion/src`, `src`, or `lib`) calls `Date.now()`, `performance.now()`, `Math.random()`, `useFrame(`, or `random(null)` (`tools/frame_purity.py`)
 8. A scene tagged `look: sim_bake` has neither `artifacts/sim.json` nor an image sequence in `artifacts/sim_frames/` or `public/sim/`
+9. A required asset manifest has missing or empty local files, stale file status, incomplete provenance, rejected/pending approval, or an invalid approval record
 
 Complete additionally requires a final contact sheet newer than the render, a loudnorm master, and `artifacts/render_review.json` whose path and SHA-256 match the selected render.
 

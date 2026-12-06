@@ -197,6 +197,64 @@ def _gated_remotion(tmp: str, scene: dict, src: str | None = None) -> Path:
     return proj
 
 
+class AssetManifestGateTests(unittest.TestCase):
+    def test_compose_gate_requires_approval_and_labels_license_scope(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = _gated_remotion(tmp, _scene(1))
+            project_json = json.loads((project / "project.json").read_text(encoding="utf-8"))
+            project_json["require_asset_manifest"] = True
+            (project / "project.json").write_text(json.dumps(project_json), encoding="utf-8")
+            (project / "pipeline.yaml").write_text(
+                "render_runtime: remotion\nrequire_asset_manifest: true\n",
+                encoding="utf-8",
+            )
+            asset = project / "public" / "props" / "still.jpg"
+            asset.parent.mkdir(parents=True)
+            asset.write_bytes(b"fixture")
+            manifest_path = project / "artifacts" / "asset_manifest.json"
+            manifest = {
+                "assets": [
+                    {
+                        "id": "still-1",
+                        "filename": "still.jpg",
+                        "path": "public/props/still.jpg",
+                        "role": "still",
+                        "source": "library",
+                        "source_reference": "series/shared-library/still.jpg",
+                        "license": "unknown",
+                        "license_status": "unverified",
+                        "status": "present",
+                        "approval": {"status": "pending"},
+                    }
+                ]
+            }
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+
+            errors, warnings, report = pipeline_gate.check_project(project, "compose")
+
+            self.assertTrue(any("approval is pending" in error for error in errors))
+            self.assertTrue(
+                any(
+                    "this gate checks declarations and local files, not rights" in warning
+                    for warning in warnings
+                )
+            )
+            check = report["checks"]["asset_manifest"]
+            self.assertFalse(check["ok"])
+            self.assertEqual(check["unverified_license_count"], 1)
+            self.assertFalse(check["rights_verified_by_gate"])
+
+            manifest["assets"][0]["approval"] = {
+                "status": "approved",
+                "by": "editor",
+                "at": "2026-12-06",
+            }
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            errors, _, report = pipeline_gate.check_project(project, "compose")
+            self.assertFalse(any(error.startswith("asset_manifest:") for error in errors))
+            self.assertTrue(report["checks"]["asset_manifest"]["ok"])
+
+
 class RuntimeLockTests(unittest.TestCase):
     def test_optional_editor_runtimes_are_accepted_when_both_locks_match(self):
         for runtime in ("openmotion", "hyperframes"):

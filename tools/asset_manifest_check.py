@@ -12,6 +12,11 @@ import json
 import sys
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from lib.production.validate_artifacts import validate_asset_manifest  # noqa: E402
+
 
 def check(project: Path) -> tuple[list[str], list[str], dict]:
     errors: list[str] = []
@@ -20,20 +25,39 @@ def check(project: Path) -> tuple[list[str], list[str], dict]:
     if not path.exists():
         return ["missing artifacts/asset_manifest.json"], warnings, {}
     data = json.loads(path.read_text(encoding="utf-8"))
-    assets = data.get("assets") or []
-    if not assets:
-        errors.append("asset_manifest.assets is empty")
+    errors.extend(validate_asset_manifest(data, project))
+    assets = data.get("assets", []) if isinstance(data, dict) else []
+    if not isinstance(assets, list):
+        assets = []
     report_assets = []
     for a in assets:
+        if not isinstance(a, dict):
+            continue
         aid = a.get("id")
         filename = a.get("filename") or ""
-        rel = a.get("path") or f"public/props/{filename}"
-        full = project / rel
+        rel = a["path"] if "path" in a else f"public/props/{filename}"
+        if not isinstance(rel, str) or not rel.strip():
+            report_assets.append({**a, "resolved": None, "file_status": "invalid_path"})
+            continue
+        full = (project / rel).resolve()
+        try:
+            full.relative_to(project.resolve())
+        except ValueError:
+            report_assets.append(
+                {**a, "resolved": str(full), "file_status": "outside_project"}
+            )
+            continue
         present = full.is_file() and full.stat().st_size > 0
-        status = "present" if present else "missing"
-        report_assets.append({**a, "resolved": str(full), "status": status})
-        if not present:
-            errors.append(f"missing asset {aid!r}: {rel}")
+        report_assets.append(
+            {**a, "resolved": str(full), "file_status": "present" if present else "missing"}
+        )
+        if a.get("license_status") == "unverified":
+            warnings.append(
+                f"asset {aid!r} license declaration is unverified; this check does not verify rights"
+            )
+        approval = a.get("approval", {})
+        if isinstance(approval, dict) and approval.get("status") == "pending":
+            warnings.append(f"asset {aid!r} approval is pending")
     return errors, warnings, {"assets": report_assets}
 
 
