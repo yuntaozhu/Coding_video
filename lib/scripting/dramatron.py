@@ -382,10 +382,10 @@ def suggest_next_steps(project: Path) -> dict[str, Any]:
     lens_path = project / "artifacts" / "engines" / "DIRECTOR_LENS.md"
     if stub_ids and not lens_path.is_file():
         add(
-            "Optional: director-lens-bridge — pick ONE style lens "
-            "(e.g. hitchcock / wong_kar_wai / kubrick), write "
-            f"{proj}/artifacts/engines/DIRECTOR_LENS.md, then refine stubs",
-            "No DIRECTOR_LENS.md yet; method overlay before sealing shot craft",
+            f"uv run tools/dramatron_scaffold.py set-lens --project {proj} "
+            f"--lens wong_kar_wai",
+            "No DIRECTOR_LENS.md yet — optional method overlay before sealing craft "
+            "(list-lenses for ids; director-lens-bridge)",
         )
 
     if stub_ids:
@@ -1597,6 +1597,30 @@ def export_engine_stubs(
             f"_Undecided engines ({len(undecided)}): {', '.join(undecided)}. "
             "Run `set-engine` before picture spend._",
         ]
+    from lib.scripting.director_lens import load_director_lens
+
+    lens_info = load_director_lens(project)
+    lens_block: list[str] = []
+    if lens_info and lens_info.get("id"):
+        lens_block = [
+            "",
+            "## Director lens",
+            "",
+            f"- Active: `{lens_info['id']}`"
+            + (f" — {lens_info['label']}" if lens_info.get("label") else ""),
+            "- Apply grammar via `director-lens-bridge` + `shot-director` / `set-shot`.",
+            "- Methods only; do not copy real-film shots or plots.",
+            f"- File: `artifacts/engines/DIRECTOR_LENS.md`",
+        ]
+    else:
+        lens_block = [
+            "",
+            "## Director lens",
+            "",
+            "- None set. Optional: "
+            "`dramatron_scaffold.py set-lens --project <path> --lens <id>` "
+            "then `list-lenses`.",
+        ]
     handoff = root / "HANDOFF.md"
     handoff.write_text(
         "\n".join(
@@ -1611,6 +1635,7 @@ def export_engine_stubs(
                 "|------|--------|--------|-------|--------|",
                 *rows,
                 *handoff_extra,
+                *lens_block,
                 "",
                 "## Next",
                 "",

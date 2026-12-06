@@ -39,6 +39,13 @@ from .teaching import (
     export_teaching_motion,
     teaching_next_steps,
 )
+from .director_lens import (
+    LENS_CATALOG,
+    list_lenses,
+    load_director_lens,
+    resolve_lens_id,
+    write_director_lens,
+)
 
 __all__ = [
     "LEVELS",
@@ -76,4 +83,9 @@ __all__ = [
     "export_manim_stubs",
     "export_teaching_motion",
     "teaching_next_steps",
+    "LENS_CATALOG",
+    "list_lenses",
+    "load_director_lens",
+    "resolve_lens_id",
+    "write_director_lens",
 ]

@@ -155,6 +155,7 @@ def checks() -> list[dict]:
         "shot-director",
         "cinematic-director",
         "director-agent",
+        "miyazaki-skill",
         "ai-storyboard-generator",
         "ozu-screenplay-style",
         "sw-truby-anatomy",

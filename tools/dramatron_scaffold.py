@@ -539,6 +539,53 @@ def cmd_sync_vo(args: argparse.Namespace) -> int:
     return 0 if report["measured"] > 0 else 1
 
 
+def cmd_list_lenses(args: argparse.Namespace) -> int:
+    """List DirectorSKILL method lens ids (and whether modules are installed)."""
+    from lib.scripting.director_lens import list_lenses
+
+    rows = list_lenses()
+    if args.json:
+        print(json.dumps({"lenses": rows}, indent=2, ensure_ascii=False))
+        return 0
+    print(f"{'id':18} {'mod':6} label")
+    for r in rows:
+        flag = "yes" if r["installed"] else "no"
+        print(f"{r['id']:18} {flag:6} {r['label']}")
+    missing = sum(1 for r in rows if not r["installed"])
+    if missing:
+        print(
+            f"\n{missing} module file(s) missing — install DirectorSKILL into "
+            ".agents/skills/cinematic-director/ (see director-lens-bridge).",
+            file=sys.stderr,
+        )
+    return 0
+
+
+def cmd_set_lens(args: argparse.Namespace) -> int:
+    """Write artifacts/engines/DIRECTOR_LENS.md for one method lens."""
+    from lib.scripting.director_lens import write_director_lens
+    from lib.scripting.dramatron import DramatronStory, load_story
+
+    project = _project(args.project)
+    try:
+        path = write_director_lens(project, args.lens, note=args.note)
+    except KeyError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(f"Wrote {path}")
+    if not args.no_refresh:
+        story_path = project / "artifacts" / "dramatron" / "story.json"
+        if story_path.is_file():
+            try:
+                story = load_story(project)
+            except Exception:
+                story = DramatronStory(title=project.name, logline="")
+            _refresh_engines(project, story, no_tsx=args.no_tsx)
+        else:
+            print("skip engines refresh (no dramatron story yet)")
+    return 0
+
+
 def cmd_next(args: argparse.Namespace) -> int:
     """Print ordered next commands for this story-film project."""
     from lib.scripting.dramatron import suggest_next_steps
@@ -825,6 +872,35 @@ def main() -> int:
     p_svo.add_argument("--json", action="store_true")
     p_svo.add_argument("--default-dur", type=float, default=8.0)
     p_svo.set_defaults(func=cmd_sync_vo)
+
+    p_list_lens = sub.add_parser(
+        "list-lenses",
+        help="List named-director method lens ids (DirectorSKILL / cinematic-director)",
+    )
+    p_list_lens.add_argument("--json", action="store_true")
+    p_list_lens.set_defaults(func=cmd_list_lenses)
+
+    p_set_lens = sub.add_parser(
+        "set-lens",
+        help="Write artifacts/engines/DIRECTOR_LENS.md (one method lens; aliases OK)",
+    )
+    p_set_lens.add_argument("--project", required=True)
+    p_set_lens.add_argument(
+        "--lens",
+        required=True,
+        help="Lens id or alias (wong_kar_wai / 王家卫 / hitchcock / …)",
+    )
+    p_set_lens.add_argument(
+        "--note",
+        default="high-level method only; original shots for this story",
+    )
+    p_set_lens.add_argument(
+        "--no-refresh",
+        action="store_true",
+        help="Do not regenerate engines HANDOFF after writing the lens",
+    )
+    p_set_lens.add_argument("--no-tsx", action="store_true")
+    p_set_lens.set_defaults(func=cmd_set_lens)
 
     p_next = sub.add_parser(
         "next",

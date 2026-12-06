@@ -32,6 +32,16 @@ If the user names a director with **no** module: say so, name the nearest axis, 
 | Feature shot docs | `director-book`, `shot-design`, `shooting-script` | Story-Film |
 | Pre-shot director plan | `director-agent` (optional) | Treatment / audience plan before storyboard |
 | Script corpora (not lenses) | `ozu-screenplay-style`, `chekhov-dramaturgy`, `sw-american-case-studies` | Writing craft; Ozu = script method corpus |
+| Animation philosophy (optional) | `miyazaki-skill` | [nuwa-skills/miyazaki-skill](https://github.com/nuwa-skills/miyazaki-skill) MIT — craft/worldview, **not** a shot lens |
+
+## Toolkit CLI
+
+```bash
+uv run tools/dramatron_scaffold.py list-lenses
+uv run tools/dramatron_scaffold.py set-lens --project projects/<name> --lens wong_kar_wai
+# aliases: 王家卫 / hitchcock / 希区柯克 / kubrick …
+# writes artifacts/engines/DIRECTOR_LENS.md and refreshes engines HANDOFF
+```
 
 ## Available lenses (ids)
 
@@ -55,15 +65,9 @@ Quick pick by scene job:
 
 1. Story locked → `PLAN.md` / Fountain / Dramatron export ready.
 2. Optional: `director-agent` → short `DIRECTOR_PLAN` (audience, image idea, sound/time) without expanding every shot.
-3. User names a lens (or ask once). Write `artifacts/engines/DIRECTOR_LENS.md`:
-
-```markdown
-# Director lens
-- id: wong_kar_wai
-- source: cinematic-director / references/director_styles/09_wong_kar_wai.md
-- note: high-level method only; original shots for this story
-```
-
+3. User names a lens (or ask once):
+   `uv run tools/dramatron_scaffold.py set-lens --project projects/<name> --lens <id|alias>`
+   → `artifacts/engines/DIRECTOR_LENS.md` (+ HANDOFF refresh when story exists).
 4. `dramatron_scaffold.py shots --motion --scene-plan` (stubs) if not already.
 5. Load cinematic-director + the one style file → override camera grammar for:
    - `shot-director` rewrites
@@ -81,6 +85,10 @@ git clone --depth 1 https://github.com/wuwangzhang1216/DirectorSKILL.git scratch
 
 # optional director-agent (sparse — full ai-film-skills repo is huge):
 # clone sparse skills/director-agent → .agents/skills/director-agent/
+
+# optional animation craft (philosophy, not a cinematic-director lens id):
+# git clone --depth 1 https://github.com/nuwa-skills/miyazaki-skill.git scratch/miyazaki-skill
+# copy → .agents/skills/miyazaki-skill/
 ```
 
 ## Do not

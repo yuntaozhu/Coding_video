@@ -57,8 +57,9 @@ The generated adapter in this repository is for Cursor. No authoritative Antigra
 | [screenwriting-skills](https://github.com/jtydhr88/screenwriting-skills) | check README | Feature craft: three-act, character, dialogue | `screenwriting-bridge` |
 | [Story-Film-Skills](https://github.com/badgids/Story-Film-Skills) | Apache-2.0 | Feature film: story, Fountain, bibles, shots, delivery | `screenwriting-bridge` |
 | [cinematic-skills](https://github.com/AustinZ21/cinematic-skills) | MIT | Generic shot language + still-to-film (`shot-director`) | `directing-bridge` |
-| [DirectorSKILL](https://github.com/wuwangzhang1216/DirectorSKILL) | MIT | 20 named-director **method lenses** (Hitchcock…Coen); not authorized copies | `director-lens-bridge` → `.agents/skills/cinematic-director` |
+| [DirectorSKILL](https://github.com/wuwangzhang1216/DirectorSKILL) | MIT | 20 named-director **method lenses** (Hitchcock…Coen); `set-lens` / `list-lenses` | `director-lens-bridge` → `.agents/skills/cinematic-director` |
 | [ai-film-skills `director-agent`](https://github.com/62656456/ai-film-skills) | Apache-2.0 | Pre-shot director plan / treatment (sparse install only) | `director-lens-bridge` / `directing-bridge` |
+| [miyazaki-skill](https://github.com/nuwa-skills/miyazaki-skill) | MIT | Animation craft / worldview (not a shot lens) | optional via `director-lens-bridge` |
 | [ai-storyboard-generator-skill](https://github.com/beatra-ai/ai-storyboard-generator-skill) | MIT-0 | Script → shot list + key frames (Beatra credits for images) | `directing-bridge` |
 | [how-to-make-script](https://github.com/XucroYuri/how-to-make-script) | check README | Route → generate → self-check screenplay artifacts | `screenwriting-bridge` |
 | [formato-skills](https://github.com/angelocastellani/formato-skills) | check README | Faceless / code-drawn short film formats | `screenwriting-bridge` |

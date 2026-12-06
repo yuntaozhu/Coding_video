@@ -43,12 +43,14 @@ uv run tools/dramatron_scaffold.py set-shot --project projects/<name> \
 uv run tools/dramatron_scaffold.py engines --project projects/<name>
 uv run tools/dramatron_scaffold.py audio-scenes --project projects/<name>
 uv run tools/dramatron_scaffold.py sync-vo --project projects/<name>
+uv run tools/dramatron_scaffold.py list-lenses
+uv run tools/dramatron_scaffold.py set-lens --project projects/<name> --lens wong_kar_wai
 uv run tools/dramatron_scaffold.py next --project projects/<name>
 uv run tools/dramatron_scaffold.py ready --project projects/<name>
 uv run tools/dramatron_scaffold.py validate --project projects/<name>
 ```
 
-Artifacts: `artifacts/dramatron/`, `artifacts/engines/`, `public/audio/scenes/sN.txt`. Teaching lane: `--def teaching-explainer`.
+Artifacts: `artifacts/dramatron/`, `artifacts/engines/` (incl. optional `DIRECTOR_LENS.md`), `public/audio/scenes/sN.txt`. Teaching lane: `--def teaching-explainer`.
 
 ## Agent loop
 

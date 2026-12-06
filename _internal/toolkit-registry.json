@@ -842,8 +842,8 @@
     },
     "dramatron_scaffold": {
       "path": "tools/dramatron_scaffold.py",
-      "description": "Dramatron hierarchical scaffold; export/engines/audio-scenes/sync-vo/next/ready; optional director-lens hint; story-film gate; no hosted LLM",
-      "usage": "uv run tools/dramatron_scaffold.py next --project projects/my-film",
+      "description": "Dramatron hierarchical scaffold; export/engines/set-lens/list-lenses/audio-scenes/sync-vo/next/ready; story-film gate; no hosted LLM",
+      "usage": "uv run tools/dramatron_scaffold.py set-lens --project projects/my-film --lens wong_kar_wai",
       "status": "beta",
       "category": "project",
       "created": "2026-12-05",

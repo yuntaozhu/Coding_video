@@ -13,8 +13,9 @@ Install the actual skills/apps into `.agents/skills/` (gitignored) or a sibling 
 | 1 | storytelling-methods | Installed |
 | 1 | Story-Film (suite + screenplay + bibles + shots) | Installed |
 | 1 | cinematic-skills (`shot-director`, `still-to-film`) | Installed |
-| 1 | DirectorSKILL (`cinematic-director`, 20 style lenses) | Installed |
+| 1 | DirectorSKILL (`cinematic-director`, 20 style lenses) + `set-lens` | Installed |
 | 1 | ai-film-skills `director-agent` (sparse) | Installed |
+| 1 | `miyazaki-skill` (animation craft, optional) | Installed |
 | 1 | `ai-storyboard-generator` (Beatra for frames) | Installed |
 | 1 | `directing-bridge` / `director-lens-bridge` / `teaching-video-bridge` | Installed (toolkit bridges) |
 | 1 | manim-skills + `video-production` | Installed |

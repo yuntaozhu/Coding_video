@@ -33,7 +33,8 @@ Teaching fork: brief → `teaching-video-bridge` (Manim + toolkit VO) → qc.
 | Craft / dramaturgy | `sw-*`, `ozu-screenplay-style`, `chekhov-dramaturgy`, corpora | [screenwriting-skills](https://github.com/jtydhr88/screenwriting-skills) |
 | Feature docs | `story-film-suite`, `write-story`, bibles, `write-screenplay` | [Story-Film-Skills](https://github.com/badgids/Story-Film-Skills) |
 | Pre-shot director plan | `director-agent` (optional) | [ai-film-skills](https://github.com/62656456/ai-film-skills) |
-| Named-director **method lens** | `director-lens-bridge` → `cinematic-director` | [DirectorSKILL](https://github.com/wuwangzhang1216/DirectorSKILL) MIT |
+| Named-director **method lens** | `director-lens-bridge` → `cinematic-director` + `set-lens` | [DirectorSKILL](https://github.com/wuwangzhang1216/DirectorSKILL) MIT |
+| Animation craft (optional) | `miyazaki-skill` | [miyazaki-skill](https://github.com/nuwa-skills/miyazaki-skill) MIT — worldview, not shot copy |
 | Directing / shots | `directing-bridge` → `shot-director`, `still-to-film`, Story-Film shot packs, optional `ai-storyboard-generator` | cinematic-skills · beatra · Story-Film |
 | Code / faceless short | `whatif`, `runaway`, … | formato-skills |
 | Method picker | `storytelling-methods` | awesome-story-skills |
