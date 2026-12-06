@@ -197,6 +197,35 @@ def _gated_remotion(tmp: str, scene: dict, src: str | None = None) -> Path:
     return proj
 
 
+class RuntimeLockTests(unittest.TestCase):
+    def test_optional_editor_runtimes_are_accepted_when_both_locks_match(self):
+        for runtime in ("openmotion", "hyperframes"):
+            with self.subTest(runtime=runtime), tempfile.TemporaryDirectory() as tmp:
+                project = _gated_remotion(tmp, _scene(1))
+                project_json = json.loads((project / "project.json").read_text(encoding="utf-8"))
+                project_json["render_runtime"] = runtime
+                (project / "project.json").write_text(json.dumps(project_json), encoding="utf-8")
+                (project / "pipeline.yaml").write_text(f"render_runtime: {runtime}\n", encoding="utf-8")
+
+                errors, _, report = pipeline_gate.check_project(project, "compose")
+
+                self.assertTrue(report["checks"]["runtime"]["ok"])
+                self.assertFalse(any("render_runtime" in error for error in errors))
+
+    def test_optional_editor_runtime_drift_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = _gated_remotion(tmp, _scene(1))
+            project_json = json.loads((project / "project.json").read_text(encoding="utf-8"))
+            project_json["render_runtime"] = "openmotion"
+            (project / "project.json").write_text(json.dumps(project_json), encoding="utf-8")
+            (project / "pipeline.yaml").write_text("render_runtime: hyperframes\n", encoding="utf-8")
+
+            errors, _, report = pipeline_gate.check_project(project, "compose")
+
+            self.assertFalse(report["checks"]["runtime"]["ok"])
+            self.assertTrue(any("render_runtime drift" in error for error in errors))
+
+
 class FramePurityTests(unittest.TestCase):
     def test_ignores_comments_and_strings(self):
         text = """

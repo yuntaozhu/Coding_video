@@ -52,6 +52,24 @@ uv run tools/render_engines_doctor.py
 
 Also documented (clip in, do not vendor as runtime): **Motion Canvas** → Remotion/`file` (`docs/cursor-ecosystem.md`). Prefer toolkit charts over raw D3 for ordinary bars. Prefer Remotion springs over GSAP/anime unless a shot already depends on that timeline (`seek`, never `play()` / ticker in workers).
 
+## Choose the editor
+
+| Need | Route | Boundary |
+|------|-------|----------|
+| Standard authored code video, product UI, charts, or a multi-scene story | **Remotion (default)** | Keep the project editable and frame-driven here |
+| Reference remake, toolkit template adaptation, or human Studio polish | **OpenMotion (optional)** | Use only for those Studio tasks; it is not the default code-video engine |
+| HTML/CSS/SVG title cards, lower-thirds, or layout motion | **HyperFrames (optional)** | Keep it to title and layout clips, not full product UI or story composition |
+| Human/agent multitrack collaboration | **Pireel / OpenChatCut (optional, external)** | Keep their apps and MCPs outside the core toolkit |
+
+## Return to the shared pipeline
+
+Keep the toolkit's brand, approved voiceover, captions, and scene timing as the source of truth. Before a gated
+compose, set the same `render_runtime` in `project.json` and `pipeline.yaml`: use the engine that owns the final
+composition, or `ffmpeg` when finished clips are joined. Do not silently change the lock. For mixed-engine clips,
+use the shared FFmpeg concat path, then run `qc.py --render <master.mp4> --fix`, inspect the final contact sheet,
+and record `artifacts/render_review.json` against the exact loudnorm master after an actual watch-through before
+`pipeline_gate.py --stage complete`. The editor bridges below link back to this contract.
+
 ### When to pick which
 
 1. UI / charts / synthetic screens → `remotion_2d` (`lib/components`).

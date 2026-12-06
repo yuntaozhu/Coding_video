@@ -121,19 +121,26 @@ def checks() -> list[dict]:
             "pireel",
             "openchatcut",
         ):
+            if key == "openmotion":
+                detail = (
+                    "configured; OAuth and cloud reachability not tested"
+                    if key in servers
+                    else "optional; configure only for OpenMotion Studio work"
+                )
+            else:
+                detail = "configured" if key in servers else "missing from mcp.json"
             add(
                 f"mcp:{key}",
                 ok=key in servers,
-                detail="configured" if key in servers else "missing from mcp.json",
-                lane="core",
-                required=key in {"video-toolkit", "openmotion", "openkatana"},
+                detail=detail,
+                lane="2" if key == "openmotion" else "core",
+                required=key in {"video-toolkit", "openkatana"},
             )
 
     # Lane 1 skills
     for skill in (
         "remotion-best-practices",
         "remocn",
-        "hyperframes",
         "story-to-handdrawn-video",
         "anidoodle",
         "video-shotcraft",
@@ -151,7 +158,7 @@ def checks() -> list[dict]:
             ok=path.is_dir() and (path / "SKILL.md").is_file(),
             detail=str(path) if path.is_dir() else f"npx skills add … → .agents/skills/{skill}",
             lane="1",
-            required=skill in {"remotion-best-practices", "hyperframes"},
+            required=skill == "remotion-best-practices",
         )
 
     ok, detail = _run([_npx(), "--yes", "hyperframes", "--version"], timeout=90)
@@ -168,6 +175,13 @@ def checks() -> list[dict]:
     add("hyperframes CLI", ok=ok, detail=detail or "npx hyperframes", lane="2", required=False)
 
     # Lane 2
+    add(
+        "skill:hyperframes",
+        ok=(agents / "hyperframes" / "SKILL.md").is_file(),
+        detail="optional HTML/CSS/SVG title and layout renderer",
+        lane="2",
+        required=False,
+    )
     add(
         "sibling:openmotion",
         ok=(openmotion / "package.json").is_file(),
