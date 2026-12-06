@@ -31,6 +31,41 @@ project root, `audio/`, `public/audio/`, `narration/` and their scene or phrase 
 event times in Manim `.events.json` and `sync-cues.json`, and segment times in toolkit `timeline.json`
 files. The report explains when it lacks a template, matching audio, or a timing format it understands.
 
+### Howto projects
+
+`qc.py --project` recognizes the howto template from `src/howto/` and checks each active `Episode` against
+its `src/timing.json` group. It verifies scene IDs, phrase filenames and order, 30 fps frame counts against
+the MP3 durations, phrase and scene bounds, and that each caption file matches both the timing JSON and its
+`.txt` narration. Missing phrase audio, captions, timing entries, or referenced images, video, music, ident
+clips, and used sound effects are errors. Missing narration text or bundled fonts are warnings because the
+audio can still render and the theme falls back when a font cannot load. Pacing warnings use the same
+140 to 160 wpm range as other projects. Multi-episode projects are checked against each episode's own
+`episodes.<id>` timing group.
+
+The browser layout audit remains opt-in: run `uv run tools/qc.py --project projects/my-howto --layout` when
+Node.js and the toolkit's Playwright installation are available. It uses the composition from `npm run render`
+unless `--composition` is supplied. This pre-render check does not replace the final-render review: the
+`complete` pipeline gate still requires `artifacts/render_review.json` for the exact loudnorm master.
+
+### Lecture projects
+
+`qc.py --project` recognizes a lecture by `lecture.json`. It checks that its segment IDs and order match
+`timeline.json`, narration MP3s and caption files exist, caption words agree with both the timeline and
+`.txt` scripts, frame times and durations agree with the audio, and pane `image`/`video` paths resolve under
+`public/`. Missing narration text is a pacing warning. The presenter cast and fitted model are optional for
+the Remotion board render, so unavailable Blender files are warnings; `tools/lecture.py check` remains the
+separate check for generated presenter clips and joins. `--layout` does not inspect lecture compositions.
+
+When a lecture pane references a rendered video, QC also checks its `timeline.json` frame entry. If the clip
+has an adjacent `.events.json` sidecar, event timestamps are checked against the clip duration. This supports
+an optional Manim clip without installing or running Manim; it does not generate clips or judge their visuals.
+Manim is also an optional `offline_clip` in a gated scene plan, with its source and file recorded in the
+asset manifest when that gate requires one. The complete gate remains independent and requires the final
+render review record bound to the exact loudnorm master.
+
+Motion Canvas has no checked-in renderer, template, or project-aware QC path. Treat it as an optional external
+source of clips, not as a toolkit integration verified by these checks.
+
 **`--render` also watches the picture** (a few seconds even for a 4-minute render; `--skip-frames` to
 skip):
 - **Still stretches:** more than 3s (`--max-still`) where nothing on screen changes. The comparison is per

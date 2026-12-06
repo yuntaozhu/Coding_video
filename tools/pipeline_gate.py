@@ -30,9 +30,11 @@ from lib.production.playbook import load_playbook  # noqa: E402
 from lib.production.slideshow_risk import score_slideshow_risk  # noqa: E402
 from frame_purity import picture_roots, scan_project  # noqa: E402
 from lib.production.validate_artifacts import (  # noqa: E402
+    sha256_file,
     sim_bake_present,
     validate_asset_manifest,
     validate_research_brief,
+    validate_render_review,
     validate_scene_plan,
 )
 
@@ -361,12 +363,32 @@ def check_project(project: Path, stage: str) -> tuple[list[str], list[str], dict
                 "(named asset pack / require_asset_manifest)"
             )
         else:
-            am_errors = validate_asset_manifest(_load_json(am_path), project)
+            manifest = _load_json(am_path)
+            am_errors = validate_asset_manifest(
+                manifest, project, require_approval=True
+            )
             for e in am_errors:
                 errors.append(f"asset_manifest: {e}")
+            assets = manifest.get("assets", []) if isinstance(manifest, dict) else []
+            if not isinstance(assets, list):
+                assets = []
+            unverified_licenses = sum(
+                1
+                for asset in assets
+                if isinstance(asset, dict)
+                and asset.get("license_status") == "unverified"
+            )
+            if unverified_licenses:
+                warnings.append(
+                    f"asset_manifest: {unverified_licenses} license declaration(s) "
+                    "are unverified; this gate checks declarations and local files, not rights"
+                )
             report["checks"]["asset_manifest"] = {
                 "path": str(am_path),
                 "ok": not am_errors,
+                "asset_count": len(assets),
+                "unverified_license_count": unverified_licenses,
+                "rights_verified_by_gate": False,
             }
 
     if stage in ("compose", "qc", "complete") and require_dramatron:
@@ -581,6 +603,14 @@ def check_project(project: Path, stage: str) -> tuple[list[str], list[str], dict
                         f"contact sheet older than render "
                         f"({sheet.name} vs {render.name}) — regenerate after compose"
                     )
+            render_sha256 = None
+            if stage == "complete":
+                try:
+                    render_sha256 = sha256_file(render)
+                except OSError as exc:
+                    errors.append(f"could not hash current render: {exc}")
+                else:
+                    report["checks"]["render_sha256"] = render_sha256
             if stage == "complete" and "loudnorm" not in render.name:
                 loud = render.with_name(render.stem + ".loudnorm" + render.suffix)
                 alt = project / "out" / "storyfilm.loudnorm.mp4"
@@ -593,6 +623,51 @@ def check_project(project: Path, stage: str) -> tuple[list[str], list[str], dict
                     report["checks"]["loudnorm"] = str(
                         loud if loud.exists() else alt
                     )
+
+            if stage == "complete":
+                review_path = project / "artifacts" / "render_review.json"
+                if not review_path.exists():
+                    errors.append(
+                        "missing artifacts/render_review.json — review the final "
+                        "render, record findings and resolutions, then rerun complete"
+                    )
+                    report["checks"]["render_review"] = {
+                        "path": str(review_path),
+                        "ok": False,
+                    }
+                else:
+                    try:
+                        review = _load_json(review_path)
+                    except (OSError, ValueError) as exc:
+                        errors.append(f"render_review: could not read JSON: {exc}")
+                        report["checks"]["render_review"] = {
+                            "path": str(review_path),
+                            "ok": False,
+                        }
+                    else:
+                        review_errors = (
+                            validate_render_review(
+                                review,
+                                project,
+                                render,
+                                render_sha256=render_sha256,
+                            )
+                            if render_sha256
+                            else ["current render SHA-256 could not be calculated"]
+                        )
+                        for review_error in review_errors:
+                            errors.append(f"render_review: {review_error}")
+                        report["checks"]["render_review"] = {
+                            "path": str(review_path),
+                            "reviewer": review.get("reviewer")
+                            if isinstance(review, dict)
+                            else None,
+                            "finding_count": len(review.get("findings", []))
+                            if isinstance(review, dict)
+                            and isinstance(review.get("findings"), list)
+                            else None,
+                            "ok": not review_errors,
+                        }
 
             if stage == "complete" and project_json.get("phase") == "complete":
                 # Soft: phase may already say complete; gate still validates.
@@ -770,7 +845,14 @@ def _write_render_report(project: Path, gate_report: dict) -> Path | None:
             "gate_checks": {
                 k: v
                 for k, v in (gate_report.get("checks") or {}).items()
-                if k in ("runtime", "vo_sync", "delivery_promise", "style_playbook", "slideshow_risk")
+                if k in (
+                    "runtime",
+                    "vo_sync",
+                    "delivery_promise",
+                    "style_playbook",
+                    "slideshow_risk",
+                    "render_review",
+                )
             },
         },
     }

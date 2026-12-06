@@ -28,11 +28,15 @@ Finish every lane with `uv run tools/qc.py --render <mp4> [--fix]`. Voice, brand
 ## How Cursor should choose
 
 1. Map the brief to one of the four lanes above (`ai-coding-video` skill).
-2. **Generate default**: Remotion via `remotion-bridge` → templates, brands, `qc.py`.
+2. **Conventional code video default**: Remotion via `remotion-bridge` → templates, brands, `qc.py`.
 3. Official Remotion API: `.claude/skills/remotion-official/`; optional live copy `npx skills add remotion-dev/skills` → `.agents/skills/`.
-4. **Studio/templates**: OpenMotion first when they want CapCut-like polish or Motion.md templates; HyperFrames for a short HTML open/close.
+4. **Studio/templates**: OpenMotion is an optional editor when they want CapCut-like polish or Motion.md templates; HyperFrames is an optional render path for HTML title and layout motion.
 5. Install other packs only for a missing capability; never vendor their trees into this git repo.
 6. Always end in FFmpeg join (if mixed) + `qc.py --render --fix`.
+
+The review loop is engine-neutral: inspect a render and contact sheet, record findings, fix or explain each one, render again, and bind the review record to the final file before the complete gate. Superpowers is a reference for that practice, not a required API or service. Motion Canvas and Manim remain optional paths for teaching and scientific animation. Pireel and OpenChatCut remain external collaboration options, not core dependencies.
+
+The generated adapter in this repository is for Cursor. No authoritative Antigravity configuration or tested adapter is present in this checkout, so do not copy `.cursor` files into an assumed Antigravity path or claim that Antigravity loads them. Add a separate adapter only when its official project configuration is verified.
 
 ## Lane 1: Frameworks and generate skills
 
@@ -65,7 +69,7 @@ Finish every lane with `uv run tools/qc.py --render <mp4> [--fix]`. Voice, brand
 
 | Project | Licence | Shape | Role next to this toolkit |
 |---------|---------|-------|---------------------------|
-| [OpenMotion](https://github.com/nexu-io/openmotion) | Apache-2.0 | HTML project + Studio + ~287 templates + Motion.md + BYOA | **Default** for reference remake and CapCut-like refine; `openmotion-bridge` |
+| [OpenMotion](https://github.com/nexu-io/openmotion) | Apache-2.0 | HTML project + Studio + ~287 templates + Motion.md + BYOA | Optional editor for reference remake and CapCut-like refine; `openmotion-bridge` |
 | [HyperFrames](https://github.com/heygen-com/hyperframes) | Apache-2.0 | HTML → MP4 | Title / layout motion; `hyperframes-bridge` |
 | [CartCut](https://github.com/cartesiancs/cartcut) | MIT | Layer editor + live MCP | Motion polish with undo; `cartcut-bridge` |
 | [OpenCut](https://github.com/OpenCut-app/OpenCut) | open CapCut-like | Web timeline | Client-facing review surface |

@@ -171,5 +171,66 @@ class RenderTests(unittest.TestCase):
             self.assertEqual(manim_render.main(['render', str(scene), 'Late', '--size', '480x270', '--out', str(Path(tmp) / 'late.mp4')]), 1)
 
 
+@unittest.skipUnless(shutil.which('manim') and shutil.which('ffmpeg') and shutil.which('ffprobe'),
+                     'Manim and FFmpeg are optional and not installed')
+class LectureHandoffTests(unittest.TestCase):
+    def test_rendered_clip_flows_through_lecture_timeline_and_qc(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / 'lecture'
+            shutil.copytree(ROOT / 'templates' / 'lecture', project)
+            clip = project / 'public' / 'manim' / 'word-cue.mp4'
+            clip.parent.mkdir(parents=True, exist_ok=True)
+
+            self.assertEqual(
+                manim_render.main([
+                    'render',
+                    str(ROOT / 'examples' / 'manim-lecture' / 'word_cue.py'),
+                    'WordCue',
+                    '--brand',
+                    'video-toolkit',
+                    '--size',
+                    '640x360',
+                    '--out',
+                    str(clip),
+                ]),
+                0,
+            )
+
+            lecture_path = project / 'lecture.json'
+            lecture = json.loads(lecture_path.read_text(encoding='utf-8'))
+            segment = next(s for s in lecture['segments'] if s['id'] == '03_one_file')
+            item = next(i for i in segment['board'] if i.get('at') == 'Here is a piece' and 'pane' in i)
+            item['at'] = 'the toolkit checks'
+            item['pane'].pop('code')
+            item['pane'].pop('source')
+            item['pane'].update({
+                'title': 'Words become frames',
+                'video': 'manim/word-cue.mp4',
+            })
+            lecture_path.write_text(json.dumps(lecture, indent=1) + '\n', encoding='utf-8')
+
+            timeline = subprocess.run(
+                [sys.executable, str(ROOT / 'tools' / 'lecture.py'), 'timeline', str(project)],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                encoding='utf-8',
+            )
+            self.assertEqual(timeline.returncode, 0, timeline.stdout + timeline.stderr)
+            timeline_data = json.loads((project / 'timeline.json').read_text(encoding='utf-8'))
+            self.assertGreater(timeline_data['videos']['manim/word-cue.mp4'], 0)
+
+            qc = subprocess.run(
+                [sys.executable, str(ROOT / 'tools' / 'qc.py'), '--project', str(project), '--json', '--skip-loudness'],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                encoding='utf-8',
+            )
+            report = json.loads(qc.stdout)
+            self.assertEqual(qc.returncode, 0, report['findings'])
+            self.assertEqual(report['template_type'], 'lecture')
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -218,6 +218,8 @@ After a render, tile one settled frame per scene and critique it with `.claude/s
 uv run tools/contact_sheet.py out/video.mp4
 ```
 
+This is a visual-design critique for iteration. For delivery acceptance, review the exact loudnorm master and the contact sheet across visual, pacing, text, factual, brand, and audio dimensions using `.claude/skills/video-design/render-review.md`; record the review only after inspecting the real output and pass the complete pipeline gate.
+
 ---
 
 ## Step 9: Document Changes

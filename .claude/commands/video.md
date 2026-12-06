@@ -487,7 +487,7 @@ Update `phase` automatically based on state:
 | Review approved | `review` → `audio` |
 | Voiceover generated | `audio` → `editing` |
 | User initiates render | `editing` → `rendering` |
-| Render + loudnorm + final contact sheet + `pipeline_gate --stage complete` | `rendering` → `complete` |
+| Final loudnorm master reviewed, matching `render_review.json`, and complete gate passed | `rendering` → `complete` |
 
 Do **not** set `phase: complete` until:
 
@@ -495,7 +495,20 @@ Do **not** set `phase: complete` until:
 uv run tools/pipeline_gate.py --project projects/<name> --stage complete
 ```
 
-passes (runtime lock, scene_plan, slideshow/promise, brand, sheet newer than render, loudnorm).
+passes (runtime lock, scene plan, slideshow/promise, brand, current contact sheet, loudnorm master, and the review record's matching SHA-256).
+
+### Final Render Review (all render engines)
+
+This is the delivery review after the final render. It is separate from `/scene-review`, which checks Remotion scenes before voiceover. Use the shared protocol at `.claude/skills/video-design/render-review.md`; `/design critique` is a visual-design pass, not a substitute for this full review.
+
+1. Finish the render and QC it. Create the loudnorm master with `uv run tools/qc.py --render <source.mp4> --fix`, then QC that master without `--fix`.
+2. Generate `tools/contact_sheet.py` from the exact loudnorm master. Watch the full render with audio and inspect the sheet against `design.md`, the brand, `scene_plan.json`, and the script.
+3. Check narrative and visual clarity, pace and transitions, wording and legibility, brand consistency, factual claims, and voice/music/effects/sync. Record any finding with a timecode, issue, evidence, and resolution.
+4. Fix and rerender before marking findings `fixed`; regenerate the sheet and reinspect the new master. Use `accepted` or `not_a_defect` only with evidence and a reason. Do not write an empty findings list before a real review.
+5. After review, run `uv run tools/pipeline_gate.py --project projects/<name> --stage complete --json` to read `checks.render` and `checks.render_sha256`. If only the review artifact is missing, write `artifacts/render_review.json` with that exact project-relative loudnorm path and hash plus the actual review. Resolve any other failed checks.
+6. Rerun the complete gate. Only a passing gate permits `phase: complete`.
+
+If the agent cannot inspect the full render and contact sheet, it must not write or claim a completed review; leave the project incomplete and ask the user to inspect the output.
 
 ---
 

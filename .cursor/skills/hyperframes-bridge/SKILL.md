@@ -5,7 +5,7 @@ description: "Optional HyperFrames HTML/CSS/SVG video engine beside Remotion: wh
 
 # HyperFrames bridge
 
-Use HyperFrames for HTML/CSS/SVG/Canvas title cards and layout motion when the user wants that engine, or when a short motion open/close is faster as HTML than as Remotion. Prefer Remotion for product UI, charts, `TerminalSession`, and long multi-scene stories.
+Use HyperFrames only for HTML/CSS/SVG title cards, lower-thirds, and layout motion. It is an optional clip renderer, not the default code-video engine or a replacement for full product UI and story composition. Prefer Remotion for product UI, charts, `TerminalSession`, and multi-scene stories.
 
 ## Install (once, outside this repo or in a sibling folder)
 
@@ -32,6 +32,9 @@ ffmpeg -f concat -safe 0 -i list.txt -c:v libx264 -c:a aac out/joined.mp4
 ```
 
 6. `uv run tools/qc.py --render out/joined.mp4 --fix`
+
+For runtime locking, preserving toolkit brand/voice/timing, mixed-engine FFmpeg concat, and the final render-review
+gate, follow `.cursor/skills/render-layers/SKILL.md`.
 
 ## Do not
 

@@ -70,7 +70,15 @@ def smoke_doc() -> Path:
     am = json.loads((proj / "artifacts" / "asset_manifest.json").read_text(encoding="utf-8"))
     for a in am["assets"]:
         Image.new("RGB", (1280, 720), (40, 30, 24)).save(props / a["filename"], quality=85)
-        a["status"] = "ready"
+        a["source"] = "generated"
+        a["source_reference"] = "examples/youtube-routes-smoke/smoke.py"
+        a["license"] = "unknown"
+        a["license_status"] = "unverified"
+        a["status"] = "present"
+        a["approval"] = {
+            "status": "not_required",
+            "reason": "synthetic local smoke fixtures",
+        }
     (proj / "artifacts" / "asset_manifest.json").write_text(
         json.dumps(am, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )

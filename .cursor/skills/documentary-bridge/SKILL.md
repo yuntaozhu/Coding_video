@@ -31,6 +31,12 @@ Faceless history / essay film. Stills + cinematic VO. Not a product demo.
 
 - No hallucinated history — `research_brief.json` before script
 - Exact filenames in `asset_manifest.json`
+- For every asset, record `source`, `license`, `license_status`, local `status`, and `approval` per
+  `schemas/artifacts/asset_manifest.schema.json`; compose requires `approved` or `not_required` with a reason
+- Use `license: "unknown"` and `license_status: "unverified"` unless a person has checked the license claim.
+  The manifest and pipeline gate do not verify license terms or third-party rights
+- Run `asset_manifest_check.py --project projects/<name>` after staging files; it reports declared status
+  separately from local file presence
 - Lock `render_runtime: ffmpeg`; do not silent-swap
 - Read `openmontage-patterns` + `chunking-protocol.md`
 

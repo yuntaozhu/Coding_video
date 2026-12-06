@@ -35,7 +35,7 @@ Read these from `.claude/skills/` (not copied into `.cursor/`):
 | Lane | When | Bridge / path |
 |------|------|----------------|
 | **1 Generate** | No footage; brief → Remotion/Blender/job | `remotion-bridge`, templates, `video_job.py` |
-| **2 Studio + templates** | Template remake, CapCut-like hand polish | `openmotion-bridge` (default); `hyperframes-bridge`; `cartcut-bridge` |
+| **2 Studio + templates** | Template remake, CapCut-like hand polish | `openmotion-bridge` (optional); `hyperframes-bridge`; `cartcut-bridge` |
 | **3 Edit raw footage** | Talking-head / interview takes on disk | `video-use-bridge`; beat-match → `openkatana-bridge` |
 | **4 Timeline MCP** | Multitrack human+agent co-edit | `pireel-bridge` (sibling if AGPL) |
 
@@ -48,7 +48,7 @@ Ask once if Studio refine is wanted when the brief is a brand remake or marketin
 | Remotion promo with NL / Studio iteration | `remotion-bridge` + `openmontage-patterns/remotion-iteration-protocol.md`; tag `visual_mode` |
 | Faceless documentary stills | `documentary-bridge` + `documentary_pack.py` |
 | Whiteboard / kinetic diagram | `whiteboard-bridge` |
-| Stage gates | `openmontage-patterns` + `pipeline_gate.py` |
+| Stage gates and final render review | `openmontage-patterns` + `pipeline_gate.py` + `.claude/skills/video-design/render-review.md` |
 
 ## Toolkit stack (always available)
 
@@ -69,7 +69,7 @@ Ask once if Studio refine is wanted when the brief is a brand remake or marketin
 6. `uv run tools/copy_lint.py` on on-screen text and narration.
 7. `uv run tools/pipeline_gate.py --project projects/<name> --stage compose` when story/session.
 8. `uv run tools/qc.py --project projects/<name>` then render, then `qc.py --render <mp4> --fix`.
-9. `pipeline_gate --stage complete` before `phase: complete`; prefer render → critique → fix → re-render.
+9. For gated projects, use `.claude/skills/video-design/render-review.md` on the final loudnorm master and sheet. Record timecoded findings only after real inspection, fix and recheck them, then record the exact render hash and pass `pipeline_gate --stage complete`. Never create an empty review before watching.
 
 ## Neighbouring open source
 

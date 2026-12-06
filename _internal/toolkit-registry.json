@@ -841,7 +841,7 @@
     },
     "asset_manifest_check": {
       "path": "tools/asset_manifest_check.py",
-      "description": "Verify named documentary/image pack files listed in artifacts/asset_manifest.json exist on disk",
+      "description": "Validate asset provenance and approval declarations, local file status, and report unverified license claims from artifacts/asset_manifest.json",
       "usage": "uv run tools/asset_manifest_check.py --project projects/my-doc",
       "status": "beta",
       "category": "qc",
@@ -850,7 +850,7 @@
     },
     "documentary_pack": {
       "path": "tools/documentary_pack.py",
-      "description": "YouTube documentary-autopilot helpers: topics, research_brief stub, asset_manifest from VOICEOVER-SCRIPT.md cues, readiness status",
+      "description": "YouTube documentary helpers: topics, research brief, asset manifest from script cues, captions, and readiness status",
       "usage": "uv run tools/documentary_pack.py topics|research|assets|status --project projects/my-doc [--topic …] [--apply]",
       "status": "beta",
       "category": "project",
@@ -2319,6 +2319,13 @@
       "stack": "manim",
       "complexity": "beginner",
       "created": "2026-11-23"
+    },
+    "manim-lecture": {
+      "path": "examples/manim-lecture/",
+      "description": "Optional no-LaTeX Manim clip used as a video pane in the lecture template; narration cues time the pane and lecture QC checks the clip through the existing timeline",
+      "stack": "manim+lecture+remotion",
+      "complexity": "beginner",
+      "created": "2026-12-05"
     }
   },
   "config": {

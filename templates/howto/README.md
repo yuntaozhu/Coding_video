@@ -208,7 +208,10 @@ uv run scripts/timing.py
 # 3. edit src/episode.ts (scenes and cues) and facts.json; preview, and look at every scene before a render
 npm run studio
 uv run scripts/stills.py                                       # out/stills/Episode-late.jpg
-# 4. render, check, normalise
+# 4. check the episode inputs, render, check, normalise
+uv run ../../tools/qc.py --project .                           # timing, phrases, captions and assets
+# Optional browser layout audit; requires Node.js and the toolkit's Playwright installation
+uv run ../../tools/qc.py --project . --layout
 npm run render && npm run render:shorts
 uv run ../../tools/qc.py --render out/episode.mp4 --fix        # writes out/episode.loudnorm.mp4 at -14 LUFS
 uv run ../../tools/contact_sheet.py out/episode.loudnorm.mp4  # one frame per scene, for the critique

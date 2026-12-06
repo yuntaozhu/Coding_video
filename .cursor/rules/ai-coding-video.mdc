@@ -44,6 +44,7 @@ Full list: `_internal/toolkit-registry.json` → `commands`.
 - Studio or HyperFrames preview before final render
 - `copy_lint.py` on public words
 - `qc.py --project` then render then `qc.py --render --fix`
+- For gated projects, use `.claude/skills/video-design/render-review.md` after the final loudnorm master. Inspect the render and contact sheet, fix and recheck findings, record the exact render hash, and pass `pipeline_gate.py --stage complete`. Do not write an empty review before inspection.
 
 ## Hard rules
 

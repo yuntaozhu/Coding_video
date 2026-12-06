@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -157,20 +159,187 @@ def validate_research_brief(brief: dict[str, Any]) -> list[str]:
     return errors
 
 
-def validate_asset_manifest(manifest: dict[str, Any], project: Path | None = None) -> list[str]:
+def validate_asset_manifest(
+    manifest: dict[str, Any],
+    project: Path | None = None,
+    *,
+    require_approval: bool = False,
+) -> list[str]:
     errors: list[str] = []
     assets = manifest.get("assets") if isinstance(manifest, dict) else None
     if not isinstance(assets, list) or not assets:
         return ["asset_manifest.assets must be a non-empty array"]
+    sources = {
+        "unknown",
+        "user",
+        "ideogram",
+        "flux",
+        "stock",
+        "generated",
+        "library",
+        "series",
+        "other",
+    }
     for i, a in enumerate(assets):
         if not isinstance(a, dict):
             errors.append(f"assets[{i}] must be an object")
             continue
-        if not a.get("id") or not a.get("filename") or not a.get("role"):
-            errors.append(f"assets[{i}] needs id, filename, role")
+        for field in ("id", "filename", "role"):
+            if not isinstance(a.get(field), str) or not a[field].strip():
+                errors.append(f"assets[{i}].{field} is required")
+        source = a.get("source")
+        if not isinstance(source, str) or source not in sources:
+            errors.append(f"assets[{i}].source must identify the asset origin or be 'unknown'")
+        elif source in {"stock", "library", "series", "other"} and (
+            not isinstance(a.get("source_reference"), str)
+            or not a["source_reference"].strip()
+        ):
+            errors.append(f"assets[{i}].source_reference is required for source '{source}'")
+        if not isinstance(a.get("license"), str) or not a["license"].strip():
+            errors.append(f"assets[{i}].license is required; use 'unknown' if not recorded")
+        license_status = a.get("license_status")
+        if not isinstance(license_status, str) or license_status not in {
+            "unverified",
+            "user_confirmed",
+        }:
+            errors.append(f"assets[{i}].license_status must be unverified or user_confirmed")
+        elif (
+            license_status == "user_confirmed"
+            and isinstance(a.get("license"), str)
+            and a["license"].strip().lower() == "unknown"
+        ):
+            errors.append(
+                f"assets[{i}].license_status cannot be user_confirmed when license is unknown"
+            )
+
+        status = a.get("status")
+        if not isinstance(status, str) or status not in {"needed", "present", "missing"}:
+            errors.append(f"assets[{i}].status must be needed, present, or missing")
+
+        approval = a.get("approval")
+        approval_status = approval.get("status") if isinstance(approval, dict) else None
+        if not isinstance(approval, dict):
+            errors.append(f"assets[{i}].approval must be an object")
+        elif not isinstance(approval_status, str) or approval_status not in {
+            "pending",
+            "approved",
+            "not_required",
+            "rejected",
+        }:
+            errors.append(
+                f"assets[{i}].approval.status must be pending, approved, not_required, or rejected"
+            )
+        elif approval_status == "approved":
+            if not isinstance(approval.get("by"), str) or not approval["by"].strip():
+                errors.append(f"assets[{i}].approval.by is required for approved assets")
+            approved_at = approval.get("at")
+            if not isinstance(approved_at, str):
+                errors.append(f"assets[{i}].approval.at must be an ISO date for approved assets")
+            else:
+                try:
+                    date.fromisoformat(approved_at)
+                except ValueError:
+                    errors.append(f"assets[{i}].approval.at must be an ISO date for approved assets")
+        elif approval_status == "not_required":
+            if not isinstance(approval.get("reason"), str) or not approval["reason"].strip():
+                errors.append(
+                    f"assets[{i}].approval.reason is required when approval is not_required"
+                )
+        elif approval_status == "rejected":
+            errors.append(f"assets[{i}] approval is rejected")
+        elif require_approval:
+            errors.append(f"assets[{i}] approval is pending")
+
         if project is not None:
-            rel = a.get("path") or f"public/props/{a.get('filename')}"
-            full = project / rel
-            if not full.is_file():
-                errors.append(f"assets[{i}] file missing: {rel}")
+            rel = (
+                a["path"]
+                if "path" in a
+                else f"public/props/{a.get('filename')}"
+            )
+            if not isinstance(rel, str) or not rel.strip():
+                errors.append(f"assets[{i}].path must be a non-empty local path")
+            else:
+                full = (project / rel).resolve()
+                try:
+                    full.relative_to(project.resolve())
+                except ValueError:
+                    errors.append(f"assets[{i}].path must resolve inside the project: {rel}")
+                else:
+                    if not full.is_file() or full.stat().st_size == 0:
+                        errors.append(f"assets[{i}] file missing or empty: {rel}")
+                    elif status != "present":
+                        errors.append(
+                            f"assets[{i}].status must be present when the local file exists"
+                        )
+    return errors
+
+
+def sha256_file(path: Path) -> str:
+    """Hash a file without loading the complete render into memory."""
+    digest = hashlib.sha256()
+    with path.open("rb") as source:
+        for chunk in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def validate_render_review(
+    review: dict[str, Any],
+    project: Path,
+    render: Path,
+    render_sha256: str | None = None,
+) -> list[str]:
+    """Check that the review closes findings against the exact current render."""
+    if not isinstance(review, dict):
+        return ["render_review must be an object"]
+
+    errors: list[str] = []
+    if review.get("version") != "1.0":
+        errors.append("version must be '1.0'")
+
+    render_record = review.get("render")
+    if not isinstance(render_record, dict):
+        errors.append("render must contain path and sha256")
+    else:
+        try:
+            expected_path = render.resolve().relative_to(project.resolve()).as_posix()
+        except ValueError:
+            expected_path = None
+        if not expected_path:
+            errors.append("current render must be inside the project directory")
+        elif render_record.get("path") != expected_path:
+            errors.append(f"render.path must match current render {expected_path!r}")
+
+        digest = render_record.get("sha256")
+        if not isinstance(digest, str) or len(digest) != 64:
+            errors.append("render.sha256 must be a 64-character SHA-256 hex digest")
+        elif any(char not in "0123456789abcdef" for char in digest.lower()):
+            errors.append("render.sha256 must be a 64-character SHA-256 hex digest")
+        else:
+            current_hash = render_sha256 or sha256_file(render)
+            if digest.lower() != current_hash:
+                errors.append("render.sha256 does not match the current render")
+
+    for field in ("reviewer", "summary"):
+        if not isinstance(review.get(field), str) or not review[field].strip():
+            errors.append(f"{field} must be a non-empty string")
+
+    findings = review.get("findings")
+    if not isinstance(findings, list):
+        errors.append("findings must be an array (use [] when the review found no issues)")
+    else:
+        resolutions = {"fixed", "accepted", "not_a_defect"}
+        for index, finding in enumerate(findings):
+            prefix = f"findings[{index}]"
+            if not isinstance(finding, dict):
+                errors.append(f"{prefix} must be an object")
+                continue
+            for field in ("id", "timecode", "issue", "evidence"):
+                if not isinstance(finding.get(field), str) or not finding[field].strip():
+                    errors.append(f"{prefix}.{field} must be a non-empty string")
+            if finding.get("resolution") not in resolutions:
+                errors.append(
+                    f"{prefix}.resolution must be one of {sorted(resolutions)}"
+                )
+
     return errors

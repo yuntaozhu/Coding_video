@@ -33,7 +33,8 @@ Production gates: `docs/project-pipeline.md` + `uv run tools/pipeline_gate.py`.
 1. Preview (Remotion Studio, OpenMotion Studio, HyperFrames, or FFmpeg preview frames).
 2. `uv run tools/pipeline_gate.py --project projects/<name> --stage compose`
 3. `uv run tools/qc.py --project projects/<name>` (or the example path).
-4. Render, then `uv run tools/contact_sheet.py <mp4>`, critique, fix, re-render.
-5. `uv run tools/qc.py --render <mp4> --fix`
-6. `uv run tools/pipeline_gate.py --project projects/<name> --stage complete` — **required before `phase: complete`**.
-7. Stitch multi-engine clips with FFmpeg concat (see `.claude/skills/ffmpeg`).
+4. Stitch multi-engine clips with FFmpeg concat (see `.claude/skills/ffmpeg`) before the final render.
+5. Render, then run `uv run tools/qc.py --render <source.mp4> --fix` and QC the resulting loudnorm master.
+6. Follow `.claude/skills/video-design/render-review.md` to inspect the full master and contact sheet across visual, pacing, text, factual, brand, and audio dimensions. Fix and rerender before marking findings fixed.
+7. Only after a real review, run `uv run tools/pipeline_gate.py --project projects/<name> --stage complete --json` to identify `checks.render` and `checks.render_sha256`; record those values and the actual findings in `artifacts/render_review.json`. Do not write an empty findings list before review.
+8. Rerun `uv run tools/pipeline_gate.py --project projects/<name> --stage complete` — **required before `phase: complete`**.

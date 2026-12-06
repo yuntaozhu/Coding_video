@@ -52,7 +52,10 @@ def main() -> int:
         "# Archive still hunt",
         "",
         "Download **one image per row**. Save as the exact `filename` under `public/props/`.",
-        "Prefer public-domain / CC images; keep source URL in research notes.",
+        "Prefer public-domain / CC sources. Record the exact item URL in `source_reference` "
+        "and the declared license in `asset_manifest.json`.",
+        "Leave `license_status` as `unverified` until checked; set local `status` to `present` after staging.",
+        "Set approval to `approved` or `not_required` with a reason before compose. This checklist does not verify rights.",
         "",
     ]
     for a in assets:

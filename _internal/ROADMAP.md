@@ -125,11 +125,11 @@ templates for two people. Not yet: motion capture clips as verbs.
 
 ### Platform and housekeeping
 
-- [ ] **`qc.py --project` reads `howto` projects.** Today it stops at once ("no Remotion config or scenes.json
-  found"): a howto episode is `src/episode.ts` with `src/timing.json`, not a scene config. It should check that
-  every phrase in `public/audio/scenes/` (or `<id>/` in a series) has its captions and a place in `timing.json`,
-  that each scene in the episode has narration, the assets the episode names, and then run `--layout` on the
-  episode's compositions. Found on a sample tutorial series, which had only layout and render QC.
+- [x] **`qc.py --project` reads `howto` projects.** It checks active episode scenes against their timing groups,
+  phrase audio, narration text and captions, frame alignment, and referenced assets. `--layout` uses the existing
+  Remotion audit for the selected composition (`--composition`, or the `npm run render` default); select other
+  episode or Short compositions with another invocation. Found on a sample tutorial series, which had only layout
+  and render QC.
 - [ ] Qwen3-TTS as the default voiceover provider instead of ElevenLabs.
 - [ ] Publish destinations beyond YouTube (LinkedIn, X, an R2 CDN).
 - [ ] Multi-format output (WebM, GIF).

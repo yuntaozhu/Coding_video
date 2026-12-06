@@ -5,7 +5,7 @@ description: "OpenMotion (Claude Motion / CapCut open alternative): Cloud MCP + 
 
 # OpenMotion bridge
 
-Lane **2: Studio + templates**. Prefer this when the user wants a template library, a reference-video remake with their brand, or CapCut-like visual polish while keeping an editable project.
+Lane **2: Studio + templates**. Use this optional editor when the user wants a template library, a reference-video remake with their brand, or human CapCut-like Studio polish while keeping an editable project. For a standard authored code video, use Remotion instead.
 
 Upstream: https://github.com/nexu-io/openmotion (Apache-2.0). Studio: https://motion.open-design.ai/
 
@@ -36,6 +36,10 @@ cd ../openmotion && npm ci
 3. Refine in OpenMotion Studio (timeline, captions, swaps).
 4. Export MP4; copy into `projects/<name>/out/` if this toolkit owns publish.
 5. `uv run tools/qc.py --render <mp4> --fix` and `copy_lint` on public words.
+
+For runtime locking, preserving toolkit brand/voice/timing, mixed-engine FFmpeg concat, and the final render-review
+gate, follow `.cursor/skills/render-layers/SKILL.md`. OpenMotion MCP configuration does not prove that OAuth or the
+cloud service is reachable; the local ecosystem doctor checks configuration only.
 
 ## Do not
 

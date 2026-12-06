@@ -5,7 +5,7 @@ written as code: shapes, text, graphs, code listings and imported SVGs that are 
 another. It is the look of 3Blue1Brown's maths videos.
 
 **Optional and experimental.** Nothing in the toolkit depends on Manim. There is a render tool, a small helper
-library and two examples; there is no template or skill yet. Most of this page is the notes from the first session
+library and three examples; there is no Manim template or skill. Most of this page is the notes from the first session
 of tests (2026-11-23, Manim 0.22.1, macOS, Apple M4), kept so the next session starts from what was found. The
 roadmap item is in `_internal/ROADMAP.md`.
 
@@ -32,8 +32,9 @@ Manim itself and:
 | `Loop` | `self.run(build)` plays `build(phase)` for phase 0 to 1, for a background that loops without a jump |
 | `PORTRAIT` | True for a portrait size, where the frame is 9 by 16 units |
 
-Examples: `examples/manim-ident` (two idents with sound placed from the scene) and `examples/manim-diagram` (a
-diagram that builds on the narration).
+Examples: `examples/manim-ident` (two idents with sound placed from the scene), `examples/manim-diagram` (a
+diagram that builds on the narration), and `examples/manim-lecture` (an opaque Manim clip in a lecture pane, timed
+and checked through the existing lecture workflow).
 
 ## What was tried, and what happened
 
@@ -134,6 +135,11 @@ class FollowDiagram(ToolkitMovingCameraScene):
   type, colour fields and captions in one place and lets a Manim clip sit in any template.
 - **Set the frame rate.** Manim's quality presets carry their own rates (`-ql` is 15 fps, `-qh` is 60). Pass
   `--fps 30 -r 1920,1080` every time.
+
+For an opaque clip in the lecture template, use `pane.video` rather than adding a second video player. The
+`examples/manim-lecture` recipe renders the clip into `public/`, anchors the pane to existing narration cues, and
+regenerates `timeline.json`; `qc.py --project` then checks the referenced file and its frame count. The shared
+production pipeline's final render-review gate applies to the loudnorm master just as it does to other renderers.
 
 ## Look
 

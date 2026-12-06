@@ -42,5 +42,11 @@ uv run tools/pipeline_gate.py --project projects/my-doc --stage complete
 ## Required artifacts
 
 - `artifacts/research_brief.json` (cited claims)
-- `artifacts/asset_manifest.json` (exact filenames)
+- `artifacts/asset_manifest.json` (exact filenames, source/license declarations, local file status, and approval)
 - `artifacts/scene_plan.json` + measured VO under `public/audio/`
+
+Manifest entries follow `schemas/artifacts/asset_manifest.schema.json`. Use `license: "unknown"` with
+`license_status: "unverified"` when a license has not been checked. The compose gate requires each asset to be
+approved or marked not required with a reason. These are declarations: neither the manifest nor the gate verifies
+license terms or third-party rights. The `asset_manifest_check.py` report separates declared `status` from the
+filesystem-derived `file_status`.
