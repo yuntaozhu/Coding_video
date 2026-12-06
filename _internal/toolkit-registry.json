@@ -576,6 +576,27 @@
       "created": "2026-01-01",
       "updated": "2026-10-12"
     },
+    "media_provider_image": {
+      "path": "tools/media_provider_image.py",
+      "description": "Optional MuAPI text-to-image and image-to-image CLI with explicit terminal approval, cost ceiling, verified downloads, and pending asset provenance",
+      "usage": "uv run tools/media_provider_image.py generate --project projects/my-video --operation text-to-image --prompt 'A quiet lake at dawn'",
+      "status": "beta",
+      "category": "image-generation",
+      "backend": "MuAPI documented image task, estimate, upload, and prediction endpoints",
+      "requires": "MUAPI_API_KEY and MEDIA_PROVIDER_MAX_USD",
+      "envVars": [
+        "MUAPI_API_KEY",
+        "MEDIA_PROVIDER_MAX_USD",
+        "MEDIA_PROVIDER_MUAPI_OUTPUT_HOSTS"
+      ],
+      "capabilities": {
+        "text-to-image": "flux-dev-image",
+        "image-to-image": "flux-kontext-dev-i2i"
+      },
+      "note": "Local interactive CLI only. Live generation requires a MuAPI account and is not verified in offline tests. No video, lip sync, Wan2GP, or Antigravity support.",
+      "created": "2026-12-06",
+      "updated": "2026-12-06"
+    },
     "upscale": {
       "path": "tools/upscale.py",
       "description": "AI image upscaling using RealESRGAN - 2x/4x with optional face enhancement",

@@ -36,6 +36,30 @@
               "at": { "type": "string", "format": "date" },
               "reason": { "type": "string" }
             }
+          },
+          "generation": {
+            "type": "object",
+            "required": ["provider", "gateway", "model", "operation", "prompt", "parameters", "job_id", "sha256", "usage", "rights_review_status"],
+            "properties": {
+              "provider": { "type": "string", "minLength": 1 },
+              "gateway": { "type": "string", "minLength": 1 },
+              "model": { "type": "string", "minLength": 1 },
+              "operation": { "type": "string", "enum": ["text-to-image", "image-to-image"] },
+              "prompt": { "type": "string", "minLength": 1 },
+              "parameters": { "type": "object" },
+              "job_id": { "type": "string", "minLength": 1 },
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+              "usage": {
+                "type": "object",
+                "required": ["estimated_cost_usd", "actual_cost_usd", "currency"],
+                "properties": {
+                  "estimated_cost_usd": { "type": "number", "minimum": 0 },
+                  "actual_cost_usd": { "type": ["number", "null"], "minimum": 0 },
+                  "currency": { "type": "string", "const": "USD" }
+                }
+              },
+              "rights_review_status": { "type": "string", "enum": ["unreviewed", "reviewed"] }
+            }
           }
         },
         "allOf": [
