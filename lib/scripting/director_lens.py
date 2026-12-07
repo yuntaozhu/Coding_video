@@ -281,8 +281,10 @@ def write_director_lens(
         "## Next",
         "",
         f"1. Read `.agents/skills/cinematic-director/references/director_styles/{stem}.md`.",
-        "2. `uv run tools/dramatron_scaffold.py lens-hints --project <path>` for JSON hints.",
-        "3. Rewrite stub shots (`set-shot`), then refresh `engines`.",
+        "2. `uv run tools/dramatron_scaffold.py lens-hints --project <path>`",
+        "3. `uv run tools/dramatron_scaffold.py apply-lens --project <path>` "
+        "(stubs only; refine non-stubs by hand).",
+        "4. Refresh `engines` / `sync-scene-plan --from-motion` as needed.",
         "",
     ]
     path.write_text("\n".join(lines), encoding="utf-8")
@@ -298,7 +300,30 @@ def write_director_lens(
     }
     jpath = out_dir / "director_lens.json"
     jpath.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    stamp_project_lens(project, lid)
     return [path, jpath]
+
+
+def stamp_project_lens(project: Path, lens_id: str) -> None:
+    """Record director_lens id on project.json when the file exists or can be created lightly."""
+    pj_path = project / "project.json"
+    pj: dict[str, Any] = {}
+    if pj_path.is_file():
+        try:
+            loaded = json.loads(pj_path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                pj = loaded
+        except json.JSONDecodeError:
+            pj = {}
+    elif not project.is_dir():
+        return
+    else:
+        # Do not invent a full project.json; only stamp when one already exists
+        return
+    if pj.get("director_lens") == lens_id:
+        return
+    pj["director_lens"] = lens_id
+    pj_path.write_text(json.dumps(pj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def load_director_lens(project: Path) -> dict[str, Any] | None:
@@ -357,4 +382,82 @@ def lens_hints_report(project: Path) -> dict[str, Any]:
             )
             if k in params
         },
+    }
+
+
+def apply_lens_to_stubs(
+    project: Path,
+    *,
+    force: bool = False,
+    title: str = "",
+    logline: str = "",
+) -> dict[str, Any]:
+    """Merge active lens craft hints into stub shots (skip refined craft unless force).
+
+    Only patches size_angle_lens / move / holds. Does not invent dialogue or plots.
+    """
+    from lib.scripting.dramatron import (  # local import avoids cycle at module load
+        load_shot_list,
+        save_shot_list,
+        shot_is_stub,
+    )
+
+    report = lens_hints_report(project)
+    if not report.get("ok"):
+        return {"ok": False, "error": report.get("error"), "updated": [], "skipped": []}
+
+    hints = report.get("shot_craft_hints") or {}
+    if not hints.get("size") and not hints.get("move"):
+        return {
+            "ok": False,
+            "error": "Active lens has no usable shot_craft_hints (re-run set-lens with modules installed)",
+            "updated": [],
+            "skipped": [],
+        }
+
+    try:
+        shots = load_shot_list(project)
+    except FileNotFoundError:
+        return {
+            "ok": False,
+            "error": "No shot_list.json — export / shots first",
+            "updated": [],
+            "skipped": [],
+        }
+
+    updated: list[str] = []
+    skipped: list[str] = []
+    for sh in shots:
+        sid = str(sh.get("id") or "")
+        if not sid:
+            continue
+        if not force and not shot_is_stub(sh):
+            skipped.append(sid)
+            continue
+        if hints.get("size"):
+            sh["size_angle_lens"] = hints["size"]
+        if hints.get("move"):
+            sh["move"] = hints["move"]
+        if hints.get("holds"):
+            sh["holds"] = hints["holds"]
+        elif force or shot_is_stub(sh):
+            # Clear stub/TBD holds when we sealed size/move
+            holds = str(sh.get("holds") or "")
+            if "tbd" in holds.lower() or "stub" in holds.lower():
+                sh["holds"] = "lens grammar applied; refine per beat"
+        # Tag for agents without claiming the shot is final
+        sh["director_lens"] = report.get("id")
+        updated.append(sid)
+
+    save_shot_list(project, shots, title=title, logline=logline)
+    if report.get("id"):
+        stamp_project_lens(project, str(report["id"]))
+
+    return {
+        "ok": True,
+        "id": report.get("id"),
+        "updated": updated,
+        "skipped": skipped,
+        "force": force,
+        "hints": hints,
     }

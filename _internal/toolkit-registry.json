@@ -842,8 +842,8 @@
     },
     "dramatron_scaffold": {
       "path": "tools/dramatron_scaffold.py",
-      "description": "Dramatron hierarchical scaffold; export/engines/set-lens/list-lenses/lens-hints/audio-scenes/sync-vo/next/ready; story-film gate; no hosted LLM",
-      "usage": "uv run tools/dramatron_scaffold.py lens-hints --project projects/my-film",
+      "description": "Dramatron hierarchical scaffold; export/engines/set-lens/apply-lens/list-lenses/lens-hints/audio-scenes/sync-vo/next/ready; story-film gate; no hosted LLM",
+      "usage": "uv run tools/dramatron_scaffold.py apply-lens --project projects/my-film",
       "status": "beta",
       "category": "project",
       "created": "2026-12-05",

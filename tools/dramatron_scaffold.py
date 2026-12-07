@@ -618,6 +618,59 @@ def cmd_lens_hints(args: argparse.Namespace) -> int:
     return 0 if report.get("ok") else 1
 
 
+def cmd_apply_lens(args: argparse.Namespace) -> int:
+    """Merge lens craft hints into stub shots (skip refined unless --force)."""
+    from lib.scripting.director_lens import apply_lens_to_stubs
+    from lib.scripting.dramatron import load_story
+
+    project = _project(args.project)
+    title = ""
+    logline = ""
+    story_path = project / "artifacts" / "dramatron" / "story.json"
+    if story_path.is_file():
+        try:
+            story = load_story(project)
+            title = story.title or ""
+            logline = story.logline or ""
+        except Exception:
+            pass
+    report = apply_lens_to_stubs(
+        project,
+        force=args.force,
+        title=title,
+        logline=logline,
+    )
+    if args.json:
+        print(json.dumps({"project": str(project), **report}, indent=2, ensure_ascii=False))
+    else:
+        if not report.get("ok"):
+            print(f"error: {report.get('error')}", file=sys.stderr)
+            return 1
+        print(f"Applied lens {report.get('id')} to {len(report.get('updated') or [])} shot(s)")
+        if report.get("updated"):
+            print("  updated: " + ", ".join(report["updated"]))
+        if report.get("skipped"):
+            print(
+                f"  skipped (already sealed): {', '.join(report['skipped'])} "
+                "(use --force to overwrite)"
+            )
+        hints = report.get("hints") or {}
+        if hints.get("size"):
+            print(f"  size← {hints['size']}")
+        if hints.get("move"):
+            print(f"  move← {hints['move']}")
+    if report.get("ok") and report.get("updated") and not args.no_refresh:
+        if story_path.is_file():
+            try:
+                story = load_story(project)
+            except Exception:
+                from lib.scripting.dramatron import DramatronStory
+
+                story = DramatronStory(title=title or project.name, logline=logline)
+            _refresh_engines(project, story, no_tsx=args.no_tsx)
+    return 0 if report.get("ok") else 1
+
+
 def cmd_next(args: argparse.Namespace) -> int:
     """Print ordered next commands for this story-film project."""
     from lib.scripting.dramatron import suggest_next_steps
@@ -941,6 +994,25 @@ def main() -> int:
     p_lens_hints.add_argument("--project", required=True)
     p_lens_hints.add_argument("--json", action="store_true")
     p_lens_hints.set_defaults(func=cmd_lens_hints)
+
+    p_apply_lens = sub.add_parser(
+        "apply-lens",
+        help="Merge active lens craft into stub shots (size/move/holds); skip sealed unless --force",
+    )
+    p_apply_lens.add_argument("--project", required=True)
+    p_apply_lens.add_argument(
+        "--force",
+        action="store_true",
+        help="Also overwrite non-stub (already sealed) shots",
+    )
+    p_apply_lens.add_argument(
+        "--no-refresh",
+        action="store_true",
+        help="Do not regenerate engines HANDOFF after applying",
+    )
+    p_apply_lens.add_argument("--no-tsx", action="store_true")
+    p_apply_lens.add_argument("--json", action="store_true")
+    p_apply_lens.set_defaults(func=cmd_apply_lens)
 
     p_next = sub.add_parser(
         "next",

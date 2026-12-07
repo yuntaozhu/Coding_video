@@ -45,6 +45,7 @@ uv run tools/dramatron_scaffold.py audio-scenes --project projects/<name>
 uv run tools/dramatron_scaffold.py sync-vo --project projects/<name>
 uv run tools/dramatron_scaffold.py list-lenses
 uv run tools/dramatron_scaffold.py set-lens --project projects/<name> --lens wong_kar_wai
+uv run tools/dramatron_scaffold.py apply-lens --project projects/<name>
 uv run tools/dramatron_scaffold.py next --project projects/<name>
 uv run tools/dramatron_scaffold.py ready --project projects/<name>
 uv run tools/dramatron_scaffold.py validate --project projects/<name>

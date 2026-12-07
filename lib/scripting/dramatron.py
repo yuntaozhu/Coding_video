@@ -389,8 +389,8 @@ def suggest_next_steps(project: Path) -> dict[str, Any]:
         )
     elif stub_ids and lens_path.is_file():
         add(
-            f"uv run tools/dramatron_scaffold.py lens-hints --project {proj}",
-            "Active lens — use shot_craft_hints when sealing stubs",
+            f"uv run tools/dramatron_scaffold.py apply-lens --project {proj}",
+            "Active lens — merge craft into stub shots (lens-hints to preview)",
         )
 
     if stub_ids:

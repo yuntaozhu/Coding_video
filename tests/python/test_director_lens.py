@@ -115,6 +115,57 @@ class DirectorLensTests(unittest.TestCase):
             self.assertTrue(hpayload.get("ok"))
             self.assertEqual(hpayload.get("id"), "kubrick")
 
+    def test_apply_lens_stubs_only(self) -> None:
+        from lib.scripting.director_lens import apply_lens_to_stubs, write_director_lens
+        from lib.scripting.dramatron import save_shot_list, shot_is_stub
+
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "film"
+            project.mkdir()
+            (project / "project.json").write_text(
+                json.dumps({"name": "film", "phase": "planning"}),
+                encoding="utf-8",
+            )
+            write_director_lens(project, "kubrick")
+            stub = {
+                "id": "SH-001",
+                "size_angle_lens": "MS, eye-level, 35-50mm (stub: refine with shot-director)",
+                "move": "hold",
+                "holds": "scale reference + screen direction TBD",
+                "beat_purpose": "Plant reveal",
+                "engine_hint": "undecided",
+                "dur_s": 8.0,
+            }
+            sealed = {
+                "id": "SH-002",
+                "size_angle_lens": "CU, 40mm",
+                "move": "slow push-in",
+                "holds": "locked with sealed move",
+                "beat_purpose": "Face",
+                "engine_hint": "remotion",
+                "dur_s": 6.0,
+            }
+            self.assertTrue(shot_is_stub(stub))
+            self.assertFalse(shot_is_stub(sealed))
+            save_shot_list(project, [stub, sealed], title="T", logline="L")
+
+            report = apply_lens_to_stubs(project, title="T", logline="L")
+            self.assertTrue(report["ok"], report)
+            self.assertEqual(report["updated"], ["SH-001"])
+            self.assertEqual(report["skipped"], ["SH-002"])
+
+            shots = json.loads(
+                (project / "artifacts" / "dramatron" / "shot_list.json").read_text(
+                    encoding="utf-8"
+                )
+            )["shots"]
+            by_id = {s["id"]: s for s in shots}
+            self.assertNotIn("stub: refine", by_id["SH-001"]["size_angle_lens"].lower())
+            self.assertEqual(by_id["SH-001"].get("director_lens"), "kubrick")
+            self.assertEqual(by_id["SH-002"]["move"], "slow push-in")
+            pj = json.loads((project / "project.json").read_text(encoding="utf-8"))
+            self.assertEqual(pj.get("director_lens"), "kubrick")
+
 
 if __name__ == "__main__":
     unittest.main()

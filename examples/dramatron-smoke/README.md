@@ -38,7 +38,8 @@ uv run tools/dramatron_scaffold.py list-lenses
 uv run tools/dramatron_scaffold.py set-lens --project examples/dramatron-smoke \
   --lens kubrick
 uv run tools/dramatron_scaffold.py lens-hints --project examples/dramatron-smoke
-# → artifacts/engines/DIRECTOR_LENS.md + director_lens.json
+uv run tools/dramatron_scaffold.py apply-lens --project examples/dramatron-smoke
+# → DIRECTOR_LENS.md + director_lens.json; stub size/move/holds sealed from lens
 ```
 
 Refine stubs with `directing-bridge` / `shot-director`, then:

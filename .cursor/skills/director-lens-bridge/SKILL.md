@@ -42,6 +42,8 @@ uv run tools/dramatron_scaffold.py set-lens --project projects/<name> --lens won
 # aliases: 王家卫 / hitchcock / 希区柯克 / kubrick …
 # writes DIRECTOR_LENS.md + director_lens.json (parsed 风格参数) and refreshes HANDOFF
 uv run tools/dramatron_scaffold.py lens-hints --project projects/<name>
+uv run tools/dramatron_scaffold.py apply-lens --project projects/<name>
+# stubs only: patches size/move/holds; sealed shots skipped unless --force
 ```
 
 ## Available lenses (ids)
