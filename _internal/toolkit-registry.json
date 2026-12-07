@@ -28,6 +28,14 @@
       "created": "2026-12-04",
       "updated": "2026-12-05"
     },
+    "wan2gp-local-images": {
+      "path": ".cursor/skills/wan2gp-local-images/",
+      "description": "Optional Cursor workflow for one confirmed local WanGP text-to-image or image-to-image job; no cloud fallback or video generation",
+      "status": "beta",
+      "upstream": "https://github.com/deepbeepmeep/WanGP",
+      "created": "2026-12-07",
+      "updated": "2026-12-07"
+    },
     "director-lens-bridge": {
       "path": ".cursor/skills/director-lens-bridge/",
       "description": "Optional named-director method lenses via cinematic-director (Spielberg…Coen); one lens per scene; pairs with directing-bridge / dramatron next",
@@ -468,6 +476,18 @@
       "created": "2026-12-01",
       "updated": "2026-12-01",
       "category": "setup"
+    },
+    "wan2gp_local": {
+      "path": "tools/wan2gp_local.py",
+      "description": "Optional local WanGP image generation and editing via the documented Python API, with runtime discovery, explicit confirmation, bounded output and pending asset provenance",
+      "usage": "uv run tools/wan2gp_local.py doctor [--discover] | generate --project PROJECT --settings EXPORTED.json --mode t2i|i2i",
+      "status": "beta",
+      "optional": true,
+      "requires": "Existing WanGP installation and its Python runtime, NVIDIA driver/GPU for generation, and user-exported WanGP image settings; does not install or download weights",
+      "documentation": ".cursor/skills/wan2gp-local-images/SKILL.md",
+      "created": "2026-12-07",
+      "updated": "2026-12-07",
+      "category": "image-generation"
     },
     "modal_setup": {
       "path": "tools/modal_setup.py",

@@ -62,9 +62,16 @@ Full tables: [cursor-ecosystem.md](./cursor-ecosystem.md). Pipeline stages: [pro
 | Multitrack co-edit / PR export | Timeline MCP | `.cursor/skills/pireel-bridge` (hosted) or `.cursor/skills/openchatcut-bridge` (local AGPL) |
 | Trim, loudness, captions, stitch | Finish | `.claude/skills/ffmpeg/SKILL.md` + `qc.py` |
 | Is this machine's four-lane stack ready? | Setup | `uv run tools/cursor_ecosystem_doctor.py` |
+| Generate or edit an image on this machine | Optional local WanGP | `.cursor/skills/wan2gp-local-images/SKILL.md` |
 
 Motion craft numbers in `.claude/skills/remotion/motion-craft.md` are adapted from
 HyperFrames so Remotion and HTML title work share the same timing feel.
+
+### Optional local image generation
+
+The WanGP image provider is a separate local tool for Cursor projects. It uses WanGP's documented Python API with a single settings object exported by WanGP. Set `WANGP_ROOT`, then run `uv run tools/wan2gp_local.py doctor --discover` to inspect installed image models and their reported availability. Discovery initializes the local runtime and asks for confirmation.
+
+To generate, export one text to image or image to image task from WanGP and run `uv run tools/wan2gp_local.py generate` with the project, settings file, and mode. The command confirms before starting, permits one local GPU job at a time, caps resolution, and never falls back to a cloud provider. Candidates go into `generated-assets/` and remain pending review in the project's asset manifest. WanGP and model weights are not installed or downloaded by this toolkit. Video generation is not included.
 
 ### Start with Remotion
 

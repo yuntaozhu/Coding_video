@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import socket
 import subprocess
@@ -415,6 +416,19 @@ def checks() -> list[dict]:
         "toolkit:archive_still_pack",
         ok=(ROOT / "tools" / "archive_still_pack.py").is_file(),
         detail="Wikimedia/Archive hunt checklist from asset_manifest",
+        lane="1",
+        required=False,
+    )
+    wangp_root_value = os.environ.get("WANGP_ROOT")
+    wangp_root = Path(wangp_root_value).expanduser() if wangp_root_value else None
+    add(
+        "provider:wan2gp-local",
+        ok=bool(wangp_root and (wangp_root / "wgp.py").is_file()),
+        detail=(
+            f"configured at {wangp_root}; run tools/wan2gp_local.py doctor --discover"
+            if wangp_root and (wangp_root / "wgp.py").is_file()
+            else "optional; set WANGP_ROOT to a WanGP install, then run tools/wan2gp_local.py doctor"
+        ),
         lane="1",
         required=False,
     )

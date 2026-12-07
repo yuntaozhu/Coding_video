@@ -27,6 +27,7 @@ templates, components, their status) in [`toolkit-registry.json`](toolkit-regist
 | Kit design layer (fonts, layouts, motif, logo) | #188 | Parked draft |
 | Working in other coding agents | #240 | Name stays. Cursor migration ships (`scripts/migrate_to_cursor.py`, `docs/cursor.md`); same-brief Claude Code vs Codex comparison still open |
 | Cursor four-lane ecosystem (OpenMotion Studio, video-use, Timeline MCP bridges) | `docs/cursor-ecosystem.md`, `.cursor/skills/*-bridge` | Bridges + siblings + MCP wired; `cursor_ecosystem_doctor.py` green on required checks; tanqi story proof deferred |
+| Local WanGP image provider | `tools/wan2gp_local.py`, `.cursor/skills/wan2gp-local-images` | Optional Cursor MVP uses WanGP's documented Python API and exported settings; offline tests cover guardrails; no real GPU smoke yet. Separate from optional cloud MuAPI in PR #3. |
 
 ---
 
