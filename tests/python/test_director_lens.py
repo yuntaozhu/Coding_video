@@ -34,12 +34,23 @@ class DirectorLensTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             project = Path(tmp) / "film"
             project.mkdir()
-            path = write_director_lens(project, "王家卫")
-            self.assertTrue(path.is_file())
+            paths = write_director_lens(project, "王家卫")
+            self.assertEqual(len(paths), 2)
+            self.assertTrue(paths[0].is_file())
+            self.assertTrue(paths[1].is_file())
             loaded = load_director_lens(project)
             assert loaded is not None
             self.assertEqual(loaded["id"], "wong_kar_wai")
-            self.assertIn("wong_kar_wai", path.read_text(encoding="utf-8"))
+            self.assertIn("wong_kar_wai", paths[0].read_text(encoding="utf-8"))
+            self.assertIn("shot_craft_hints", loaded)
+            # Kubrick module should expose lens kit when installed
+            write_director_lens(project, "kubrick")
+            loaded_k = load_director_lens(project)
+            assert loaded_k is not None
+            params = loaded_k.get("params") or {}
+            if loaded_k.get("module_present"):
+                self.assertIn(18, params.get("lens_kit_mm") or [])
+                self.assertTrue((loaded_k.get("shot_craft_hints") or {}).get("move"))
 
     def test_cli_list_and_set(self) -> None:
         listed = subprocess.run(
@@ -78,8 +89,31 @@ class DirectorLensTests(unittest.TestCase):
             )
             self.assertEqual(r.returncode, 0, (r.stderr or "") + (r.stdout or ""))
             lens = project / "artifacts" / "engines" / "DIRECTOR_LENS.md"
+            jpath = project / "artifacts" / "engines" / "director_lens.json"
             self.assertTrue(lens.is_file())
+            self.assertTrue(jpath.is_file())
             self.assertIn("kubrick", lens.read_text(encoding="utf-8"))
+
+            hints = subprocess.run(
+                [
+                    sys.executable,
+                    str(TOOL),
+                    "lens-hints",
+                    "--project",
+                    str(project),
+                    "--json",
+                ],
+                cwd=str(ROOT),
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                check=False,
+            )
+            self.assertEqual(hints.returncode, 0, hints.stderr or "")
+            hpayload = json.loads(hints.stdout or "{}")
+            self.assertTrue(hpayload.get("ok"))
+            self.assertEqual(hpayload.get("id"), "kubrick")
 
 
 if __name__ == "__main__":

@@ -29,7 +29,10 @@ stages:
       - artifacts/dramatron/SHOT_LIST.md
       - MOTION.md
       - artifacts/scene_plan.json
+      - artifacts/engines/DIRECTOR_LENS.md
+      - artifacts/engines/director_lens.json
     approval: true
+    notes: optional set-lens / director-lens-bridge before sealing shot craft
   - id: assets
     produces: [public, design.md]
     approval: false
@@ -41,6 +44,7 @@ stages:
     produces:
       - artifacts/engines/HANDOFF.md
       - artifacts/engines/blender_spec.stub.json
+      - artifacts/engines/director_lens.json
       - public
     approval: false
   - id: compose

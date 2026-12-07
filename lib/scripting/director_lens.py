@@ -5,11 +5,24 @@ High-level grammar only — never authorized copies of shots, dialogue, characte
 
 from __future__ import annotations
 
+import json
+import re
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 AGENTS_LENS_ROOT = ROOT / ".agents" / "skills" / "cinematic-director" / "references" / "director_styles"
+
+_YAML_FENCE = re.compile(r"```yaml\s*\n(.*?)```", re.DOTALL | re.IGNORECASE)
+_ONE_LINE = re.compile(
+    r"##\s*一句话镜头[^\n]*\n+(?:.*?\n)?\s*(.+?)\s*\n",
+    re.DOTALL,
+)
+_NUM_LIST = re.compile(r"lens_kit_mm:\s*\[([^\]]+)\]")
+_STR_LIST = re.compile(r"(prefer|avoid|shot_size_bias|negative_prompt_adds):\s*\[([^\]]*)\]", re.DOTALL)
+_MOTION = re.compile(r"motion_budget:\s*(\w+)")
+_ASL = re.compile(r"avg_shot_length_s:\s*[\"']?([^\"'\n]+)")
+_STYLE_ID = re.compile(r"style_id:\s*(\w+)")
 
 # id → (module filename stem without .md, one-line EN/ZH label)
 LENS_CATALOG: dict[str, tuple[str, str]] = {
@@ -128,14 +141,99 @@ def list_lenses(*, styles_root: Path | None = None) -> list[dict[str, Any]]:
     return rows
 
 
+def _strip_inline_comments(block: str) -> str:
+    out: list[str] = []
+    for line in block.splitlines():
+        if "#" in line:
+            line = line.split("#", 1)[0].rstrip()
+        out.append(line)
+    return "\n".join(out)
+
+
+def _parse_quoted_list(inner: str) -> list[str]:
+    items = re.findall(r"[\"']([^\"']+)[\"']", inner)
+    if items:
+        return [i.strip() for i in items if i.strip()]
+    return [p.strip() for p in inner.split(",") if p.strip()]
+
+
+def extract_style_params(module_text: str) -> dict[str, Any]:
+    """Pull machine-usable fields from a DirectorSKILL style module (no PyYAML)."""
+    params: dict[str, Any] = {}
+    one = _ONE_LINE.search(module_text)
+    if one:
+        params["one_line"] = one.group(1).strip()
+
+    fence = _YAML_FENCE.search(module_text)
+    if not fence:
+        return params
+    raw = _strip_inline_comments(fence.group(1))
+    params["style_yaml"] = fence.group(1).strip()
+
+    sid = _STYLE_ID.search(raw)
+    if sid:
+        params["style_id"] = sid.group(1)
+
+    nums = _NUM_LIST.search(raw)
+    if nums:
+        kit: list[int] = []
+        for part in nums.group(1).split(","):
+            part = part.strip()
+            if re.fullmatch(r"-?\d+", part):
+                kit.append(int(part))
+        if kit:
+            params["lens_kit_mm"] = kit
+
+    for m in _STR_LIST.finditer(raw):
+        key, inner = m.group(1), m.group(2)
+        params[key] = _parse_quoted_list(inner)
+
+    mb = _MOTION.search(raw)
+    if mb:
+        params["motion_budget"] = mb.group(1)
+
+    asl = _ASL.search(raw)
+    if asl:
+        params["avg_shot_length_s"] = asl.group(1).strip().rstrip(",")
+
+    return params
+
+
+def shot_craft_hints(params: dict[str, Any]) -> dict[str, str]:
+    """Suggest set-shot fields from extracted style params (starting defaults only)."""
+    hints: dict[str, str] = {}
+    kit = params.get("lens_kit_mm") or []
+    sizes = params.get("shot_size_bias") or []
+    prefer = params.get("prefer") or []
+    mm = kit[0] if kit else 35
+    size_label = sizes[0] if sizes else "framed beat"
+    hints["size"] = f"{size_label}, {mm}mm"
+    if prefer:
+        hints["move"] = prefer[0]
+    elif params.get("motion_budget") == "low":
+        hints["move"] = "locked or constant-speed axial move"
+    else:
+        hints["move"] = "one sealed camera move"
+    holds = []
+    if params.get("avoid"):
+        holds.append("avoid: " + "; ".join(params["avoid"][:3]))
+    if params.get("avg_shot_length_s"):
+        holds.append(f"ASL target {params['avg_shot_length_s']}")
+    if holds:
+        hints["holds"] = " | ".join(holds)
+    if params.get("one_line"):
+        hints["purpose"] = params["one_line"][:120]
+    return hints
+
+
 def write_director_lens(
     project: Path,
     lens: str,
     *,
     note: str = "high-level method only; original shots for this story",
     styles_root: Path | None = None,
-) -> Path:
-    """Write artifacts/engines/DIRECTOR_LENS.md for one resolved lens id."""
+) -> list[Path]:
+    """Write DIRECTOR_LENS.md + director_lens.json for one resolved lens id."""
     lid = resolve_lens_id(lens)
     stem, label = LENS_CATALOG[lid]
     module = lens_module_path(lid, styles_root=styles_root)
@@ -143,6 +241,10 @@ def write_director_lens(
     out_dir.mkdir(parents=True, exist_ok=True)
     path = out_dir / "DIRECTOR_LENS.md"
     installed = module.is_file()
+    module_text = module.read_text(encoding="utf-8") if installed else ""
+    params = extract_style_params(module_text) if module_text else {}
+    hints = shot_craft_hints(params) if params else {}
+
     lines = [
         "# Director lens",
         "",
@@ -151,6 +253,7 @@ def write_director_lens(
         f"- source: cinematic-director / references/director_styles/{stem}.md",
         f"- module_present: {'yes' if installed else 'no — install DirectorSKILL → .agents/skills/cinematic-director'}",
         f"- note: {note}",
+        f"- params: `artifacts/engines/director_lens.json`",
         "",
         "## Rules",
         "",
@@ -158,19 +261,58 @@ def write_director_lens(
         "- Methods / grammar only — do not copy real-film shots, dialogue, characters, or plots.",
         "- Apply via `director-lens-bridge` + `shot-director` / `set-shot`, then `sync-scene-plan`.",
         "",
+    ]
+    if hints:
+        lines += [
+            "## Suggested set-shot defaults (edit per beat)",
+            "",
+            f"- size: {hints.get('size', '')}",
+            f"- move: {hints.get('move', '')}",
+            f"- holds: {hints.get('holds', '')}",
+            f"- purpose seed: {hints.get('purpose', '')}",
+            "",
+            "```bash",
+            f'uv run tools/dramatron_scaffold.py set-shot --project {project.as_posix()} \\',
+            f'  --shot SH-001 --size "{hints.get("size", "")}" --move "{hints.get("move", "")}"',
+            "```",
+            "",
+        ]
+    lines += [
         "## Next",
         "",
         f"1. Read `.agents/skills/cinematic-director/references/director_styles/{stem}.md`.",
-        "2. Rewrite stub shots under that grammar (`dramatron_scaffold.py set-shot …`).",
-        "3. `uv run tools/dramatron_scaffold.py engines --project <path>` to refresh HANDOFF.",
+        "2. `uv run tools/dramatron_scaffold.py lens-hints --project <path>` for JSON hints.",
+        "3. Rewrite stub shots (`set-shot`), then refresh `engines`.",
         "",
     ]
     path.write_text("\n".join(lines), encoding="utf-8")
-    return path
+
+    payload = {
+        "id": lid,
+        "label": label,
+        "module": f"{stem}.md",
+        "module_present": installed,
+        "note": note,
+        "params": params,
+        "shot_craft_hints": hints,
+    }
+    jpath = out_dir / "director_lens.json"
+    jpath.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return [path, jpath]
 
 
 def load_director_lens(project: Path) -> dict[str, Any] | None:
-    """Parse artifacts/engines/DIRECTOR_LENS.md if present."""
+    """Load director_lens.json if present, else parse DIRECTOR_LENS.md."""
+    jpath = project / "artifacts" / "engines" / "director_lens.json"
+    if jpath.is_file():
+        try:
+            data = json.loads(jpath.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                data["path"] = str(jpath)
+                return data
+        except json.JSONDecodeError:
+            pass
+
     path = project / "artifacts" / "engines" / "DIRECTOR_LENS.md"
     if not path.is_file():
         return None
@@ -185,3 +327,34 @@ def load_director_lens(project: Path) -> dict[str, Any] | None:
         elif s.startswith("- source:"):
             data["source"] = s.split(":", 1)[1].strip()
     return data
+
+
+def lens_hints_report(project: Path) -> dict[str, Any]:
+    """Return shot_craft_hints + params for the active project lens."""
+    loaded = load_director_lens(project)
+    if not loaded:
+        return {"ok": False, "error": "No DIRECTOR_LENS.md / director_lens.json — run set-lens first"}
+    hints = loaded.get("shot_craft_hints") or {}
+    params = loaded.get("params") or {}
+    if not hints and params:
+        hints = shot_craft_hints(params)
+    return {
+        "ok": True,
+        "id": loaded.get("id"),
+        "label": loaded.get("label"),
+        "shot_craft_hints": hints,
+        "params": {
+            k: params[k]
+            for k in (
+                "lens_kit_mm",
+                "prefer",
+                "avoid",
+                "shot_size_bias",
+                "motion_budget",
+                "avg_shot_length_s",
+                "one_line",
+                "negative_prompt_adds",
+            )
+            if k in params
+        },
+    }

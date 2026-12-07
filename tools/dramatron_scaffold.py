@@ -562,17 +562,18 @@ def cmd_list_lenses(args: argparse.Namespace) -> int:
 
 
 def cmd_set_lens(args: argparse.Namespace) -> int:
-    """Write artifacts/engines/DIRECTOR_LENS.md for one method lens."""
+    """Write artifacts/engines/DIRECTOR_LENS.md (+ director_lens.json) for one method lens."""
     from lib.scripting.director_lens import write_director_lens
     from lib.scripting.dramatron import DramatronStory, load_story
 
     project = _project(args.project)
     try:
-        path = write_director_lens(project, args.lens, note=args.note)
+        paths = write_director_lens(project, args.lens, note=args.note)
     except KeyError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
-    print(f"Wrote {path}")
+    for path in paths:
+        print(f"Wrote {path}")
     if not args.no_refresh:
         story_path = project / "artifacts" / "dramatron" / "story.json"
         if story_path.is_file():
@@ -584,6 +585,37 @@ def cmd_set_lens(args: argparse.Namespace) -> int:
         else:
             print("skip engines refresh (no dramatron story yet)")
     return 0
+
+
+def cmd_lens_hints(args: argparse.Namespace) -> int:
+    """Print shot_craft_hints from the active director_lens.json."""
+    from lib.scripting.director_lens import lens_hints_report
+
+    project = _project(args.project)
+    report = lens_hints_report(project)
+    if args.json:
+        print(json.dumps({"project": str(project), **report}, indent=2, ensure_ascii=False))
+    else:
+        if not report.get("ok"):
+            print(f"error: {report.get('error')}", file=sys.stderr)
+            return 1
+        print(f"Lens {report.get('id')} — {report.get('label')}")
+        hints = report.get("shot_craft_hints") or {}
+        for key in ("size", "move", "holds", "purpose"):
+            if hints.get(key):
+                print(f"  {key}: {hints[key]}")
+        params = report.get("params") or {}
+        if params.get("lens_kit_mm"):
+            print(f"  lens_kit_mm: {params['lens_kit_mm']}")
+        if params.get("prefer"):
+            print("  prefer moves:")
+            for p in params["prefer"][:5]:
+                print(f"    - {p}")
+        if params.get("avoid"):
+            print("  avoid:")
+            for p in params["avoid"][:5]:
+                print(f"    - {p}")
+    return 0 if report.get("ok") else 1
 
 
 def cmd_next(args: argparse.Namespace) -> int:
@@ -901,6 +933,14 @@ def main() -> int:
     )
     p_set_lens.add_argument("--no-tsx", action="store_true")
     p_set_lens.set_defaults(func=cmd_set_lens)
+
+    p_lens_hints = sub.add_parser(
+        "lens-hints",
+        help="Print set-shot defaults from artifacts/engines/director_lens.json",
+    )
+    p_lens_hints.add_argument("--project", required=True)
+    p_lens_hints.add_argument("--json", action="store_true")
+    p_lens_hints.set_defaults(func=cmd_lens_hints)
 
     p_next = sub.add_parser(
         "next",

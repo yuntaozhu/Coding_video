@@ -387,6 +387,11 @@ def suggest_next_steps(project: Path) -> dict[str, Any]:
             "No DIRECTOR_LENS.md yet — optional method overlay before sealing craft "
             "(list-lenses for ids; director-lens-bridge)",
         )
+    elif stub_ids and lens_path.is_file():
+        add(
+            f"uv run tools/dramatron_scaffold.py lens-hints --project {proj}",
+            "Active lens — use shot_craft_hints when sealing stubs",
+        )
 
     if stub_ids:
         sid = stub_ids[0]
@@ -1610,7 +1615,8 @@ def export_engine_stubs(
             + (f" — {lens_info['label']}" if lens_info.get("label") else ""),
             "- Apply grammar via `director-lens-bridge` + `shot-director` / `set-shot`.",
             "- Methods only; do not copy real-film shots or plots.",
-            f"- File: `artifacts/engines/DIRECTOR_LENS.md`",
+            "- Files: `DIRECTOR_LENS.md` + `director_lens.json` "
+            "(`dramatron_scaffold.py lens-hints`).",
         ]
     else:
         lens_block = [

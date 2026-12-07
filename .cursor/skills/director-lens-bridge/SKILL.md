@@ -40,7 +40,8 @@ If the user names a director with **no** module: say so, name the nearest axis, 
 uv run tools/dramatron_scaffold.py list-lenses
 uv run tools/dramatron_scaffold.py set-lens --project projects/<name> --lens wong_kar_wai
 # aliases: 王家卫 / hitchcock / 希区柯克 / kubrick …
-# writes artifacts/engines/DIRECTOR_LENS.md and refreshes engines HANDOFF
+# writes DIRECTOR_LENS.md + director_lens.json (parsed 风格参数) and refreshes HANDOFF
+uv run tools/dramatron_scaffold.py lens-hints --project projects/<name>
 ```
 
 ## Available lenses (ids)

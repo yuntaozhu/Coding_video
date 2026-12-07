@@ -29,12 +29,19 @@ Then open:
 - `artifacts/scene_plan.json`
 - `pipeline.yaml` (after `init_pipeline --def story-film`)
 
-Refine shots with `.cursor/skills/directing-bridge` / `shot-director`. After editing
-Optional directing polish after export: `director-lens-bridge` (one style lens from
-`cinematic-director`, e.g. `wong_kar_wai` / `kubrick`) then `directing-bridge` /
-`shot-director`. Methods only — do not copy real-film shots.
+## Directing polish (optional lens)
 
-`MOTION.md` Duration_s / Purpose fields:
+One method lens at a time (`director-lens-bridge`). Methods only — do not copy real-film shots.
+
+```bash
+uv run tools/dramatron_scaffold.py list-lenses
+uv run tools/dramatron_scaffold.py set-lens --project examples/dramatron-smoke \
+  --lens kubrick
+uv run tools/dramatron_scaffold.py lens-hints --project examples/dramatron-smoke
+# → artifacts/engines/DIRECTOR_LENS.md + director_lens.json
+```
+
+Refine stubs with `directing-bridge` / `shot-director`, then:
 
 ```bash
 uv run tools/dramatron_scaffold.py sync-scene-plan \

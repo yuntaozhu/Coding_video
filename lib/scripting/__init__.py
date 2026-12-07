@@ -41,9 +41,12 @@ from .teaching import (
 )
 from .director_lens import (
     LENS_CATALOG,
+    extract_style_params,
+    lens_hints_report,
     list_lenses,
     load_director_lens,
     resolve_lens_id,
+    shot_craft_hints,
     write_director_lens,
 )
 
@@ -84,8 +87,11 @@ __all__ = [
     "export_teaching_motion",
     "teaching_next_steps",
     "LENS_CATALOG",
+    "extract_style_params",
+    "lens_hints_report",
     "list_lenses",
     "load_director_lens",
     "resolve_lens_id",
+    "shot_craft_hints",
     "write_director_lens",
 ]
