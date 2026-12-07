@@ -43,6 +43,10 @@ class FakeProvider:
         self.uploaded.append(path)
         return "https://api.muapi.ai/upload/reference.png"
 
+    def upload_media(self, path: Path) -> str:
+        self.uploaded.append(path)
+        return f"https://api.muapi.ai/upload/{path.name}"
+
     def estimate(self, model: str, payload: dict) -> tuple[float, str]:
         self.estimated.append((model, payload))
         return self.cost, "USD"
@@ -69,6 +73,20 @@ def fake_download(url: str, stem: Path, allowed_hosts: set[str]):
         "mime_type": "image/png",
         "width": 4,
         "height": 3,
+        "sha256": hashlib.sha256(data).hexdigest(),
+    }
+
+
+def fake_lipsync_download(url: str, stem: Path, allowed_hosts: set[str]):
+    if url != "https://api.muapi.ai/generated/lipsync.mp4":
+        raise AssertionError(url)
+    target = stem.with_suffix(".mp4")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    data = b"\x00\x00\x00\x18ftypmp42" + b"0" * 32
+    target.write_bytes(data)
+    return target, {
+        "bytes": len(data),
+        "mime_type": "video/mp4",
         "sha256": hashlib.sha256(data).hexdigest(),
     }
 
@@ -103,6 +121,140 @@ class MediaProviderImageTests(unittest.TestCase):
                 reference_url="https://api.muapi.ai/reference.png",
                 aspect_ratio="0:1",
             )
+
+    def test_lipsync_payload_is_video_audio_and_requires_both_urls(self):
+        model, payload = media.build_lipsync_payload(
+            "https://api.muapi.ai/upload/source.mp4",
+            "https://api.muapi.ai/upload/voice.wav",
+        )
+        self.assertEqual(model, "sync-lipsync")
+        self.assertEqual(payload["video_url"], "https://api.muapi.ai/upload/source.mp4")
+        self.assertEqual(payload["audio_url"], "https://api.muapi.ai/upload/voice.wav")
+        with self.assertRaisesRegex(ValueError, "audio URL"):
+            media.build_lipsync_payload("https://api.muapi.ai/upload/source.mp4", "")
+
+    def test_lipsync_requires_separate_preflight_and_submission_confirmation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = self._project(tmp)
+            video = project / "source.mp4"
+            video.write_bytes(b"\x00\x00\x00\x18ftypmp42" + b"0" * 32)
+            audio = project / "voice.wav"
+            audio.write_bytes(b"RIFF" + b"0" * 32)
+            provider = FakeProvider(result={
+                "status": "completed",
+                "outputs": ["https://api.muapi.ai/generated/lipsync.mp4"],
+                "cost": {"amount_usd": 0.05},
+            })
+            actions = []
+
+            def confirm(action, detail, expected):
+                actions.append((action, detail))
+                return action == "PREFLIGHT"
+
+            job = media.run_lipsync(
+                project,
+                video,
+                audio,
+                provider=provider,
+                cost_cap=0.10,
+                confirm=confirm,
+                allowed_hosts={"api.muapi.ai"},
+                poll_interval=0,
+                max_wait=1,
+                downloader=fake_lipsync_download,
+            )
+
+            self.assertEqual(job["phase"], "cancelled")
+            self.assertEqual([action for action, _ in actions], ["PREFLIGHT", "SUBMIT"])
+            self.assertIn("rights", actions[0][1].lower())
+            self.assertIn("consent", actions[0][1].lower())
+            self.assertEqual(provider.submitted, [])
+
+    def test_lipsync_records_candidate_and_source_provenance(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = self._project(tmp)
+            video = project / "source.mp4"
+            video.write_bytes(b"\x00\x00\x00\x18ftypmp42" + b"0" * 32)
+            audio = project / "voice.wav"
+            audio.write_bytes(b"RIFF" + b"0" * 32)
+            provider = FakeProvider(result={
+                "status": "completed",
+                "outputs": ["https://api.muapi.ai/generated/lipsync.mp4"],
+                "cost": {"amount_usd": 0.05},
+            })
+            job = media.run_lipsync(
+                project,
+                video,
+                audio,
+                provider=provider,
+                cost_cap=0.10,
+                confirm=lambda *_: True,
+                allowed_hosts={"api.muapi.ai"},
+                poll_interval=0,
+                max_wait=1,
+                downloader=fake_lipsync_download,
+            )
+
+            self.assertEqual(job["phase"], "candidate")
+            manifest = json.loads((project / "artifacts" / "asset_manifest.json").read_text())
+            asset = manifest["assets"][0]
+            self.assertEqual(asset["role"], "generated lip-sync candidate")
+            self.assertEqual(asset["approval"], {"status": "pending"})
+            self.assertEqual(asset["generation"]["operation"], "lip-sync")
+            self.assertEqual(asset["generation"]["model"], "sync-lipsync")
+            self.assertEqual(asset["generation"]["rights_review_status"], "reviewed")
+            self.assertTrue(asset["generation"]["parameters"]["rights_confirmed"])
+            self.assertTrue(asset["generation"]["parameters"]["subject_consent_confirmed"])
+            self.assertEqual(validate_asset_manifest(manifest, project), [])
+
+    def test_lipsync_cost_cap_blocks_submission_before_upload(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = self._project(tmp)
+            video = project / "source.mp4"
+            video.write_bytes(b"\x00\x00\x00\x18ftypmp42" + b"0" * 32)
+            audio = project / "voice.wav"
+            audio.write_bytes(b"RIFF" + b"0" * 32)
+            provider = FakeProvider(cost=0.11)
+            job = media.run_lipsync(
+                project,
+                video,
+                audio,
+                provider=provider,
+                cost_cap=0.10,
+                confirm=lambda *_: True,
+                allowed_hosts={"api.muapi.ai"},
+                poll_interval=0,
+                max_wait=1,
+                downloader=fake_lipsync_download,
+            )
+
+            self.assertEqual(job["phase"], "failed")
+            self.assertEqual(job["error_code"], "budget_exceeded")
+            self.assertEqual(provider.submitted, [])
+
+    def test_lipsync_poll_timeout_is_cancelled_locally(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = self._project(tmp)
+            video = project / "source.mp4"
+            video.write_bytes(b"\x00\x00\x00\x18ftypmp42" + b"0" * 32)
+            audio = project / "voice.wav"
+            audio.write_bytes(b"RIFF" + b"0" * 32)
+            provider = FakeProvider(result={"status": "processing"})
+            job = media.run_lipsync(
+                project,
+                video,
+                audio,
+                provider=provider,
+                cost_cap=0.10,
+                confirm=lambda *_: True,
+                allowed_hosts={"api.muapi.ai"},
+                poll_interval=0,
+                max_wait=0,
+                downloader=fake_lipsync_download,
+            )
+
+            self.assertEqual(job["phase"], "cancelled")
+            self.assertIn("timeout", job["error"])
 
     def test_cost_cap_blocks_provider_submit_before_any_generation(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -546,6 +698,47 @@ class MediaProviderImageTests(unittest.TestCase):
                     {"api.muapi.ai"},
                     get=lambda *_args, **_kwargs: self.fail("must reject private DNS"),
                     resolve=lambda _host: {"127.0.0.1"},
+                )
+
+    def test_lipsync_download_requires_mp4_mime_signature_and_size_cap(self):
+        class Response:
+            status_code = 200
+
+            def __init__(self, data, content_type="video/mp4"):
+                self.headers = {"Content-Type": content_type, "Content-Length": str(len(data))}
+                self.data = data
+
+            def iter_content(self, chunk_size):
+                yield self.data
+
+            def close(self):
+                pass
+
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(media.MediaProviderError, "MIME type"):
+                media.download_verified_lipsync_video(
+                    "https://api.muapi.ai/lipsync.mp4",
+                    Path(tmp) / "bad-mime",
+                    {"api.muapi.ai"},
+                    get=lambda *_args, **_kwargs: Response(b"not mp4", "video/quicktime"),
+                    resolve=lambda _host: {"8.8.8.8"},
+                )
+            with self.assertRaisesRegex(media.MediaProviderError, "MP4"):
+                media.download_verified_lipsync_video(
+                    "https://api.muapi.ai/lipsync.mp4",
+                    Path(tmp) / "bad-file",
+                    {"api.muapi.ai"},
+                    get=lambda *_args, **_kwargs: Response(b"not mp4"),
+                    resolve=lambda _host: {"8.8.8.8"},
+                )
+            with self.assertRaisesRegex(media.MediaProviderError, "size limit"):
+                media.download_verified_lipsync_video(
+                    "https://api.muapi.ai/lipsync.mp4",
+                    Path(tmp) / "large",
+                    {"api.muapi.ai"},
+                    get=lambda *_args, **_kwargs: Response(b"\x00\x00\x00\x18ftypmp420000"),
+                    resolve=lambda _host: {"8.8.8.8"},
+                    max_bytes=4,
                 )
 
     def test_invalid_mime_bytes_and_oversized_downloads_are_rejected(self):

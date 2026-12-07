@@ -50,7 +50,7 @@ Ask once if Studio refine is wanted when the brief is a brand remake or marketin
 | Whiteboard / kinetic diagram | `whiteboard-bridge` |
 | Stage gates and final render review | `openmontage-patterns` + `pipeline_gate.py` + `.claude/skills/video-design/render-review.md` |
 
-### Optional image provider
+### Optional cloud image and lip-sync provider
 
 For a single cloud image job, use `docs/media-provider-images.md` and the
 interactive `tools/media_provider_image.py` CLI. Set `MUAPI_API_KEY` and the
@@ -58,8 +58,11 @@ required `MEDIA_PROVIDER_MAX_USD` in the user's local environment. The CLI
 requires explicit typed confirmation before sharing a prompt or reference for a
 quote and again before generation. Do not submit through MCP or a background
 process. Outputs are candidates in `asset_manifest.json` until the existing
-approval and pipeline gates pass. This integration does not include video,
-lip sync, Wan2GP, or Antigravity.
+approval and pipeline gates pass. Cloud lip sync is available only through
+`tools/media_provider_image.py lipsync`; it requires source-rights and
+subject/voice-consent confirmation plus a separate submit confirmation.
+It is not local 3090 inference. Wan2GP, general video generation, and
+Antigravity are not included.
 
 ## Toolkit stack (always available)
 

@@ -260,8 +260,10 @@ def validate_asset_manifest(
                 for field in ("provider", "gateway", "model", "operation", "prompt", "job_id"):
                     if not isinstance(generation.get(field), str) or not generation[field].strip():
                         errors.append(f"{prefix}.{field} must be a non-empty string")
-                if generation.get("operation") not in {"text-to-image", "image-to-image"}:
-                    errors.append(f"{prefix}.operation must be text-to-image or image-to-image")
+                if generation.get("operation") not in {"text-to-image", "image-to-image", "lip-sync"}:
+                    errors.append(
+                        f"{prefix}.operation must be text-to-image, image-to-image, or lip-sync"
+                    )
                 if not isinstance(generation.get("parameters"), dict):
                     errors.append(f"{prefix}.parameters must be an object")
                 digest = generation.get("sha256")

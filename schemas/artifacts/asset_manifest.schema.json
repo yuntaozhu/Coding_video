@@ -44,7 +44,7 @@
               "provider": { "type": "string", "minLength": 1 },
               "gateway": { "type": "string", "minLength": 1 },
               "model": { "type": "string", "minLength": 1 },
-              "operation": { "type": "string", "enum": ["text-to-image", "image-to-image"] },
+              "operation": { "type": "string", "enum": ["text-to-image", "image-to-image", "lip-sync"] },
               "prompt": { "type": "string", "minLength": 1 },
               "parameters": { "type": "object" },
               "job_id": { "type": "string", "minLength": 1 },

@@ -34,12 +34,15 @@ from lib.production.validate_artifacts import validate_asset_manifest as _valida
 API_BASE = "https://api.muapi.ai/api/v1"
 MAX_IMAGE_BYTES = 20 * 1024 * 1024
 MAX_IMAGE_PIXELS = 40_000_000
+MAX_LIPSYNC_VIDEO_BYTES = 250 * 1024 * 1024
+MAX_LIPSYNC_AUDIO_BYTES = 50 * 1024 * 1024
 TIMEOUT = (10, 60)
 POLL_INTERVAL_SECONDS = 2
 MAX_POLL_SECONDS = 600
 CAPABILITIES = {
     "text-to-image": {"model": "flux-dev-image"},
     "image-to-image": {"model": "flux-kontext-dev-i2i"},
+    "lip-sync": {"model": "sync-lipsync"},
 }
 IMAGE_TYPES = {
     "image/png": ("PNG", ".png"),
@@ -61,6 +64,7 @@ class MediaProviderError(RuntimeError):
 
 class ImageProvider(Protocol):
     def upload_reference(self, path: Path) -> str: ...
+    def upload_media(self, path: Path) -> str: ...
 
     def estimate(self, model: str, payload: dict[str, Any]) -> tuple[float, str]: ...
 
@@ -282,9 +286,35 @@ class MuApiProvider:
             raise MediaProviderError("MuAPI upload response did not contain a hosted URL")
         return url
 
+    def upload_media(self, path: Path) -> str:
+        mime_type = {
+            ".mp4": "video/mp4",
+            ".mp3": "audio/mpeg",
+            ".wav": "audio/wav",
+            ".m4a": "audio/mp4",
+        }.get(path.suffix.lower())
+        if not mime_type:
+            raise ValueError("unsupported lip-sync media format")
+        try:
+            with path.open("rb") as media_file:
+                result, _ = self._json_request(
+                    "POST",
+                    "upload_file",
+                    files={"file": (path.name, media_file, mime_type)},
+                )
+        except OSError as exc:
+            raise MediaProviderError("could not read the lip-sync source media") from exc
+        url = result.get("url") or result.get("file_url")
+        if not url and isinstance(result.get("output"), list) and result["output"]:
+            first = result["output"][0]
+            url = first.get("url") if isinstance(first, dict) else first
+        if not isinstance(url, str):
+            raise MediaProviderError("MuAPI upload response did not contain a hosted URL")
+        return url
+
     def estimate(self, model: str, payload: dict[str, Any]) -> tuple[float, str]:
         if model not in {item["model"] for item in CAPABILITIES.values()}:
-            raise ValueError("model is not in the curated image capability contract")
+            raise ValueError("model is not in the curated media capability contract")
         model_path = quote(model, safe="")
         result, _ = self._json_request(
             "POST", f"models/{model_path}/estimate-cost", payload=payload
@@ -304,7 +334,7 @@ class MuApiProvider:
 
     def submit(self, model: str, payload: dict[str, Any]) -> str:
         if model not in {item["model"] for item in CAPABILITIES.values()}:
-            raise ValueError("model is not in the curated image capability contract")
+            raise ValueError("model is not in the curated media capability contract")
         result, _ = self._json_request("POST", quote(model, safe=""), payload=payload)
         request_id = result.get("request_id") or result.get("id")
         if not isinstance(request_id, str) or not _valid_request_id(request_id):
@@ -423,6 +453,47 @@ def build_payload(
             "images_list": [reference_url],
         }
     return model, payload
+
+
+def _validate_lipsync_media(project: Path, path: Path, kind: str) -> dict[str, Any]:
+    resolved = path if path.is_absolute() else project / path
+    resolved = resolved.resolve()
+    if not _is_inside(project, resolved):
+        raise ValueError(f"{kind} source must resolve inside the project")
+    if not resolved.is_file():
+        raise ValueError(f"{kind} source is not a file: {resolved.name}")
+    size = resolved.stat().st_size
+    suffix = resolved.suffix.lower()
+    if kind == "video":
+        if suffix != ".mp4" or size <= 0 or size > MAX_LIPSYNC_VIDEO_BYTES:
+            raise ValueError("video source must be MP4 and no larger than 250 MiB")
+        mime_type = "video/mp4"
+        with resolved.open("rb") as source:
+            head = source.read(32)
+        if b"ftyp" not in head:
+            raise ValueError("video source bytes are not a recognized MP4 file")
+    else:
+        allowed = {".mp3": "audio/mpeg", ".wav": "audio/wav", ".m4a": "audio/mp4"}
+        if suffix not in allowed or size <= 0 or size > MAX_LIPSYNC_AUDIO_BYTES:
+            raise ValueError("audio source must be MP3, WAV, or M4A and no larger than 50 MiB")
+        mime_type = allowed[suffix]
+    return {
+        "path": resolved.relative_to(project).as_posix(),
+        "sha256": _sha256_file(resolved),
+        "bytes": size,
+        "mime_type": mime_type,
+    }
+
+
+def build_lipsync_payload(video_url: str, audio_url: str) -> tuple[str, dict[str, Any]]:
+    if not isinstance(video_url, str) or not video_url.strip():
+        raise ValueError("lip-sync video URL is required")
+    if not isinstance(audio_url, str) or not audio_url.strip():
+        raise ValueError("lip-sync audio URL is required")
+    return "sync-lipsync", {
+        "video_url": video_url.strip(),
+        "audio_url": audio_url.strip(),
+    }
 
 
 def _output_url(result: dict[str, Any]) -> str:
@@ -566,6 +637,101 @@ def download_verified_image(
             temp_path.unlink()
 
 
+def download_verified_lipsync_video(
+    url: str,
+    destination_stem: Path,
+    allowed_hosts: set[str],
+    *,
+    get: Callable[..., Any] = requests.get,
+    resolve: Callable[[str], set[str]] = _resolve_public_addresses,
+    max_bytes: int = MAX_LIPSYNC_VIDEO_BYTES,
+) -> tuple[Path, dict[str, Any]]:
+    current_url = _validate_https_url(url, allowed_hosts)
+    destination_dir = destination_stem.parent
+    destination_dir.mkdir(parents=True, exist_ok=True)
+    temp_path: Path | None = None
+    response = None
+    try:
+        for redirect_count in range(4):
+            parsed = urlsplit(current_url)
+            addresses = resolve(parsed.hostname or "")
+            if not addresses:
+                raise MediaProviderError("trusted output host did not resolve")
+            if any(not ipaddress.ip_address(address).is_global for address in addresses):
+                raise MediaProviderError("trusted output host resolved to a non-public address")
+            headers = {"x-api-key": os.environ["MUAPI_API_KEY"]} if parsed.hostname == "api.muapi.ai" and os.environ.get("MUAPI_API_KEY") else {}
+            try:
+                response = get(
+                    current_url,
+                    headers=headers,
+                    stream=True,
+                    timeout=TIMEOUT,
+                    allow_redirects=False,
+                )
+            except requests.RequestException as exc:
+                raise MediaProviderError("could not download the MuAPI lip-sync video") from exc
+            if response.status_code in {301, 302, 303, 307, 308}:
+                if redirect_count == 3:
+                    raise MediaProviderError("video download exceeded the redirect limit")
+                location = response.headers.get("Location")
+                if not location:
+                    raise MediaProviderError("video download redirect had no location")
+                current_url = _validate_https_url(urljoin(current_url, location), allowed_hosts)
+                response.close()
+                continue
+            if response.status_code != 200:
+                raise MediaProviderError(f"video download returned HTTP {response.status_code}")
+            break
+        content_type = response.headers.get("Content-Type", "").split(";", 1)[0].strip().lower()
+        if content_type not in {"video/mp4"}:
+            raise MediaProviderError("lip-sync download did not have video/mp4 MIME type")
+        content_length = response.headers.get("Content-Length")
+        if content_length is not None:
+            if not content_length.isdigit():
+                raise MediaProviderError("lip-sync download had an invalid content length")
+            if int(content_length) > max_bytes:
+                raise MediaProviderError("lip-sync download exceeded the size limit")
+        with tempfile.NamedTemporaryFile(
+            "wb", dir=destination_dir, prefix=".muapi-lipsync-", suffix=".part", delete=False
+        ) as temp:
+            temp_path = Path(temp.name)
+            total = 0
+            digest = hashlib.sha256()
+            for chunk in response.iter_content(chunk_size=64 * 1024):
+                if not chunk:
+                    continue
+                total += len(chunk)
+                if total > max_bytes:
+                    raise MediaProviderError("lip-sync download exceeded the size limit")
+                digest.update(chunk)
+                temp.write(chunk)
+        if total <= 0:
+            raise MediaProviderError("lip-sync download was empty")
+        if temp_path.stat().st_size < 32:
+            raise MediaProviderError("lip-sync download bytes are not a recognized MP4 file")
+        with temp_path.open("rb") as source:
+            head = source.read(32)
+        if b"ftyp" not in head:
+            raise MediaProviderError("lip-sync download bytes are not a recognized MP4 file")
+        destination = destination_stem.with_suffix(".mp4")
+        if not _is_inside(destination_dir.resolve(), destination):
+            raise MediaProviderError("video destination resolves outside the media directory")
+        if destination.exists():
+            raise MediaProviderError("generated lip-sync destination already exists")
+        os.replace(temp_path, destination)
+        temp_path = None
+        return destination, {
+            "bytes": total,
+            "mime_type": "video/mp4",
+            "sha256": digest.hexdigest(),
+        }
+    finally:
+        if response is not None:
+            response.close()
+        if temp_path is not None and temp_path.exists():
+            temp_path.unlink()
+
+
 def _actual_cost(result: dict[str, Any]) -> float | None:
     cost = result.get("cost")
     amount = cost.get("amount_usd") if isinstance(cost, dict) else None
@@ -608,7 +774,11 @@ def _write_candidate(
         "id": asset_id,
         "filename": output.name,
         "path": relative,
-        "role": "generated image candidate",
+        "role": (
+            "generated lip-sync candidate"
+            if job["operation"] == "lip-sync"
+            else "generated image candidate"
+        ),
         "source": "generated",
         "source_reference": f"muapi:{job['provider_job_id']}",
         "license": "unknown",
@@ -630,7 +800,11 @@ def _write_candidate(
                 "actual_cost_usd": actual_cost,
                 "currency": "USD",
             },
-            "rights_review_status": "unreviewed",
+            "rights_review_status": (
+                "reviewed"
+                if job["operation"] == "lip-sync"
+                else "unreviewed"
+            ),
         },
     }
     existing = next(
@@ -800,6 +974,172 @@ def _record_result(
     raise MediaProviderError(f"MuAPI returned an unsupported prediction status: {status or 'missing'}")
 
 
+def run_lipsync(
+    project: Path,
+    video: Path,
+    audio: Path,
+    *,
+    provider: ImageProvider,
+    cost_cap: float,
+    confirm: Callable[[str, str, str], bool],
+    allowed_hosts: set[str] | None = None,
+    poll_interval: float = POLL_INTERVAL_SECONDS,
+    max_wait: float = MAX_POLL_SECONDS,
+    downloader: Callable[..., tuple[Path, dict[str, Any]]] = download_verified_lipsync_video,
+) -> dict[str, Any]:
+    project = _project_path(project)
+    if (
+        isinstance(cost_cap, bool)
+        or not isinstance(cost_cap, (int, float))
+        or cost_cap <= 0
+        or not math.isfinite(float(cost_cap))
+    ):
+        raise ValueError("cost cap must be a finite positive number")
+    video_info = _validate_lipsync_media(project, video, "video")
+    audio_info = _validate_lipsync_media(project, audio, "audio")
+    job_id = uuid.uuid4().hex
+    model = CAPABILITIES["lip-sync"]["model"]
+    job: dict[str, Any] = {
+        "id": job_id,
+        "gateway": "agent-video-toolkit-media-provider",
+        "provider": "muapi",
+        "model": model,
+        "operation": "lip-sync",
+        "prompt": "Synchronize source video lip movements to source audio",
+        "parameters": {
+            "video": video_info,
+            "audio": audio_info,
+            "rights_confirmed": False,
+            "subject_consent_confirmed": False,
+            "provider_terms_review_status": "pending",
+        },
+        "phase": "preflight",
+        "created_at": _utc_now(),
+        "events": [{"phase": "preflight", "at": _utc_now()}],
+        "usage": {"max_cost_usd": float(cost_cap)},
+    }
+    _save_job(project, job)
+    detail = (
+        f"MuAPI will receive the project-local video {video_info['path']!r} and "
+        f"audio {audio_info['path']!r} for an upload and cost quote. "
+        "Confirm you hold rights to both files and explicit permission or consent "
+        "for the depicted person and use of their voice."
+    )
+    if not confirm("PREFLIGHT", detail, f"PREFLIGHT {job_id}"):
+        _transition(project, job, "cancelled", error="lip-sync preflight or source rights declined")
+        return job
+    try:
+        allowed_hosts = allowed_hosts or {"api.muapi.ai"}
+        video_url = provider.upload_media(project / video_info["path"])
+        video_url = _validate_https_url(video_url, allowed_hosts)
+        audio_url = provider.upload_media(project / audio_info["path"])
+        audio_url = _validate_https_url(audio_url, allowed_hosts)
+        provider_model, payload = build_lipsync_payload(video_url, audio_url)
+        quote_cost, currency = provider.estimate(provider_model, payload)
+        quote_cost = _validated_quote(quote_cost, currency)
+        if quote_cost > cost_cap:
+            _transition(
+                project,
+                job,
+                "failed",
+                error="estimated cost exceeds MEDIA_PROVIDER_MAX_USD",
+                error_code="budget_exceeded",
+                usage={"estimated_cost_usd": quote_cost, "max_cost_usd": float(cost_cap)},
+            )
+            return job
+        job["usage"] = {"estimated_cost_usd": quote_cost, "max_cost_usd": float(cost_cap), "currency": "USD"}
+        job["parameters"]["rights_confirmed"] = True
+        job["parameters"]["subject_consent_confirmed"] = True
+        job["parameters"]["provider_terms_review_status"] = "user-confirmed-before-submit"
+        _transition(project, job, "estimated")
+        _transition(project, job, "awaiting_human_approval")
+        detail = (
+            f"Submit cloud lip sync with {provider_model}; quote ${quote_cost:.6f} USD, "
+            f"hard ceiling ${cost_cap:.6f} USD. The video and audio will be sent to "
+            "MuAPI and its Sync.so model. Confirm provider/model terms and source rights "
+            "have been reviewed; no generation has been submitted."
+        )
+        expected = f"SUBMIT {job_id} USD {quote_cost:.6f}"
+        if not confirm("SUBMIT", detail, expected):
+            _transition(project, job, "cancelled", error="lip-sync submission declined")
+            return job
+        updated_cost, updated_currency = provider.estimate(provider_model, payload)
+        updated_cost = _validated_quote(updated_cost, updated_currency)
+        if updated_cost > cost_cap:
+            _transition(
+                project,
+                job,
+                "failed",
+                error="refreshed cost exceeds MEDIA_PROVIDER_MAX_USD",
+                error_code="budget_exceeded",
+                usage={"estimated_cost_usd": updated_cost, "max_cost_usd": float(cost_cap), "currency": "USD"},
+            )
+            return job
+        if updated_cost != quote_cost:
+            job["usage"]["estimated_cost_usd"] = updated_cost
+            _transition(project, job, "awaiting_human_approval")
+            expected = f"SUBMIT {job_id} USD {updated_cost:.6f}"
+            if not confirm(
+                "SUBMIT",
+                f"The refreshed quote changed to ${updated_cost:.6f} USD. Confirm the new amount.",
+                expected,
+            ):
+                _transition(project, job, "cancelled", error="updated lip-sync quote declined")
+                return job
+        _transition(project, job, "submitted")
+        try:
+            provider_job_id = provider.submit(provider_model, payload)
+        except Exception as exc:
+            _transition(
+                project,
+                job,
+                "failed",
+                error="submission failed; provider acceptance may be unknown",
+                error_code="submission_outcome_unknown" if getattr(exc, "outcome_unknown", False) else "submit_failed",
+            )
+            raise
+        if not isinstance(provider_job_id, str) or not _valid_request_id(provider_job_id):
+            _transition(
+                project,
+                job,
+                "failed",
+                error="provider returned an invalid job id",
+                error_code="invalid_provider_job_id",
+            )
+            raise MediaProviderError("MuAPI returned an invalid request id after submission")
+        job["provider_job_id"] = provider_job_id
+        _save_job(project, job)
+        deadline = time.monotonic() + max_wait
+        while True:
+            try:
+                result = provider.result(provider_job_id)
+            except Exception as exc:
+                job["last_error"] = str(exc) if isinstance(exc, (ValueError, MediaProviderError)) else "MuAPI status check failed"
+                job["last_error_code"] = "poll_failed"
+                _save_job(project, job)
+                return job
+            job["last_error"] = None
+            job["last_error_code"] = None
+            job = _record_result(project, job, result, allowed_hosts, downloader=downloader)
+            if job["phase"] in {"candidate", "approved", "failed", "cancelled"}:
+                return job
+            if time.monotonic() >= deadline:
+                _transition(project, job, "cancelled", error="lip-sync polling timeout")
+                return job
+            time.sleep(max(0.0, poll_interval))
+    except KeyboardInterrupt:
+        _transition(project, job, "cancelled", error="lip-sync cancelled by user")
+        return job
+    except Exception as exc:
+        if job.get("phase") not in {"failed", "cancelled", "candidate", "approved"}:
+            _transition(
+                project,
+                job,
+                "failed",
+                error=str(exc) if isinstance(exc, (ValueError, MediaProviderError)) else "lip-sync provider operation failed",
+                error_code="provider_error",
+            )
+        raise
 def run_generation(
     project: Path,
     operation: str,
@@ -1032,6 +1372,8 @@ def update_job_status(
     if job.get("phase") == "candidate":
         return job
     if job.get("phase") == "downloaded_verified":
+        if job.get("operation") == "lip-sync" and downloader is download_verified_image:
+            downloader = download_verified_lipsync_video
         return _complete_job(
             project, job, {}, allowed_hosts, downloader=downloader
         )
@@ -1052,6 +1394,8 @@ def update_job_status(
     job["last_error"] = None
     job["last_error_code"] = None
     try:
+        if job.get("operation") == "lip-sync" and downloader is download_verified_image:
+            downloader = download_verified_lipsync_video
         return _record_result(project, job, result, allowed_hosts, downloader=downloader)
     except Exception as exc:
         job["last_error"] = (
@@ -1076,6 +1420,13 @@ def main(argv: list[str] | None = None) -> int:
     generate.add_argument("--width", type=int, default=1024)
     generate.add_argument("--height", type=int, default=1024)
     generate.add_argument("--aspect-ratio", default="1:1")
+    lipsync = subparsers.add_parser(
+        "lipsync",
+        help="quote and explicitly submit a cloud lip-sync job with source rights confirmation",
+    )
+    lipsync.add_argument("--project", required=True)
+    lipsync.add_argument("--video", required=True, help="project-local MP4 source video")
+    lipsync.add_argument("--audio", required=True, help="project-local MP3, WAV, or M4A source audio")
     status = subparsers.add_parser("status", help="poll a job or reflect manifest approval")
     status.add_argument("--project", required=True)
     status.add_argument("--job-id", required=True)
@@ -1087,6 +1438,8 @@ def main(argv: list[str] | None = None) -> int:
             cap = configured_cost_cap()
             provider = MuApiProvider(os.environ.get("MUAPI_API_KEY", ""))
             reference = Path(args.reference) if args.reference else None
+            if args.operation == "lip-sync":
+                raise ValueError("use the lipsync subcommand for cloud lip-sync jobs")
             job = run_generation(
                 project,
                 args.operation,
@@ -1098,6 +1451,18 @@ def main(argv: list[str] | None = None) -> int:
                 width=args.width,
                 height=args.height,
                 aspect_ratio=args.aspect_ratio,
+                allowed_hosts=hosts,
+            )
+        elif args.command == "lipsync":
+            cap = configured_cost_cap()
+            provider = MuApiProvider(os.environ.get("MUAPI_API_KEY", ""))
+            job = run_lipsync(
+                project,
+                Path(args.video),
+                Path(args.audio),
+                provider=provider,
+                cost_cap=cap,
+                confirm=_human_confirmation,
                 allowed_hosts=hosts,
             )
         else:
