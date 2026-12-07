@@ -49,6 +49,7 @@ from .director_lens import (
     resolve_lens_id,
     shot_craft_hints,
     stamp_project_lens,
+    sync_motion_craft_from_shots,
     write_director_lens,
 )
 
@@ -97,5 +98,6 @@ __all__ = [
     "resolve_lens_id",
     "shot_craft_hints",
     "stamp_project_lens",
+    "sync_motion_craft_from_shots",
     "write_director_lens",
 ]

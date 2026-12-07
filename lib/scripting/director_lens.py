@@ -385,16 +385,98 @@ def lens_hints_report(project: Path) -> dict[str, Any]:
     }
 
 
+_MOTION_HEADER = re.compile(r"^##\s+(SH-\d+)\b.*$", re.IGNORECASE | re.MULTILINE)
+_MOTION_CRAFT = {
+    "size_angle_lens": re.compile(
+        r"(^-\s*Size,\s*angle,\s*lens\s*:\s*)(.+?)(\s*)$",
+        re.IGNORECASE | re.MULTILINE,
+    ),
+    "move": re.compile(r"(^-\s*Move\s*:\s*)(.+?)(\s*)$", re.IGNORECASE | re.MULTILINE),
+    "holds": re.compile(r"(^-\s*Holds\s*:\s*)(.+?)(\s*)$", re.IGNORECASE | re.MULTILINE),
+}
+
+
+def sync_motion_craft_from_shots(
+    project: Path,
+    shot_ids: list[str] | None = None,
+) -> dict[str, Any]:
+    """Patch Size/Move/Holds lines inside existing MOTION.md ## SH-… sections."""
+    from lib.scripting.dramatron import load_shot_list
+
+    motion_path = project / "MOTION.md"
+    if not motion_path.is_file():
+        return {"ok": False, "synced": [], "error": "no MOTION.md"}
+
+    try:
+        shots = {str(s.get("id", "")).upper(): s for s in load_shot_list(project)}
+    except (FileNotFoundError, ValueError, json.JSONDecodeError) as exc:
+        return {"ok": False, "synced": [], "error": str(exc)}
+
+    want = {sid.upper() for sid in shot_ids} if shot_ids else None
+    text = motion_path.read_text(encoding="utf-8")
+    headers = list(_MOTION_HEADER.finditer(text))
+    if not headers:
+        return {"ok": False, "synced": [], "error": "MOTION.md has no ## SH-… sections"}
+
+    parts: list[str] = []
+    synced: list[str] = []
+    cursor = 0
+    for i, m in enumerate(headers):
+        start = m.start()
+        end = headers[i + 1].start() if i + 1 < len(headers) else len(text)
+        parts.append(text[cursor:start])
+        section = text[start:end]
+        sid = m.group(1).upper()
+        sh = shots.get(sid)
+        if sh and (want is None or sid in want):
+            for field, rx in _MOTION_CRAFT.items():
+                val = sh.get(field)
+                if val is None or val == "":
+                    continue
+
+                def _sub(match: re.Match[str], value: str = str(val)) -> str:
+                    return f"{match.group(1)}{value}{match.group(3)}"
+
+                if rx.search(section):
+                    section = rx.sub(_sub, section, count=1)
+                else:
+                    # Insert after Purpose line when missing
+                    purpose = re.search(
+                        r"(^-\s*Purpose\s*:\s*.+\s*$)",
+                        section,
+                        re.IGNORECASE | re.MULTILINE,
+                    )
+                    label = {
+                        "size_angle_lens": "Size, angle, lens",
+                        "move": "Move",
+                        "holds": "Holds",
+                    }[field]
+                    line = f"- {label}: {val}\n"
+                    if purpose:
+                        insert_at = purpose.end()
+                        section = section[:insert_at] + "\n" + line + section[insert_at:]
+                    else:
+                        section = section.rstrip() + "\n" + line + "\n"
+            synced.append(sid)
+        parts.append(section)
+        cursor = end
+    parts.append(text[cursor:])
+    motion_path.write_text("".join(parts), encoding="utf-8")
+    return {"ok": True, "synced": synced, "path": str(motion_path)}
+
+
 def apply_lens_to_stubs(
     project: Path,
     *,
     force: bool = False,
+    sync_motion: bool = True,
     title: str = "",
     logline: str = "",
 ) -> dict[str, Any]:
     """Merge active lens craft hints into stub shots (skip refined craft unless force).
 
     Only patches size_angle_lens / move / holds. Does not invent dialogue or plots.
+    Optionally syncs those fields into MOTION.md sections.
     """
     from lib.scripting.dramatron import (  # local import avoids cycle at module load
         load_shot_list,
@@ -453,6 +535,10 @@ def apply_lens_to_stubs(
     if report.get("id"):
         stamp_project_lens(project, str(report["id"]))
 
+    motion_sync: dict[str, Any] | None = None
+    if sync_motion and updated:
+        motion_sync = sync_motion_craft_from_shots(project, updated)
+
     return {
         "ok": True,
         "id": report.get("id"),
@@ -460,4 +546,5 @@ def apply_lens_to_stubs(
         "skipped": skipped,
         "force": force,
         "hints": hints,
+        "motion_sync": motion_sync,
     }

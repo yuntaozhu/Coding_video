@@ -149,10 +149,38 @@ class DirectorLensTests(unittest.TestCase):
             self.assertFalse(shot_is_stub(sealed))
             save_shot_list(project, [stub, sealed], title="T", logline="L")
 
+            (project / "MOTION.md").write_text(
+                "\n".join(
+                    [
+                        "# MOTION",
+                        "",
+                        "## SH-001: Desk",
+                        "",
+                        "- Purpose: Plant reveal",
+                        "- Size, angle, lens: MS stub",
+                        "- Move: hold",
+                        "- Holds: TBD",
+                        "- Duration_s: 8",
+                        "",
+                        "## SH-002: Face",
+                        "",
+                        "- Purpose: Face",
+                        "- Size, angle, lens: CU, 40mm",
+                        "- Move: slow push-in",
+                        "- Holds: locked",
+                        "- Duration_s: 6",
+                        "",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+
             report = apply_lens_to_stubs(project, title="T", logline="L")
             self.assertTrue(report["ok"], report)
             self.assertEqual(report["updated"], ["SH-001"])
             self.assertEqual(report["skipped"], ["SH-002"])
+            self.assertTrue((report.get("motion_sync") or {}).get("ok"))
+            self.assertIn("SH-001", (report.get("motion_sync") or {}).get("synced") or [])
 
             shots = json.loads(
                 (project / "artifacts" / "dramatron" / "shot_list.json").read_text(
@@ -163,6 +191,9 @@ class DirectorLensTests(unittest.TestCase):
             self.assertNotIn("stub: refine", by_id["SH-001"]["size_angle_lens"].lower())
             self.assertEqual(by_id["SH-001"].get("director_lens"), "kubrick")
             self.assertEqual(by_id["SH-002"]["move"], "slow push-in")
+            motion = (project / "MOTION.md").read_text(encoding="utf-8")
+            self.assertIn(by_id["SH-001"]["move"], motion)
+            self.assertIn("slow push-in", motion)  # SH-002 untouched
             pj = json.loads((project / "project.json").read_text(encoding="utf-8"))
             self.assertEqual(pj.get("director_lens"), "kubrick")
 

@@ -637,6 +637,7 @@ def cmd_apply_lens(args: argparse.Namespace) -> int:
     report = apply_lens_to_stubs(
         project,
         force=args.force,
+        sync_motion=not args.no_sync_motion,
         title=title,
         logline=logline,
     )
@@ -659,6 +660,13 @@ def cmd_apply_lens(args: argparse.Namespace) -> int:
             print(f"  size← {hints['size']}")
         if hints.get("move"):
             print(f"  move← {hints['move']}")
+        ms = report.get("motion_sync") or {}
+        if ms.get("ok"):
+            print(f"  MOTION.md synced: {', '.join(ms.get('synced') or []) or '(none)'}")
+        elif args.no_sync_motion:
+            print("  MOTION.md sync skipped (--no-sync-motion)")
+        elif ms.get("error"):
+            print(f"  MOTION.md sync: {ms['error']}")
     if report.get("ok") and report.get("updated") and not args.no_refresh:
         if story_path.is_file():
             try:
@@ -1009,6 +1017,11 @@ def main() -> int:
         "--no-refresh",
         action="store_true",
         help="Do not regenerate engines HANDOFF after applying",
+    )
+    p_apply_lens.add_argument(
+        "--no-sync-motion",
+        action="store_true",
+        help="Do not patch Size/Move/Holds lines in MOTION.md",
     )
     p_apply_lens.add_argument("--no-tsx", action="store_true")
     p_apply_lens.add_argument("--json", action="store_true")

@@ -94,6 +94,18 @@ git clone --depth 1 https://github.com/wuwangzhang1216/DirectorSKILL.git scratch
 # copy → .agents/skills/miyazaki-skill/
 ```
 
+## 提示词速查（中文）
+
+```text
+projects/<名> 用 story-film。
+分镜阶段设库布里克透镜，然后 apply-lens 只改 stub：
+uv run tools/dramatron_scaffold.py set-lens --project projects/<名> --lens 库布里克
+uv run tools/dramatron_scaffold.py apply-lens --project projects/<名>
+不要抄真实电影镜头；已封镜的镜头不要 --force。
+```
+
+儿童向 / 温情动画可先用 `spielberg` 或剧本层 `miyazaki-skill`（哲学，不是镜头透镜）。
+
 ## Do not
 
 - Do not claim an authorized or official director method.
@@ -101,3 +113,4 @@ git clone --depth 1 https://github.com/wuwangzhang1216/DirectorSKILL.git scratch
 - Do not apply two lenses to one scene.
 - Do not skip `shot-director` / MOTION / scene_plan when using a lens.
 - Do not load short-drama packs on this lane.
+- Do not `--force` apply-lens on a sealed picture-first project (e.g. signed-off animatic) without user OK.
