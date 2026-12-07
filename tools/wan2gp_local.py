@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local WanGP image generation for Cursor projects.
+"""Local WanGP image and short-video generation for Cursor projects.
 
 WanGP stays optional. The runtime is queried through its documented Python API;
 settings must come from WanGP's own Export Settings action.
@@ -10,6 +10,7 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -24,11 +25,22 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 MAX_SETTINGS_BYTES = 2 * 1024 * 1024
 MAX_IMAGE_BYTES = 25 * 1024 * 1024
+MAX_VIDEO_BYTES = 100 * 1024 * 1024
 MAX_OUTPUTS = 4
 MAX_PIXELS = 1_048_576
 MAX_SIDE = 2048
+MAX_VIDEO_PIXELS = 921_600
+MAX_VIDEO_SIDE = 1280
+MAX_VIDEO_FRAMES = 97
+MAX_VIDEO_SECONDS = 4.0
+MAX_VIDEO_FPS = 60.0
+MAX_VIDEO_DURATION_TOLERANCE = 0.1
+MIN_VIDEO_TOTAL_VRAM_GB = 23.0
+MIN_VIDEO_FREE_VRAM_GB = 20.0
 MAX_TIMEOUT = 3600
 IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
+VIDEO_SUFFIXES = {".mp4", ".webm"}
+INPUT_VIDEO_SUFFIXES = {".mp4", ".mov", ".webm", ".mkv"}
 WORKER_MARKER = "WAN2GP_RESULT:"
 
 
@@ -85,11 +97,52 @@ def _gpu_status() -> dict[str, Any]:
     if result.returncode:
         return {"available": False, "detail": "nvidia-smi could not query the NVIDIA driver."}
     devices = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+    device_memory = []
+    for line in devices:
+        parts = [part.strip() for part in line.rsplit(",", 3)]
+        if len(parts) != 4:
+            continue
+        try:
+            device_memory.append(
+                {
+                    "name": parts[0],
+                    "memory_total_mib": int(parts[1]),
+                    "memory_free_mib": int(parts[2]),
+                    "driver_version": parts[3],
+                }
+            )
+        except ValueError:
+            continue
     return {
         "available": bool(devices),
         "devices": devices,
+        "device_memory": device_memory,
         "detail": "GPU information is reported from the installed driver; it does not imply model compatibility.",
     }
+
+
+def _video_gpu_preflight(gpu: dict[str, Any], min_total_gb: float, min_free_gb: float) -> dict[str, Any]:
+    if not gpu.get("available"):
+        raise RuntimeError(gpu.get("detail", "NVIDIA GPU status is unavailable."))
+    devices = gpu.get("device_memory")
+    if not isinstance(devices, list) or not devices:
+        raise RuntimeError("nvidia-smi did not report parseable total and free VRAM for the primary GPU.")
+    primary = devices[0]
+    total_mib = primary.get("memory_total_mib")
+    free_mib = primary.get("memory_free_mib")
+    if not isinstance(total_mib, int) or not isinstance(free_mib, int):
+        raise RuntimeError("nvidia-smi did not report parseable total and free VRAM for the primary GPU.")
+    if total_mib < min_total_gb * 1024:
+        raise RuntimeError(
+            f"Video generation requires at least {min_total_gb:g} GiB total VRAM on the primary GPU; "
+            f"the driver reports {total_mib / 1024:.1f} GiB."
+        )
+    if free_mib < min_free_gb * 1024:
+        raise RuntimeError(
+            f"Video generation requires at least {min_free_gb:g} GiB free VRAM on the primary GPU; "
+            f"the driver reports {free_mib / 1024:.1f} GiB free. Close GPU workloads and retry."
+        )
+    return primary
 
 
 def _gpu_python_jobs() -> dict[str, Any]:
@@ -216,7 +269,7 @@ def _worker_call(python: Path, runtime: Path, payload: dict[str, Any], timeout: 
 
 
 def _metadata_list(session: Any) -> list[dict[str, Any]]:
-    models = session.list_model_metadata(main_output="image", include_availability=True)
+    models = session.list_model_metadata(main_output=["image", "video"], include_availability=True)
     return [item for item in models if isinstance(item, dict)]
 
 
@@ -227,7 +280,7 @@ def _model_metadata(record: dict[str, Any]) -> dict[str, Any]:
 
 def _modes(record: dict[str, Any]) -> list[str]:
     meta = _model_metadata(record)
-    outputs = meta.get("main_output", [])
+    outputs = meta.get("outputs") or meta.get("main_output", [])
     inputs = meta.get("inputs", [])
     if isinstance(outputs, str):
         outputs = [outputs]
@@ -239,6 +292,16 @@ def _modes(record: dict[str, Any]) -> list[str]:
     image_roles = meta.get("media_inputs", {}).get("image", {}) if isinstance(meta.get("media_inputs"), dict) else {}
     if "image" in outputs and "image" in inputs and isinstance(image_roles, dict) and any(value is True for value in image_roles.values()):
         modes.append("i2i")
+    capabilities = meta.get("capabilities", {})
+    if "video" in outputs and isinstance(capabilities, dict):
+        if capabilities.get("text_to_video") is True:
+            modes.append("t2v")
+        if (
+            capabilities.get("image_to_video") is True
+            and isinstance(image_roles, dict)
+            and image_roles.get("start") is True
+        ):
+            modes.append("i2v")
     return modes
 
 
@@ -248,16 +311,24 @@ def _discover_models(session: Any) -> list[dict[str, Any]]:
         meta = _model_metadata(item)
         availability = meta.get("availability", item.get("availability"))
         model_type = item.get("model_type") or meta.get("model_type")
+        modes = _modes(item)
+        video_schema = {}
+        if model_type and any(mode in modes for mode in ("t2v", "i2v")):
+            schema = session.get_model_schema(model_type)
+            video_schema = _model_metadata(schema) if isinstance(schema, dict) else {}
         if availability is None and model_type:
             availability = session.get_model_availability(model_type)
-        discovered.append(
-            {
-                "model_type": model_type,
-                "name": item.get("name") or meta.get("name"),
-                "modes": _modes(item),
-                "availability": _availability_summary(availability),
-            }
-        )
+        entry = {
+            "model_type": model_type,
+            "name": item.get("name") or meta.get("name"),
+            "modes": modes,
+            "availability": _availability_summary(availability),
+        }
+        for field in ("fps", "frames_minimum", "frames_maximum"):
+            value = video_schema.get(field)
+            if isinstance(value, (int, float)) and not isinstance(value, bool):
+                entry[field] = value
+        discovered.append(entry)
     return discovered
 
 
@@ -313,9 +384,10 @@ def _availability_summary(value: Any) -> dict[str, Any]:
 
 def _validate_model_request(session: Any, settings: dict[str, Any], mode: str) -> Any:
     model_type = settings["model_type"]
+    output = "image" if mode in {"t2i", "i2i"} else "video"
     query = session.list_model_metadata(
         model_type=model_type,
-        main_output="image",
+        main_output=output,
         resolution=settings["resolution"],
         include_availability=True,
     )
@@ -329,8 +401,121 @@ def _validate_model_request(session: Any, settings: dict[str, Any], mode: str) -
         None,
     )
     if matching is None or mode not in _modes(matching):
-        raise ValueError("Selected model does not advertise this image mode and resolution.")
-    return session.get_model_availability(model_type)
+        raise ValueError(f"Selected model does not advertise {mode} and this resolution.")
+    availability = session.get_model_availability(model_type)
+    if mode not in {"t2v", "i2v"}:
+        return availability
+    if not isinstance(availability, dict) or availability.get("available") is not True:
+        status = availability.get("status", "unknown") if isinstance(availability, dict) else "unknown"
+        raise ValueError(f"Selected video model weights are not fully available (status: {status}).")
+    schema_result = session.get_model_schema(model_type)
+    schema = _model_metadata(schema_result) if isinstance(schema_result, dict) else {}
+    return {"availability": availability, "video_schema": schema}
+
+
+def _video_request(
+    session: Any,
+    settings: dict[str, Any],
+    mode: str,
+    runtime: Path,
+    *,
+    max_video_seconds: float,
+    max_video_pixels: int,
+) -> dict[str, Any]:
+    validated = _validate_model_request(session, settings, mode)
+    schema = validated["video_schema"]
+    resolution_match = re.fullmatch(r"([1-9]\d{1,3})x([1-9]\d{1,3})", settings["resolution"])
+    if not resolution_match:
+        raise ValueError("Video resolution must use WanGP's WIDTHxHEIGHT format.")
+    width, height = (int(value) for value in resolution_match.groups())
+    if width > MAX_VIDEO_SIDE or height > MAX_VIDEO_SIDE or width * height > max_video_pixels:
+        raise ValueError(
+            f"Video resolution exceeds the configured cap ({MAX_VIDEO_SIDE}px per side and "
+            f"{max_video_pixels} pixels total)."
+        )
+    raw_frames = settings.get("video_length")
+    if isinstance(raw_frames, bool) or not (
+        isinstance(raw_frames, int)
+        or isinstance(raw_frames, str) and raw_frames.isdecimal()
+    ):
+        raise ValueError(
+            "This short-clip path requires the exported video_length as an integer frame count; "
+            "choose a frame count in WanGP and export settings again."
+        )
+    frames = int(raw_frames)
+    fps_value = schema.get("fps")
+    force_fps = settings.get("force_fps")
+    if isinstance(force_fps, bool):
+        raise ValueError("force_fps must be WanGP's model FPS or a numeric FPS value.")
+    if force_fps not in (None, "") and str(force_fps).strip().lower() != "auto":
+        try:
+            fps_value = float(force_fps)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("Video jobs require WanGP's model FPS or a numeric force_fps value.") from exc
+    if (
+        isinstance(fps_value, bool)
+        or not isinstance(fps_value, (int, float))
+        or not math.isfinite(fps_value)
+        or fps_value <= 0
+        or fps_value > MAX_VIDEO_FPS
+    ):
+        raise ValueError(f"WanGP did not report a usable FPS between 0 and {MAX_VIDEO_FPS:g}.")
+    fps = float(fps_value)
+    minimum = schema.get("frames_minimum")
+    maximum = schema.get("frames_maximum")
+    if (
+        isinstance(minimum, bool)
+        or not isinstance(minimum, int)
+        or isinstance(maximum, bool)
+        or not isinstance(maximum, int)
+        or maximum < minimum
+    ):
+        raise ValueError("WanGP did not report safe frame bounds for the selected model.")
+    maximum = min(maximum, MAX_VIDEO_FRAMES)
+    if frames < minimum or frames > maximum:
+        raise ValueError(
+            f"Requested {frames} frames; this model allows {minimum} to {maximum} frames "
+            "within the local short-clip cap."
+        )
+    duration = max(0, frames - 1) / fps
+    if duration > max_video_seconds:
+        raise ValueError(
+            f"Requested clip is {duration:.2f}s; the configured maximum is {max_video_seconds:g}s."
+        )
+    repeat_generation = settings.get("repeat_generation", 1)
+    if isinstance(repeat_generation, bool) or repeat_generation != 1:
+        raise ValueError("The local short-clip path accepts exactly one video per job.")
+    if "duration_seconds" in settings:
+        audio_duration = settings["duration_seconds"]
+        if (
+            isinstance(audio_duration, bool)
+            or not isinstance(audio_duration, (int, float))
+            or not math.isfinite(audio_duration)
+            or audio_duration <= 0
+            or audio_duration > max_video_seconds
+            or abs(audio_duration - duration) > (1 / fps)
+        ):
+            raise ValueError("duration_seconds must match video_length and fit within the configured clip limit.")
+    input_videos = _input_videos(settings, runtime)
+    input_images = _input_images(settings, runtime)
+    if input_videos:
+        raise ValueError("This path supports T2V and I2V only; video-source and video-to-video inputs are refused.")
+    if mode == "t2v" and input_images:
+        raise ValueError("T2V settings contain an image input; export a text-only task or select i2v.")
+    if mode == "i2v" and not input_images:
+        raise ValueError("I2V requires an image_start or image reference in the exported settings.")
+    for image in input_images:
+        if image.stat().st_size <= 0 or image.stat().st_size > MAX_IMAGE_BYTES or _image_kind(image) is None:
+            raise ValueError("Each I2V source must be a valid PNG, JPEG, or WebP no larger than 25 MiB.")
+    return {
+        "availability": validated["availability"],
+        "frames": frames,
+        "fps": fps,
+        "duration_seconds": duration,
+        "width": width,
+        "height": height,
+        "source_images": input_images,
+    }
 
 
 def _worker_main() -> int:
@@ -351,7 +536,19 @@ def _worker_main() -> int:
             settings = payload["settings"]
             model_type = settings["model_type"]
             mode = payload["mode"]
-            availability = _validate_model_request(session, settings, mode)
+            video_info = None
+            if mode in {"t2v", "i2v"}:
+                video_info = _video_request(
+                    session,
+                    settings,
+                    mode,
+                    runtime,
+                    max_video_seconds=payload["max_video_seconds"],
+                    max_video_pixels=payload["max_video_pixels"],
+                )
+                availability = video_info["availability"]
+            else:
+                availability = _validate_model_request(session, settings, mode)
             job = session.submit_task(settings)
             try:
                 result = job.result(timeout=payload["timeout"])
@@ -362,20 +559,25 @@ def _worker_main() -> int:
                 raise RuntimeError("WanGP reported a failed generation.")
             files = [str(path) for path in (getattr(result, "generated_files", None) or [])]
             if not files:
-                raise RuntimeError("WanGP completed without returning an image file.")
+                raise RuntimeError("WanGP completed without returning an output file.")
             response = {
                 "ok": True,
                 "model_type": model_type,
                 "availability": availability,
                 "files": files,
             }
+            if video_info is not None:
+                response["video_info"] = {
+                    key: video_info[key]
+                    for key in ("frames", "fps", "duration_seconds", "width", "height")
+                }
     except Exception as exc:  # noqa: BLE001
         response = {
             "ok": False,
             "error": (
                 "WanGP capability discovery failed. Check the installed WanGP runtime and model readiness."
                 if payload.get("action") == "discover"
-                else "WanGP rejected or could not complete this image job. Check the selected model's downloaded weights and local runtime."
+                else "WanGP rejected or could not complete this local media job. Check the selected model's downloaded weights and local runtime."
             ),
             "error_type": type(exc).__name__,
         }
@@ -418,6 +620,103 @@ def _validated_outputs(files: Any, stage: Path) -> list[tuple[Path, str, str]]:
     return outputs
 
 
+def _video_kind(path: Path) -> tuple[str, str] | None:
+    try:
+        with path.open("rb") as source:
+            header = source.read(12)
+    except OSError:
+        return None
+    if path.suffix.lower() == ".mp4" and len(header) >= 8 and header[4:8] == b"ftyp":
+        return "video/mp4", ".mp4"
+    if path.suffix.lower() == ".webm" and header.startswith(b"\x1a\x45\xdf\xa3"):
+        return "video/webm", ".webm"
+    return None
+
+
+def _probe_video(path: Path) -> dict[str, Any]:
+    executable = shutil.which("ffprobe")
+    if not executable:
+        raise RuntimeError("ffprobe is required to validate generated video duration and dimensions; install FFmpeg.")
+    try:
+        result = subprocess.run(
+            [
+                executable,
+                "-v",
+                "error",
+                "-show_entries",
+                "stream=codec_type,width,height,duration:format=duration",
+                "-of",
+                "json",
+                str(path),
+            ],
+            capture_output=True,
+            text=True,
+            timeout=15,
+            check=False,
+        )
+    except subprocess.TimeoutExpired as exc:
+        raise RuntimeError("ffprobe timed out while validating the generated video.") from exc
+    except OSError as exc:
+        raise RuntimeError("Could not start ffprobe to validate the generated video.") from exc
+    if result.returncode:
+        raise ValueError("ffprobe could not read the generated video.")
+    try:
+        data = json.loads(result.stdout)
+        video_stream = next(stream for stream in data["streams"] if stream.get("codec_type") == "video")
+        duration_value = data.get("format", {}).get("duration") or video_stream.get("duration")
+        duration = float(duration_value)
+        width = int(video_stream["width"])
+        height = int(video_stream["height"])
+    except (KeyError, StopIteration, TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise ValueError("ffprobe returned incomplete video stream metadata.") from exc
+    if not math.isfinite(duration) or duration <= 0 or width <= 0 or height <= 0:
+        raise ValueError("Generated video has invalid duration or dimensions.")
+    return {"duration_seconds": duration, "width": width, "height": height}
+
+
+def _ffprobe_available() -> bool:
+    return bool(shutil.which("ffprobe"))
+
+
+def _validated_videos(
+    files: Any,
+    stage: Path,
+    *,
+    max_bytes: int,
+    max_seconds: float,
+    max_pixels: int,
+    frame_rate: float,
+) -> list[tuple[Path, str, str, dict[str, Any]]]:
+    if isinstance(frame_rate, bool) or not math.isfinite(frame_rate) or not 0 < frame_rate <= MAX_VIDEO_FPS:
+        raise ValueError("WanGP did not return a valid video frame rate for output validation.")
+    if not isinstance(files, list) or not 1 <= len(files) <= MAX_OUTPUTS:
+        raise ValueError("WanGP returned an unexpected number of files for the single-video job.")
+    video_paths = [value for value in files if isinstance(value, str) and Path(value).suffix.lower() in VIDEO_SUFFIXES]
+    if len(video_paths) != 1:
+        raise ValueError("WanGP must return exactly one MP4 or WebM clip for this job.")
+    source = Path(video_paths[0]).resolve(strict=True)
+    source.relative_to(stage.resolve(strict=True))
+    if not source.is_file() or source.stat().st_size <= 0 or source.stat().st_size > max_bytes:
+        raise ValueError(f"WanGP video output is empty or exceeds the {max_bytes // (1024 * 1024)} MiB limit.")
+    mime = _video_kind(source)
+    if mime is None:
+        raise ValueError("WanGP output failed video MIME/signature validation.")
+    media = _probe_video(source)
+    tolerance = min(MAX_VIDEO_DURATION_TOLERANCE, 1 / frame_rate)
+    if media["duration_seconds"] > max_seconds + tolerance:
+        raise ValueError(
+            f"Generated video is {media['duration_seconds']:.2f}s; the configured maximum is "
+            f"{max_seconds:g}s plus mux tolerance."
+        )
+    if (
+        media["width"] > MAX_VIDEO_SIDE
+        or media["height"] > MAX_VIDEO_SIDE
+        or media["width"] * media["height"] > max_pixels
+    ):
+        raise ValueError("Generated video dimensions exceed the configured resolution cap.")
+    return [(source, mime[0], mime[1], media)]
+
+
 def _hash_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -449,6 +748,29 @@ def _input_images(value: Any, runtime: Path) -> list[Path]:
     return list(found.values())
 
 
+def _input_videos(value: Any, runtime: Path) -> list[Path]:
+    found: dict[str, Path] = {}
+    if isinstance(value, dict):
+        values = value.values()
+    elif isinstance(value, list):
+        values = value
+    else:
+        values = []
+    for item in values:
+        if isinstance(item, (dict, list)):
+            for path in _input_videos(item, runtime):
+                found[str(path)] = path
+        elif isinstance(item, str) and Path(item).suffix.lower() in INPUT_VIDEO_SUFFIXES:
+            for base in (Path(item).expanduser(), runtime / item):
+                try:
+                    candidate = base.resolve(strict=True)
+                except OSError:
+                    continue
+                if candidate.is_file():
+                    found[str(candidate)] = candidate
+    return list(found.values())
+
+
 def _safe_settings_provenance(settings: dict[str, Any]) -> dict[str, Any]:
     excluded = (
         "prompt",
@@ -463,7 +785,6 @@ def _safe_settings_provenance(settings: dict[str, Any]) -> dict[str, Any]:
         "file",
         "image",
         "audio",
-        "video",
         "source",
         "output",
     )
@@ -540,12 +861,26 @@ def _confirm(message: str) -> bool:
 
 def _doctor(args: argparse.Namespace) -> int:
     runtime, python, errors = resolve_runtime(args.runtime_root, args.python)
+    gpu = _gpu_status()
+    try:
+        video_gpu_preflight = {
+            "available": True,
+            "primary_gpu": _video_gpu_preflight(
+                gpu,
+                MIN_VIDEO_TOTAL_VRAM_GB,
+                MIN_VIDEO_FREE_VRAM_GB,
+            ),
+        }
+    except RuntimeError as exc:
+        video_gpu_preflight = {"available": False, "detail": str(exc)}
     report: dict[str, Any] = {
         "configured_path": str(runtime) if runtime else None,
         "python": str(python) if python else None,
-        "gpu": _gpu_status(),
+        "gpu": gpu,
+        "video_gpu_preflight": video_gpu_preflight,
         "gpu_jobs": _gpu_python_jobs(),
         "runtime": _torch_status(python, runtime) if python and python.is_file() else {"available": False},
+        "ffprobe_available": _ffprobe_available(),
         "errors": errors,
         "models": None,
         "note": "GPU model names and VRAM are observations, not compatibility guarantees.",
@@ -578,18 +913,33 @@ def _doctor(args: argparse.Namespace) -> int:
 
 
 def _format_doctor(report: dict[str, Any]) -> str:
-    lines = ["WanGP local image provider"]
+    lines = ["WanGP local media provider"]
     lines.append(f"  Path: {report['configured_path'] or 'not configured'}")
     lines.append(f"  Python: {report['python'] or 'not found'}")
     lines.append(f"  NVIDIA driver/GPU: {report['gpu']['detail']}")
+    devices = report["gpu"].get("device_memory") or []
+    if devices:
+        primary = devices[0]
+        lines.append(
+            f"  Primary GPU memory: {primary['memory_total_mib'] / 1024:.1f} GiB total, "
+            f"{primary['memory_free_mib'] / 1024:.1f} GiB free"
+        )
+    lines.append(f"  Video VRAM preflight: {report['video_gpu_preflight'].get('detail', 'passes default VRAM floors')}")
     lines.append(f"  GPU job check: {report['gpu_jobs']['detail']}")
     lines.append(f"  WanGP PyTorch/CUDA: {report['runtime'].get('detail', 'available' if report['runtime'].get('available') else 'unavailable')}")
+    lines.append(f"  Video validation (ffprobe): {'available' if report['ffprobe_available'] else 'not found'}")
     if report["models"] is not None:
-        lines.append(f"  Image models discovered: {len(report['models'])}")
+        lines.append(f"  Models discovered: {len(report['models'])}")
         for model in report["models"]:
-            modes = ", ".join(model.get("modes") or []) or "no supported text/image mode"
+            modes = ", ".join(model.get("modes") or []) or "no supported image/video mode"
             availability = json.dumps(model.get("availability"), ensure_ascii=False, sort_keys=True)
-            lines.append(f"    {model.get('model_type')}: {modes}; availability: {availability}")
+            video_info = ""
+            if "t2v" in (model.get("modes") or []) or "i2v" in (model.get("modes") or []):
+                video_info = (
+                    f"; fps: {model.get('fps', 'unknown')}; frames: "
+                    f"{model.get('frames_minimum', 'unknown')}..{model.get('frames_maximum', 'unknown')}"
+                )
+            lines.append(f"    {model.get('model_type')}: {modes}; availability: {availability}{video_info}")
     lines.extend(f"  ERROR: {error}" for error in report["errors"])
     if not report["models"]:
         lines.append("  Model capabilities and weights have not been discovered.")
@@ -602,21 +952,40 @@ def _generate(args: argparse.Namespace) -> int:
         raise ValueError(" ".join(errors))
     if args.timeout < 1 or args.timeout > MAX_TIMEOUT:
         raise ValueError(f"Timeout must be between 1 and {MAX_TIMEOUT} seconds.")
-    if args.mode not in {"t2i", "i2i"}:
-        raise ValueError("Mode must be t2i or i2i.")
+    if args.mode not in {"t2i", "i2i", "t2v", "i2v"}:
+        raise ValueError("Mode must be t2i, i2i, t2v, or i2v.")
+    is_video = args.mode in {"t2v", "i2v"}
+    if is_video:
+        if not _ffprobe_available():
+            raise RuntimeError("ffprobe is required to validate generated video duration and dimensions; install FFmpeg.")
+        if not math.isfinite(args.max_video_seconds) or not 0 < args.max_video_seconds <= MAX_VIDEO_SECONDS:
+            raise ValueError(f"Maximum video duration must be above zero and no more than {MAX_VIDEO_SECONDS:g}s.")
+        if not 1 <= args.max_video_pixels <= MAX_VIDEO_PIXELS:
+            raise ValueError(f"Video pixel cap must be between 1 and {MAX_VIDEO_PIXELS}.")
+        if not math.isfinite(args.min_total_vram_gb) or args.min_total_vram_gb < MIN_VIDEO_TOTAL_VRAM_GB:
+            raise ValueError(f"Minimum total VRAM cannot be below {MIN_VIDEO_TOTAL_VRAM_GB:g} GiB.")
+        if not math.isfinite(args.min_free_vram_gb) or args.min_free_vram_gb < MIN_VIDEO_FREE_VRAM_GB:
+            raise ValueError(f"Minimum free VRAM cannot be below {MIN_VIDEO_FREE_VRAM_GB:g} GiB.")
+        if args.min_free_vram_gb > args.min_total_vram_gb:
+            raise ValueError("Minimum free VRAM cannot exceed minimum total VRAM.")
     settings_path = Path(args.settings)
     settings = _load_settings(settings_path)
     input_images = _input_images(settings, runtime)
-    if args.mode == "i2i" and not input_images:
-        raise ValueError("I2I requires an existing image path in the unmodified WanGP-exported settings.")
-    if args.mode == "t2i" and input_images:
-        raise ValueError("T2I settings include a local image input; select i2i or export text-only settings.")
+    input_videos = _input_videos(settings, runtime) if is_video else []
+    if args.mode in {"i2i", "i2v"} and not input_images:
+        raise ValueError(f"{args.mode.upper()} requires an existing image path in the unmodified WanGP-exported settings.")
+    if args.mode in {"t2i", "t2v"} and input_images:
+        raise ValueError(f"{args.mode.upper()} settings include a local image input; select the image-conditioned mode or export text-only settings.")
+    if input_videos:
+        raise ValueError("This provider supports T2V and I2V only; video-source inputs are refused.")
     for image in input_images:
         if image.stat().st_size <= 0 or image.stat().st_size > MAX_IMAGE_BYTES or _image_kind(image) is None:
-            raise ValueError("Each I2I source must be a valid PNG, JPEG, or WebP no larger than 25 MiB.")
+            raise ValueError("Each image input must be a valid PNG, JPEG, or WebP no larger than 25 MiB.")
     gpu = _gpu_status()
     if not gpu.get("available"):
         raise RuntimeError(gpu["detail"])
+    if is_video:
+        _video_gpu_preflight(gpu, args.min_total_vram_gb, args.min_free_vram_gb)
     gpu_jobs = _gpu_python_jobs()
     if not gpu_jobs.get("available"):
         raise RuntimeError(gpu_jobs["detail"])
@@ -630,8 +999,14 @@ def _generate(args: argparse.Namespace) -> int:
     job_id = uuid.uuid4().hex
     print(f"Provider: local WanGP; mode: {args.mode}; model: {settings['model_type']}")
     print(f"Resolution: {settings['resolution']}; output: {project / 'generated-assets'}; timeout: {args.timeout}s")
+    if is_video:
+        print(
+            f"Video caps: {args.max_video_seconds:g}s, {MAX_VIDEO_FRAMES} frames, "
+            f"{args.max_video_pixels} pixels, {MAX_VIDEO_BYTES // (1024 * 1024)} MiB."
+        )
     print("No cloud provider or fallback will be used.")
-    if not _confirm("This will initialize WanGP and run one local GPU image job. Start it now?"):
+    job_kind = "video clip" if is_video else "image"
+    if not _confirm(f"This will initialize WanGP and run one local GPU {job_kind} job. Start it now?"):
         print("Cancelled; no job was submitted.")
         return 2
 
@@ -646,6 +1021,13 @@ def _generate(args: argparse.Namespace) -> int:
     stage: Path | None = None
     created: list[Path] = []
     try:
+        if is_video:
+            latest_jobs = _gpu_python_jobs()
+            if not latest_jobs.get("available"):
+                raise RuntimeError(latest_jobs["detail"])
+            if latest_jobs.get("active_python_jobs"):
+                raise RuntimeError("Another Python/WanGP compute process started while awaiting confirmation.")
+            _video_gpu_preflight(_gpu_status(), args.min_total_vram_gb, args.min_free_vram_gb)
         project, generated = _safe_resolve(project, create=True)
         stage = Path(tempfile.mkdtemp(prefix=".wan2gp-", dir=generated)).resolve()
         response = _worker_call(
@@ -658,55 +1040,86 @@ def _generate(args: argparse.Namespace) -> int:
                 "settings": settings,
                 "mode": args.mode,
                 "timeout": args.timeout,
+                "max_video_seconds": args.max_video_seconds,
+                "max_video_pixels": args.max_video_pixels,
             },
             args.timeout + 120,
         )
-        files = _validated_outputs(response.get("files"), stage)
+        if is_video:
+            video_info = response.get("video_info")
+            if (
+                not isinstance(video_info, dict)
+                or isinstance(video_info.get("fps"), bool)
+                or not isinstance(video_info.get("fps"), (int, float))
+                or not math.isfinite(video_info["fps"])
+            ):
+                raise ValueError("WanGP did not return video frame-rate metadata for output validation.")
+            files = _validated_videos(
+                response.get("files"),
+                stage,
+                max_bytes=MAX_VIDEO_BYTES,
+                max_seconds=args.max_video_seconds,
+                max_pixels=args.max_video_pixels,
+                frame_rate=float(video_info["fps"]),
+            )
+        else:
+            files = _validated_outputs(response.get("files"), stage)
         if any(
             _hash_file(path) != source["sha256"]
             for path, source in zip(input_images, source_images)
         ):
-            raise ValueError("An I2I source changed while the job was running; outputs were discarded.")
+            raise ValueError("An input image changed while the job was running; outputs were discarded.")
         now = dt.datetime.now(dt.timezone.utc).date().isoformat()
         entries = []
-        for source, mime_type, suffix in files:
+        for output in files:
+            if is_video:
+                source, mime_type, suffix, media = output
+            else:
+                source, mime_type, suffix = output
+                media = None
             asset_id = f"wan2gp-{uuid.uuid4().hex}"
             filename = asset_id + suffix
             destination = generated / filename
             shutil.copyfile(source, destination)
             created.append(destination)
             size_bytes = destination.stat().st_size
-            if (
-                size_bytes <= 0
-                or size_bytes > MAX_IMAGE_BYTES
-                or _image_kind(destination) != (mime_type, suffix)
-            ):
+            if is_video:
+                if size_bytes <= 0 or size_bytes > MAX_VIDEO_BYTES or _video_kind(destination) != (mime_type, suffix):
+                    raise ValueError("Copied output failed its size or video signature recheck.")
+            elif size_bytes <= 0 or size_bytes > MAX_IMAGE_BYTES or _image_kind(destination) != (mime_type, suffix):
                 raise ValueError("Copied output failed its size or image signature recheck.")
-            entries.append(
-                {
-                    "id": asset_id,
-                    "filename": filename,
-                    "path": f"generated-assets/{filename}",
-                    "role": "generated-image-candidate",
-                    "source": "generated",
-                    "license": "unknown",
-                    "license_status": "unverified",
-                    "status": "present",
-                    "approval": {"status": "pending"},
-                    "provider": "WanGP",
-                    "model": settings["model_type"],
-                    "job_id": job_id,
-                    "mode": args.mode,
-                    "mime_type": mime_type,
-                    "size_bytes": size_bytes,
-                    "sha256": _hash_file(destination),
-                    "settings": _safe_settings_provenance(settings),
-                    "settings_sha256": settings_digest,
-                    "prompt_sha256": hashlib.sha256(settings["prompt"].encode("utf-8")).hexdigest(),
-                    "source_images": source_images,
-                    "job_date": now,
-                }
-            )
+            entry = {
+                "id": asset_id,
+                "filename": filename,
+                "path": f"generated-assets/{filename}",
+                "role": "generated-video-candidate" if is_video else "generated-image-candidate",
+                "source": "generated",
+                "license": "unknown",
+                "license_status": "unverified",
+                "status": "present",
+                "approval": {"status": "pending"},
+                "provider": "WanGP",
+                "model": settings["model_type"],
+                "job_id": job_id,
+                "mode": args.mode,
+                "mime_type": mime_type,
+                "size_bytes": size_bytes,
+                "sha256": _hash_file(destination),
+                "settings": _safe_settings_provenance(settings),
+                "settings_sha256": settings_digest,
+                "prompt_sha256": hashlib.sha256(settings["prompt"].encode("utf-8")).hexdigest(),
+                "source_images": source_images,
+                "job_date": now,
+            }
+            if media is not None:
+                entry.update(
+                    {
+                        "duration_seconds": media["duration_seconds"],
+                        "width": media["width"],
+                        "height": media["height"],
+                    }
+                )
+            entries.append(entry)
         _append_manifest(project, entries)
         for entry in entries:
             print(f"Candidate saved: {entry['path']} ({entry['mime_type']}, {entry['size_bytes']} bytes)")
@@ -730,19 +1143,23 @@ def main(argv: list[str] | None = None) -> int:
         return _worker_main()
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
-    doctor = subparsers.add_parser("doctor", help="Check GPU/runtime and optionally discover installed image models.")
+    doctor = subparsers.add_parser("doctor", help="Check GPU/runtime and optionally discover installed image/video models.")
     doctor.add_argument("--runtime-root", help="WanGP installation directory (or WANGP_ROOT).")
     doctor.add_argument("--python", help="WanGP Python interpreter (or WANGP_PYTHON).")
     doctor.add_argument("--discover", action="store_true", help="Interactively initialize WanGP and query installed image models.")
     doctor.add_argument("--timeout", type=int, default=300)
     doctor.add_argument("--json", action="store_true")
-    generate = subparsers.add_parser("generate", help="Run one confirmed T2I/I2I job from WanGP-exported settings.")
+    generate = subparsers.add_parser("generate", help="Run one confirmed T2I/I2I/T2V/I2V job from WanGP-exported settings.")
     generate.add_argument("--project", required=True, help="Existing project directory; outputs go only to generated-assets/.")
     generate.add_argument("--settings", required=True, help="Single JSON file created by WanGP's Export Settings.")
-    generate.add_argument("--mode", required=True, choices=("t2i", "i2i"))
+    generate.add_argument("--mode", required=True, choices=("t2i", "i2i", "t2v", "i2v"))
     generate.add_argument("--runtime-root", help="WanGP installation directory (or WANGP_ROOT).")
     generate.add_argument("--python", help="WanGP Python interpreter (or WANGP_PYTHON).")
     generate.add_argument("--timeout", type=int, default=900, help=f"Generation timeout in seconds (maximum {MAX_TIMEOUT}).")
+    generate.add_argument("--max-video-seconds", type=float, default=MAX_VIDEO_SECONDS)
+    generate.add_argument("--max-video-pixels", type=int, default=MAX_VIDEO_PIXELS)
+    generate.add_argument("--min-total-vram-gb", type=float, default=MIN_VIDEO_TOTAL_VRAM_GB)
+    generate.add_argument("--min-free-vram-gb", type=float, default=MIN_VIDEO_FREE_VRAM_GB)
     args = parser.parse_args(argv)
     try:
         if args.command == "doctor":

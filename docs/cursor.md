@@ -62,16 +62,18 @@ Full tables: [cursor-ecosystem.md](./cursor-ecosystem.md). Pipeline stages: [pro
 | Multitrack co-edit / PR export | Timeline MCP | `.cursor/skills/pireel-bridge` (hosted) or `.cursor/skills/openchatcut-bridge` (local AGPL) |
 | Trim, loudness, captions, stitch | Finish | `.claude/skills/ffmpeg/SKILL.md` + `qc.py` |
 | Is this machine's four-lane stack ready? | Setup | `uv run tools/cursor_ecosystem_doctor.py` |
-| Generate or edit an image on this machine | Optional local WanGP | `.cursor/skills/wan2gp-local-images/SKILL.md` |
+| Generate or edit an image or short clip on this machine | Optional local WanGP | `.cursor/skills/wan2gp-local-images/SKILL.md` |
 
 Motion craft numbers in `.claude/skills/remotion/motion-craft.md` are adapted from
 HyperFrames so Remotion and HTML title work share the same timing feel.
 
 ### Optional local image generation
 
-The WanGP image provider is a separate local tool for Cursor projects. It uses WanGP's documented Python API with a single settings object exported by WanGP. Set `WANGP_ROOT`, then run `uv run tools/wan2gp_local.py doctor --discover` to inspect installed image models and their reported availability. Discovery initializes the local runtime and asks for confirmation.
+The WanGP image and short video provider is a separate local tool for Cursor projects. WanGP's documented CLI accepts a single settings object exported by the UI as JSON with `wgp.py --process settings.json`; media paths in that file are resolved as absolute paths or relative to the WanGP installation. The provider uses the documented Python API with this same exported settings object. Set `WANGP_ROOT`, then run `uv run tools/wan2gp_local.py doctor --discover` to inspect installed image and video models, runtime capabilities, frame bounds, and reported weight availability. Discovery initializes the local runtime and asks for confirmation.
 
-To generate, export one text to image or image to image task from WanGP and run `uv run tools/wan2gp_local.py generate` with the project, settings file, and mode. The command confirms before starting, permits one local GPU job at a time, caps resolution, and never falls back to a cloud provider. Candidates go into `generated-assets/` and remain pending review in the project's asset manifest. WanGP and model weights are not installed or downloaded by this toolkit. Video generation is not included.
+To generate, export one T2I, I2I, T2V, or I2V task from WanGP and run `uv run tools/wan2gp_local.py generate` with the project, settings file, and mode. Video modes are accepted only when the installed model metadata advertises them and the model weights are fully available. Video settings use WanGP's exported integer `video_length` frame count, model-reported frame bounds and FPS, and an exact model-supported resolution. WanGP also accepts duration strings, but this wrapper refuses them so it can bound frames before submission. The default video limits are 97 frames, 4 seconds, 1,280 pixels per side, 921,600 pixels total, and 100 MiB. Video preflight requires at least 23 GiB total and 20 GiB free VRAM on the primary GPU, and `ffprobe` validates the generated clip. These limits can be made stricter with CLI options; GPU readings do not promise model compatibility. Every job needs interactive confirmation, permits one local GPU job at a time, and never falls back to a cloud provider. Candidates go into `generated-assets/` and remain pending review in the project's asset manifest. WanGP and model weights are not installed or downloaded by this toolkit.
+
+Lip Sync is deferred. A future MuAPI Lip Sync path must confirm authorization for source video, audio, likeness, and voice, show a per-job cost and receive explicit approval before upload, and declare a numeric audio/video drift tolerance before generation. Its output must pass measured synchronization checks across the clip and remain pending review. No Lip Sync work is part of the local WanGP provider.
 
 ### Start with Remotion
 
