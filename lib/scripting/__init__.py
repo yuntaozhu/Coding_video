@@ -50,6 +50,7 @@ from .director_lens import (
     shot_craft_hints,
     stamp_project_lens,
     sync_motion_craft_from_shots,
+    write_adhoc_lens,
     write_director_lens,
 )
 
@@ -99,5 +100,6 @@ __all__ = [
     "shot_craft_hints",
     "stamp_project_lens",
     "sync_motion_craft_from_shots",
+    "write_adhoc_lens",
     "write_director_lens",
 ]

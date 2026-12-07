@@ -226,6 +226,124 @@ def shot_craft_hints(params: dict[str, Any]) -> dict[str, str]:
     return hints
 
 
+def write_adhoc_lens(
+    project: Path,
+    *,
+    notes_path: Path | None = None,
+    notes_text: str = "",
+    lens_id: str = "adhoc",
+    label: str = "Project look (ad-hoc)",
+    note: str = "project look notes; methods/density only — do not copy reference cast/plot/shots",
+) -> list[Path]:
+    """Write DIRECTOR_LENS from freeform look notes (no named-director module)."""
+    text = notes_text.strip()
+    source = "inline"
+    if notes_path is not None:
+        path = notes_path if notes_path.is_absolute() else (project / notes_path)
+        if not path.is_file():
+            path = ROOT / notes_path
+        if not path.is_file():
+            raise FileNotFoundError(f"notes file not found: {notes_path}")
+        text = path.read_text(encoding="utf-8").strip()
+        try:
+            source = str(path.relative_to(project))
+        except ValueError:
+            source = str(path)
+
+    if not text:
+        raise ValueError("adhoc lens needs --from-notes text or file contents")
+
+    # Prefer first markdown bullet block as one_line / prefer heuristics
+    one_line = ""
+    prefer: list[str] = []
+    for line in text.splitlines():
+        s = line.strip()
+        if s.startswith("#"):
+            continue
+        if s.startswith(("-", "*", "1.", "2.", "3.", "4.", "5.")):
+            bullet = re.sub(r"^([-*]|\d+\.)\s*", "", s).strip()
+            if bullet.startswith("**") and "**" in bullet[2:]:
+                # "**One world**: rest" → keep full
+                bullet = re.sub(r"^\*\*(.+?)\*\*\s*:?\s*", r"\1: ", bullet)
+            if not one_line:
+                one_line = bullet[:160]
+            prefer.append(bullet[:120])
+        if len(prefer) >= 6:
+            break
+
+    hints = {
+        "size": "wide geography then reaction CU / prop CU",
+        "move": "patient holds; one sealed move per beat",
+        "holds": "warm key, dense set dressing, unified lighting language",
+        "purpose": one_line or label,
+    }
+    params = {
+        "style_id": lens_id,
+        "one_line": one_line or label,
+        "prefer": prefer or [hints["move"]],
+        "motion_budget": "low",
+        "avg_shot_length_s": "hold long enough to read faces",
+        "notes_excerpt": text[:4000],
+    }
+
+    out_dir = project / "artifacts" / "engines"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    md_path = out_dir / "DIRECTOR_LENS.md"
+    md_path.write_text(
+        "\n".join(
+            [
+                "# Director lens (ad-hoc project look)",
+                "",
+                f"- id: `{lens_id}`",
+                f"- label: {label}",
+                f"- source: {source}",
+                "- module_present: adhoc (no cinematic-director module)",
+                f"- note: {note}",
+                "- params: `artifacts/engines/director_lens.json`",
+                "",
+                "## Rules",
+                "",
+                "- Project look overlay — not a named-director authorized method.",
+                "- Borrow density / light / camera patience only; do not copy reference cast, plot, or shots.",
+                "- Do **not** run `apply-lens --force` on sealed picture-first projects without user OK.",
+                "",
+                "## Notes",
+                "",
+                text,
+                "",
+                "## Suggested defaults",
+                "",
+                f"- size: {hints['size']}",
+                f"- move: {hints['move']}",
+                f"- holds: {hints['holds']}",
+                "",
+                "## Next",
+                "",
+                "1. `lens-hints` to preview JSON.",
+                "2. Refine new stubs by hand or `apply-lens` **without** `--force` if stubs remain.",
+                "3. Keep delivery chrome off (ShotLabels); grade via FilmLook / plates.",
+                "",
+            ]
+        ),
+        encoding="utf-8",
+    )
+    payload = {
+        "id": lens_id,
+        "label": label,
+        "module": None,
+        "module_present": False,
+        "adhoc": True,
+        "source": source,
+        "note": note,
+        "params": params,
+        "shot_craft_hints": hints,
+    }
+    jpath = out_dir / "director_lens.json"
+    jpath.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    stamp_project_lens(project, lens_id)
+    return [md_path, jpath]
+
+
 def write_director_lens(
     project: Path,
     lens: str,

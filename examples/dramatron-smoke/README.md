@@ -37,6 +37,9 @@ One method lens at a time (`director-lens-bridge`). Methods only — do not copy
 uv run tools/dramatron_scaffold.py list-lenses
 uv run tools/dramatron_scaffold.py set-lens --project examples/dramatron-smoke \
   --lens kubrick
+# or project look notes:
+# uv run tools/dramatron_scaffold.py set-lens --project … \
+#   --from-notes artifacts/ref_look_notes.md --adhoc-id my_look
 uv run tools/dramatron_scaffold.py lens-hints --project examples/dramatron-smoke
 uv run tools/dramatron_scaffold.py apply-lens --project examples/dramatron-smoke
 # → DIRECTOR_LENS.md + director_lens.json; stub size/move/holds sealed

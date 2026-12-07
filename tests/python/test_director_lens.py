@@ -115,6 +115,44 @@ class DirectorLensTests(unittest.TestCase):
             self.assertTrue(hpayload.get("ok"))
             self.assertEqual(hpayload.get("id"), "kubrick")
 
+    def test_adhoc_from_notes(self) -> None:
+        from lib.scripting.director_lens import load_director_lens, write_adhoc_lens
+
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "film"
+            project.mkdir()
+            (project / "project.json").write_text(
+                json.dumps({"name": "film"}), encoding="utf-8"
+            )
+            notes = project / "artifacts" / "ref_look_notes.md"
+            notes.parent.mkdir(parents=True)
+            notes.write_text(
+                "\n".join(
+                    [
+                        "# Look",
+                        "",
+                        "1. **One world**: shared lighting",
+                        "2. **Warm key**: golden hour",
+                        "3. Dense props",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            paths = write_adhoc_lens(
+                project,
+                notes_path=Path("artifacts/ref_look_notes.md"),
+                lens_id="qiqi_warm_look",
+                label="Qiqi warm courtyard look",
+            )
+            self.assertTrue(paths[0].is_file())
+            loaded = load_director_lens(project)
+            assert loaded is not None
+            self.assertEqual(loaded["id"], "qiqi_warm_look")
+            self.assertTrue(loaded.get("adhoc"))
+            self.assertIn("One world", (loaded.get("params") or {}).get("one_line", ""))
+            pj = json.loads((project / "project.json").read_text(encoding="utf-8"))
+            self.assertEqual(pj.get("director_lens"), "qiqi_warm_look")
+
     def test_apply_lens_stubs_only(self) -> None:
         from lib.scripting.director_lens import apply_lens_to_stubs, write_director_lens
         from lib.scripting.dramatron import save_shot_list, shot_is_stub

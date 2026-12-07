@@ -41,6 +41,12 @@ uv run tools/dramatron_scaffold.py list-lenses
 uv run tools/dramatron_scaffold.py set-lens --project projects/<name> --lens wong_kar_wai
 # aliases: 王家卫 / hitchcock / 希区柯克 / kubrick …
 # writes DIRECTOR_LENS.md + director_lens.json (parsed 风格参数) and refreshes HANDOFF
+
+# Project look from notes (no named director) — e.g. ref_look_notes.md
+uv run tools/dramatron_scaffold.py set-lens --project projects/<name> \
+  --from-notes artifacts/ref_look_notes.md \
+  --adhoc-id my_warm_look --adhoc-label "Warm dense set look"
+
 uv run tools/dramatron_scaffold.py lens-hints --project projects/<name>
 uv run tools/dramatron_scaffold.py apply-lens --project projects/<name>
 # stubs only: patches size/move/holds; sealed shots skipped unless --force
@@ -104,7 +110,7 @@ uv run tools/dramatron_scaffold.py apply-lens --project projects/<名>
 不要抄真实电影镜头；已封镜的镜头不要 --force。
 ```
 
-儿童向 / 温情动画可先用 `spielberg` 或剧本层 `miyazaki-skill`（哲学，不是镜头透镜）。
+儿童向 / 温情动画可先用 `spielberg`、剧本层 `miyazaki-skill`（哲学），或 `--from-notes` 挂项目 look（如奇奇 `ref_look_notes.md`），**不要**对已封镜成片 `--force apply-lens`。
 
 ## Do not
 

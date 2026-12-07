@@ -563,13 +563,26 @@ def cmd_list_lenses(args: argparse.Namespace) -> int:
 
 def cmd_set_lens(args: argparse.Namespace) -> int:
     """Write artifacts/engines/DIRECTOR_LENS.md (+ director_lens.json) for one method lens."""
-    from lib.scripting.director_lens import write_director_lens
+    from lib.scripting.director_lens import write_adhoc_lens, write_director_lens
     from lib.scripting.dramatron import DramatronStory, load_story
 
     project = _project(args.project)
     try:
-        paths = write_director_lens(project, args.lens, note=args.note)
-    except KeyError as exc:
+        if args.from_notes:
+            notes = Path(args.from_notes)
+            paths = write_adhoc_lens(
+                project,
+                notes_path=notes,
+                lens_id=args.adhoc_id,
+                label=args.adhoc_label,
+                note=args.note,
+            )
+        else:
+            if not args.lens:
+                print("error: --lens is required unless --from-notes is set", file=sys.stderr)
+                return 1
+            paths = write_director_lens(project, args.lens, note=args.note)
+    except (KeyError, FileNotFoundError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1
     for path in paths:
@@ -975,13 +988,24 @@ def main() -> int:
 
     p_set_lens = sub.add_parser(
         "set-lens",
-        help="Write artifacts/engines/DIRECTOR_LENS.md (one method lens; aliases OK)",
+        help="Write DIRECTOR_LENS.md (+ json): named lens or --from-notes ad-hoc look",
     )
     p_set_lens.add_argument("--project", required=True)
     p_set_lens.add_argument(
         "--lens",
-        required=True,
-        help="Lens id or alias (wong_kar_wai / 王家卫 / hitchcock / …)",
+        default="",
+        help="Lens id or alias (wong_kar_wai / 王家卫 / hitchcock / …); omit with --from-notes",
+    )
+    p_set_lens.add_argument(
+        "--from-notes",
+        default="",
+        help="Path to look notes (e.g. artifacts/ref_look_notes.md) for an ad-hoc project lens",
+    )
+    p_set_lens.add_argument("--adhoc-id", default="adhoc", help="Id when using --from-notes")
+    p_set_lens.add_argument(
+        "--adhoc-label",
+        default="Project look (ad-hoc)",
+        help="Label when using --from-notes",
     )
     p_set_lens.add_argument(
         "--note",
