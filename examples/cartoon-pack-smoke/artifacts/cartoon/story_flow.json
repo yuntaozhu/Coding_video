@@ -1,0 +1,75 @@
+{
+  "version": "1.0",
+  "flow_id": "gag-short",
+  "title": "Gag short (token payoff)",
+  "fps": 30,
+  "duration_hint_sec": 60.0,
+  "slots": [
+    {
+      "id": "b1-hook",
+      "interaction": "hide_reveal",
+      "cam": "hold",
+      "role": "hook",
+      "dur": 225,
+      "see": "TODO picture for b1-hook"
+    },
+    {
+      "id": "b2-meet",
+      "interaction": "bump",
+      "cam": "push",
+      "role": "meet",
+      "dur": 225,
+      "see": "TODO picture for b2-meet"
+    },
+    {
+      "id": "b3-play",
+      "interaction": "play",
+      "cam": "hold",
+      "role": "play",
+      "dur": 225,
+      "see": "TODO picture for b3-play"
+    },
+    {
+      "id": "b4-escalate",
+      "interaction": "wag",
+      "cam": "hold",
+      "role": "escalate",
+      "dur": 225,
+      "see": "TODO picture for b4-escalate"
+    },
+    {
+      "id": "b5-fail",
+      "interaction": "fall",
+      "cam": "push",
+      "role": "fail",
+      "look_still": true,
+      "dur": 225,
+      "see": "TODO picture for b5-fail"
+    },
+    {
+      "id": "b6-chain",
+      "interaction": "sneeze_chain",
+      "cam": "hold",
+      "role": "chain",
+      "dur": 225,
+      "see": "TODO picture for b6-chain"
+    },
+    {
+      "id": "b7-lock",
+      "interaction": "lock",
+      "cam": "hold",
+      "role": "lock",
+      "dur": 225,
+      "see": "TODO picture for b7-lock"
+    },
+    {
+      "id": "b8-home",
+      "interaction": "home",
+      "cam": "pull",
+      "role": "home",
+      "dur": 225,
+      "see": "TODO picture for b8-home"
+    }
+  ],
+  "film_regen_allowed": false
+}

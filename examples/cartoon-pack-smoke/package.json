@@ -1,0 +1,20 @@
+{
+  "name": "cartoon-pack-smoke",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "studio": "npx remotion studio src/index.ts",
+    "still:look": "npx remotion still src/index.ts CartoonFilm artifacts/cartoon/look-turn.png --frame=900 --concurrency=1",
+    "render:preview": "npx remotion render src/index.ts CartoonFilm out/smoke.silent.mp4 --frames=0-90 --concurrency=1"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.547",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "remotion": "4.0.547"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "typescript": "^5.0.0"
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "version": "1.0",
+  "fps": 30,
+  "music": {
+    "role": "bed",
+    "duck_under_speech_db": -12,
+    "note": "Add bed only after look-still; VO deferred"
+  },
+  "cues": [
+    {
+      "frame": 319,
+      "sec": 10.633,
+      "beat": "b2-meet",
+      "sfx": "hit_thud",
+      "fx": "kick",
+      "gain_db": -6
+    },
+    {
+      "frame": 319,
+      "sec": 10.633,
+      "beat": "b2-meet",
+      "sfx": "rattle",
+      "fx": "shake",
+      "gain_db": -6
+    },
+    {
+      "frame": 319,
+      "sec": 10.633,
+      "beat": "b2-meet",
+      "sfx": "whoosh_short",
+      "fx": "flash",
+      "gain_db": -6
+    },
+    {
+      "frame": 769,
+      "sec": 25.633,
+      "beat": "b4-escalate",
+      "sfx": "hit_thud",
+      "fx": "kick",
+      "gain_db": -6
+    },
+    {
+      "frame": 769,
+      "sec": 25.633,
+      "beat": "b4-escalate",
+      "sfx": "rattle",
+      "fx": "shake",
+      "gain_db": -6
+    },
+    {
+      "frame": 769,
+      "sec": 25.633,
+      "beat": "b4-escalate",
+      "sfx": "whoosh_short",
+      "fx": "flash",
+      "gain_db": -6
+    },
+    {
+      "frame": 1021,
+      "sec": 34.033,
+      "beat": "b5-fail",
+      "sfx": "hit_thud",
+      "fx": "kick",
+      "gain_db": -6
+    },
+    {
+      "frame": 1021,
+      "sec": 34.033,
+      "beat": "b5-fail",
+      "sfx": "rattle",
+      "fx": "shake",
+      "gain_db": -6
+    },
+    {
+      "frame": 1021,
+      "sec": 34.033,
+      "beat": "b5-fail",
+      "sfx": "whoosh_short",
+      "fx": "flash",
+      "gain_db": -6
+    },
+    {
+      "frame": 1160,
+      "sec": 38.667,
+      "beat": "b6-chain",
+      "sfx": "sneeze",
+      "gain_db": -3
+    },
+    {
+      "frame": 1179,
+      "sec": 39.3,
+      "beat": "b6-chain",
+      "sfx": "hit_pop",
+      "fx": "punch",
+      "gain_db": -6
+    },
+    {
+      "frame": 1179,
+      "sec": 39.3,
+      "beat": "b6-chain",
+      "sfx": "whoosh_short",
+      "fx": "flash",
+      "gain_db": -6
+    },
+    {
+      "frame": 1264,
+      "sec": 42.133,
+      "beat": "b6-chain",
+      "sfx": "hit_thud",
+      "fx": "kick",
+      "gain_db": -6
+    },
+    {
+      "frame": 1264,
+      "sec": 42.133,
+      "beat": "b6-chain",
+      "sfx": "rattle",
+      "fx": "shake",
+      "gain_db": -6
+    },
+    {
+      "frame": 1475,
+      "sec": 49.167,
+      "beat": "b7-lock",
+      "sfx": "whoosh_short",
+      "fx": "flash",
+      "gain_db": -6
+    }
+  ],
+  "film_regen_allowed": false,
+  "metadata": {
+    "source": "lib.cartoon.sfx_cues"
+  }
+}

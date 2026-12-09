@@ -1,0 +1,53 @@
+{
+  "fps": 30,
+  "shot_id": "b1-hide",
+  "from": 0,
+  "dur": 225,
+  "columns": [
+    "keys",
+    "breakdowns",
+    "prop",
+    "face",
+    "caption",
+    "notes"
+  ],
+  "rows": [
+    {
+      "f": 0,
+      "keys": "creep",
+      "notes": "hidden",
+      "face": "hidden"
+    },
+    {
+      "f": 79,
+      "keys": "anticipate",
+      "notes": "peek_wind",
+      "face": "peek_wind"
+    },
+    {
+      "f": 109,
+      "keys": "perform",
+      "notes": "reveal",
+      "face": "reveal"
+    },
+    {
+      "f": 158,
+      "keys": "settle",
+      "notes": "idle",
+      "face": "idle"
+    },
+    {
+      "f": 178,
+      "keys": "caption_cue",
+      "notes": null,
+      "caption": "Who is sneezing?"
+    },
+    {
+      "f": 198,
+      "keys": "living_idle",
+      "notes": "idle",
+      "face": "idle"
+    }
+  ],
+  "audio_sync_offset_frames": -2
+}

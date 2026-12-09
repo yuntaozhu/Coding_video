@@ -1,0 +1,259 @@
+{
+  "composition": "CartoonFilm",
+  "entry": "src/index.ts",
+  "jobs": [
+    {
+      "frame": 1021,
+      "out": "artifacts/cartoon/stills/look-turn.png",
+      "label": "look_still"
+    },
+    {
+      "frame": 4,
+      "beat": "b1-hook",
+      "label": "establish",
+      "out": "artifacts/cartoon/stills/b1-hook_establish_4.png"
+    },
+    {
+      "frame": 109,
+      "beat": "b1-hook",
+      "label": "perform",
+      "out": "artifacts/cartoon/stills/b1-hook_perform_109.png"
+    },
+    {
+      "frame": 178,
+      "beat": "b1-hook",
+      "label": "caption_cue",
+      "out": "artifacts/cartoon/stills/b1-hook_caption_cue_178.png"
+    },
+    {
+      "frame": 219,
+      "beat": "b1-hook",
+      "label": "hold",
+      "out": "artifacts/cartoon/stills/b1-hook_hold_219.png"
+    },
+    {
+      "frame": 229,
+      "beat": "b2-meet",
+      "label": "establish",
+      "out": "artifacts/cartoon/stills/b2-meet_establish_229.png"
+    },
+    {
+      "frame": 303,
+      "beat": "b2-meet",
+      "label": "perform",
+      "out": "artifacts/cartoon/stills/b2-meet_perform_303.png"
+    },
+    {
+      "frame": 319,
+      "beat": "b2-meet",
+      "label": "impact",
+      "out": "artifacts/cartoon/stills/b2-meet_impact_319.png"
+    },
+    {
+      "frame": 331,
+      "beat": "b2-meet",
+      "label": "caption_cue",
+      "out": "artifacts/cartoon/stills/b2-meet_caption_cue_331.png"
+    },
+    {
+      "frame": 444,
+      "beat": "b2-meet",
+      "label": "hold",
+      "out": "artifacts/cartoon/stills/b2-meet_hold_444.png"
+    },
+    {
+      "frame": 454,
+      "beat": "b3-play",
+      "label": "establish",
+      "out": "artifacts/cartoon/stills/b3-play_establish_454.png"
+    },
+    {
+      "frame": 500,
+      "beat": "b3-play",
+      "label": "perform",
+      "out": "artifacts/cartoon/stills/b3-play_perform_500.png"
+    },
+    {
+      "frame": 577,
+      "beat": "b3-play",
+      "label": "caption_cue",
+      "out": "artifacts/cartoon/stills/b3-play_caption_cue_577.png"
+    },
+    {
+      "frame": 669,
+      "beat": "b3-play",
+      "label": "hold",
+      "out": "artifacts/cartoon/stills/b3-play_hold_669.png"
+    },
+    {
+      "frame": 679,
+      "beat": "b4-escalate",
+      "label": "establish",
+      "out": "artifacts/cartoon/stills/b4-escalate_establish_679.png"
+    },
+    {
+      "frame": 753,
+      "beat": "b4-escalate",
+      "label": "perform",
+      "out": "artifacts/cartoon/stills/b4-escalate_perform_753.png"
+    },
+    {
+      "frame": 769,
+      "beat": "b4-escalate",
+      "label": "impact",
+      "out": "artifacts/cartoon/stills/b4-escalate_impact_769.png"
+    },
+    {
+      "frame": 781,
+      "beat": "b4-escalate",
+      "label": "caption_cue",
+      "out": "artifacts/cartoon/stills/b4-escalate_caption_cue_781.png"
+    },
+    {
+      "frame": 894,
+      "beat": "b4-escalate",
+      "label": "hold",
+      "out": "artifacts/cartoon/stills/b4-escalate_hold_894.png"
+    },
+    {
+      "frame": 900,
+      "beat": "b5-fail",
+      "label": "perform",
+      "out": "artifacts/cartoon/stills/b5-fail_perform_900.png"
+    },
+    {
+      "frame": 904,
+      "beat": "b5-fail",
+      "label": "establish",
+      "out": "artifacts/cartoon/stills/b5-fail_establish_904.png"
+    },
+    {
+      "frame": 990,
+      "beat": "b5-fail",
+      "label": "perform",
+      "out": "artifacts/cartoon/stills/b5-fail_perform_990.png"
+    },
+    {
+      "frame": 1021,
+      "beat": "b5-fail",
+      "label": "impact",
+      "out": "artifacts/cartoon/stills/b5-fail_impact_1021.png"
+    },
+    {
+      "frame": 1033,
+      "beat": "b5-fail",
+      "label": "caption_cue",
+      "out": "artifacts/cartoon/stills/b5-fail_caption_cue_1033.png"
+    },
+    {
+      "frame": 1119,
+      "beat": "b5-fail",
+      "label": "hold",
+      "out": "artifacts/cartoon/stills/b5-fail_hold_1119.png"
+    },
+    {
+      "frame": 1129,
+      "beat": "b6-chain",
+      "label": "establish",
+      "out": "artifacts/cartoon/stills/b6-chain_establish_1129.png"
+    },
+    {
+      "frame": 1160,
+      "beat": "b6-chain",
+      "label": "perform",
+      "out": "artifacts/cartoon/stills/b6-chain_perform_1160.png"
+    },
+    {
+      "frame": 1179,
+      "beat": "b6-chain",
+      "label": "impact",
+      "out": "artifacts/cartoon/stills/b6-chain_impact_1179.png"
+    },
+    {
+      "frame": 1191,
+      "beat": "b6-chain",
+      "label": "caption_cue",
+      "out": "artifacts/cartoon/stills/b6-chain_caption_cue_1191.png"
+    },
+    {
+      "frame": 1194,
+      "beat": "b6-chain",
+      "label": "perform",
+      "out": "artifacts/cartoon/stills/b6-chain_perform_1194.png"
+    },
+    {
+      "frame": 1229,
+      "beat": "b6-chain",
+      "label": "perform",
+      "out": "artifacts/cartoon/stills/b6-chain_perform_1229.png"
+    },
+    {
+      "frame": 1264,
+      "beat": "b6-chain",
+      "label": "impact",
+      "out": "artifacts/cartoon/stills/b6-chain_impact_1264.png"
+    },
+    {
+      "frame": 1344,
+      "beat": "b6-chain",
+      "label": "hold",
+      "out": "artifacts/cartoon/stills/b6-chain_hold_1344.png"
+    },
+    {
+      "frame": 1354,
+      "beat": "b7-lock",
+      "label": "establish",
+      "out": "artifacts/cartoon/stills/b7-lock_establish_1354.png"
+    },
+    {
+      "frame": 1433,
+      "beat": "b7-lock",
+      "label": "perform",
+      "out": "artifacts/cartoon/stills/b7-lock_perform_1433.png"
+    },
+    {
+      "frame": 1475,
+      "beat": "b7-lock",
+      "label": "impact",
+      "out": "artifacts/cartoon/stills/b7-lock_impact_1475.png"
+    },
+    {
+      "frame": 1487,
+      "beat": "b7-lock",
+      "label": "caption_cue",
+      "out": "artifacts/cartoon/stills/b7-lock_caption_cue_1487.png"
+    },
+    {
+      "frame": 1569,
+      "beat": "b7-lock",
+      "label": "hold",
+      "out": "artifacts/cartoon/stills/b7-lock_hold_1569.png"
+    },
+    {
+      "frame": 1575,
+      "beat": "b8-home",
+      "label": "perform",
+      "out": "artifacts/cartoon/stills/b8-home_perform_1575.png"
+    },
+    {
+      "frame": 1579,
+      "beat": "b8-home",
+      "label": "establish",
+      "out": "artifacts/cartoon/stills/b8-home_establish_1579.png"
+    },
+    {
+      "frame": 1701,
+      "beat": "b8-home",
+      "label": "caption_cue",
+      "out": "artifacts/cartoon/stills/b8-home_caption_cue_1701.png"
+    },
+    {
+      "frame": 1794,
+      "beat": "b8-home",
+      "label": "hold",
+      "out": "artifacts/cartoon/stills/b8-home_hold_1794.png"
+    }
+  ],
+  "count": 42,
+  "film_regen_allowed": false
+}

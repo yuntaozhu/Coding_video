@@ -1,0 +1,168 @@
+{
+  "version": "1.0",
+  "fps": 30,
+  "packets": [
+    {
+      "beat_id": "b1-hook",
+      "intent": "TODO picture for b1-hook",
+      "camera": "hold",
+      "hero": "prop_or_character",
+      "prop": null,
+      "contact": "desk_shelf",
+      "blocking": {
+        "hero_xy": [
+          0.28,
+          0.72
+        ],
+        "facing": "right",
+        "scale": 1.0
+      },
+      "interaction": "hide_reveal",
+      "look_still": false,
+      "risks": [],
+      "notes": "approve before still_batch / plates"
+    },
+    {
+      "beat_id": "b2-meet",
+      "intent": "TODO picture for b2-meet",
+      "camera": "hold",
+      "hero": "prop_or_character",
+      "prop": null,
+      "contact": "desk_shelf",
+      "blocking": {
+        "hero_xy": [
+          0.297,
+          0.72
+        ],
+        "facing": "right",
+        "scale": 1.0
+      },
+      "interaction": "bump",
+      "look_still": false,
+      "risks": [],
+      "notes": "approve before still_batch / plates"
+    },
+    {
+      "beat_id": "b3-play",
+      "intent": "TODO picture for b3-play",
+      "camera": "hold",
+      "hero": "prop_or_character",
+      "prop": null,
+      "contact": "sand",
+      "blocking": {
+        "hero_xy": [
+          0.314,
+          0.72
+        ],
+        "facing": "right",
+        "scale": 1.0
+      },
+      "interaction": "press_wipe",
+      "look_still": false,
+      "risks": [],
+      "notes": "approve before still_batch / plates"
+    },
+    {
+      "beat_id": "b4-escalate",
+      "intent": "TODO picture for b4-escalate",
+      "camera": "hold",
+      "hero": "prop_or_character",
+      "prop": null,
+      "contact": "sand",
+      "blocking": {
+        "hero_xy": [
+          0.331,
+          0.72
+        ],
+        "facing": "right",
+        "scale": 1.0
+      },
+      "interaction": "bump",
+      "look_still": false,
+      "risks": [],
+      "notes": "approve before still_batch / plates"
+    },
+    {
+      "beat_id": "b5-fail",
+      "intent": "TODO picture for b5-fail",
+      "camera": "hold",
+      "hero": "prop_or_character",
+      "prop": null,
+      "contact": "sand",
+      "blocking": {
+        "hero_xy": [
+          0.349,
+          0.72
+        ],
+        "facing": "camera",
+        "scale": 1.05
+      },
+      "interaction": "fall",
+      "look_still": true,
+      "risks": [],
+      "notes": "approve before still_batch / plates"
+    },
+    {
+      "beat_id": "b6-chain",
+      "intent": "TODO picture for b6-chain",
+      "camera": "hold",
+      "hero": "prop_or_character",
+      "prop": null,
+      "contact": "sand",
+      "blocking": {
+        "hero_xy": [
+          0.366,
+          0.72
+        ],
+        "facing": "camera",
+        "scale": 1.05
+      },
+      "interaction": "sneeze_chain",
+      "look_still": true,
+      "risks": [],
+      "notes": "approve before still_batch / plates"
+    },
+    {
+      "beat_id": "b7-lock",
+      "intent": "TODO picture for b7-lock",
+      "camera": "hold",
+      "hero": "prop_or_character",
+      "prop": null,
+      "contact": "sand",
+      "blocking": {
+        "hero_xy": [
+          0.383,
+          0.72
+        ],
+        "facing": "left",
+        "scale": 1.05
+      },
+      "interaction": "lock",
+      "look_still": true,
+      "risks": [],
+      "notes": "approve before still_batch / plates"
+    },
+    {
+      "beat_id": "b8-home",
+      "intent": "TODO picture for b8-home",
+      "camera": "hold",
+      "hero": "prop_or_character",
+      "prop": null,
+      "contact": "sand",
+      "blocking": {
+        "hero_xy": [
+          0.4,
+          0.72
+        ],
+        "facing": "left",
+        "scale": 1.0
+      },
+      "interaction": "stick_close",
+      "look_still": false,
+      "risks": [],
+      "notes": "approve before still_batch / plates"
+    }
+  ],
+  "approved": false,
+  "film_regen_allowed": false
+}

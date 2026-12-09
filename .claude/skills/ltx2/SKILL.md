@@ -126,6 +126,18 @@ Keep prompts under 200 words. Be specific about the scene.
 "A website showing the text 'Welcome to our platform'"
 ```
 
+## AI Coding production stack
+
+For storyboard contracts, prompt lint, idempotent cache, and Remotion boundaries, see **`docs/ltx-coding.md`** and Cursor skill `.cursor/skills/ltx-coding/`.
+
+```bash
+uv run tools/ltx_storyboard.py validate examples/ltx-storyboard/storyboard.json
+uv run tools/ltx2.py --input still.png --prompt "Slow push-in..." --i2v-mode --lint --cache --no-open
+uv run tools/ltx_qc_clip.py --clip out/clip.mp4
+```
+
+Hard rules: no Comfy graph generation by the agent; LTX = 3–8s motion only; titles/captions in Remotion/FFmpeg; one dominant action per ~2.5s.
+
 ## Video Production Use Cases
 
 ### B-Roll Clips

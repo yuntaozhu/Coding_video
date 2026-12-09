@@ -1,0 +1,41 @@
+{
+  "fps": 30,
+  "shot_id": "b8-home",
+  "from": 1575,
+  "dur": 225,
+  "columns": [
+    "keys",
+    "breakdowns",
+    "prop",
+    "face",
+    "caption",
+    "notes"
+  ],
+  "rows": [
+    {
+      "f": 0,
+      "keys": "perform",
+      "notes": "stick",
+      "prop": "stick"
+    },
+    {
+      "f": 90,
+      "keys": "settle",
+      "notes": "home",
+      "face": "home"
+    },
+    {
+      "f": 126,
+      "keys": "caption_cue",
+      "notes": null,
+      "caption": "Home"
+    },
+    {
+      "f": 198,
+      "keys": "living_idle",
+      "notes": "idle",
+      "face": "idle"
+    }
+  ],
+  "audio_sync_offset_frames": -2
+}

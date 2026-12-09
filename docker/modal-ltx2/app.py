@@ -38,8 +38,21 @@ Input format (POST JSON to web endpoint):
     "fps": int,                        # Default: 24
     "num_inference_steps": int,        # Default: 30
     "seed": int,                       # Optional: random if not set
-    "quality": "standard" | "fast",    # Default: "standard"
+    "quality": "standard" | "fast" | "draft",  # draft ≈ 8-step distilled schedule
     "lora": str,                       # Optional: style LoRA key (e.g. "crt-terminal")
+    "guide_keyframes": [               # Optional: mid-clip ImageGuide anchors
+      {"image_base64": str, "frame_idx": int, "strength": float}
+    ],
+    "retake": {                        # Optional: native RetakePipeline (LTX-2.5)
+      "video_base64": str,
+      "start_time": float,
+      "end_time": float,
+      "regenerate_audio": bool
+    },
+    "video_conditioning": [            # Optional: IC-LoRA layout/ref video (needs weights)
+      {"video_base64": str, "strength": float}
+    ],
+    "pipeline": "ti2vid" | "retake" | "ic_lora",  # Default: ti2vid
     "r2": dict                         # Optional: R2 upload config
 }
 
@@ -521,19 +534,239 @@ class LTX2:
         self._current_style_lora = style_lora
         print(f"Pipeline loaded in {time.time() - start:.1f}s")
 
-    @modal.fastapi_endpoint(method="POST")
-    def generate(self, request: dict) -> dict:
-        """Generate video from text prompt (and optional image)."""
+    def _image_conditioning_cls(self):
+        if LTX2_VERSION == "2.3":
+            from ltx_pipelines.utils.args import ImageConditioningInput
+        else:
+            from ltx_pipelines.utils.types import ImageConditioningInput
+        return ImageConditioningInput
+
+    def _make_image_cond(self, path: str, frame_idx: int, strength: float):
+        """Build ImageConditioningInput; prefer .guide() for mid-clip anchors."""
+        cls = self._image_conditioning_cls()
+        # Frame 0 stays replace-style (I2V start). Mid frames use guide when available.
+        if frame_idx > 0 and hasattr(cls, "guide"):
+            try:
+                return cls.guide(path, frame_idx=frame_idx, strength=strength)
+            except TypeError:
+                pass
+        kwargs = {"path": path, "frame_idx": frame_idx, "strength": strength}
+        if LTX2_VERSION == "2.3":
+            kwargs["crf"] = 0
+        return cls(**kwargs)
+
+    def _decode_still_to_path(self, work_dir: str, name: str, *, image_base64=None, image_url=None) -> str:
         import base64
         import io
+        import os
+
+        from PIL import Image
+
+        if image_url:
+            import requests as req
+
+            resp = req.get(image_url, timeout=60)
+            resp.raise_for_status()
+            img = Image.open(io.BytesIO(resp.content)).convert("RGB")
+        else:
+            b64 = image_base64 or ""
+            if "," in b64:
+                b64 = b64.split(",", 1)[1]
+            img = Image.open(io.BytesIO(base64.b64decode(b64))).convert("RGB")
+        path = os.path.join(work_dir, name)
+        img.save(path)
+        return path
+
+    def _collect_images(self, request: dict, work_dir: str) -> list:
+        """Primary I2V still (frame 0) + optional guide_keyframes."""
+        images = []
+        image_base64 = request.get("image_base64")
+        image_url = request.get("image_url")
+        if image_base64 or image_url:
+            path = self._decode_still_to_path(
+                work_dir, "input.png", image_base64=image_base64, image_url=image_url
+            )
+            images.append(self._make_image_cond(path, 0, float(request.get("image_strength", 0.8))))
+
+        for i, gk in enumerate(request.get("guide_keyframes") or []):
+            if not isinstance(gk, dict):
+                raise ValueError(f"guide_keyframes[{i}] must be an object")
+            b64 = gk.get("image_base64")
+            url = gk.get("image_url")
+            if not b64 and not url:
+                raise ValueError(f"guide_keyframes[{i}] needs image_base64 or image_url")
+            frame_idx = int(gk.get("frame_idx", 0))
+            strength = float(gk.get("strength", 0.8))
+            path = self._decode_still_to_path(
+                work_dir, f"guide_{i}_{frame_idx}.png", image_base64=b64, image_url=url
+            )
+            images.append(self._make_image_cond(path, frame_idx, strength))
+        return images
+
+    def _write_b64_file(self, work_dir: str, name: str, b64: str) -> str:
+        import base64
+        import os
+
+        if "," in b64:
+            b64 = b64.split(",", 1)[1]
+        path = os.path.join(work_dir, name)
+        with open(path, "wb") as f:
+            f.write(base64.b64decode(b64))
+        return path
+
+    def _package_result(self, *, output_path, seed, width, height, num_frames, fps,
+                        elapsed_ms, r2_config, extra=None):
+        import base64
+        import uuid
+
+        duration = num_frames / max(fps, 1)
+        result = {
+            "success": True,
+            "seed": seed,
+            "duration": round(duration, 2),
+            "width": width,
+            "height": height,
+            "num_frames": num_frames,
+            "fps": fps,
+            "inference_time_ms": elapsed_ms,
+            "model": HF_REPO,
+            "ltx2_version": LTX2_VERSION,
+        }
+        if extra:
+            result.update(extra)
+        if r2_config:
+            try:
+                import boto3
+                from botocore.config import Config
+
+                client = boto3.client(
+                    "s3",
+                    endpoint_url=r2_config["endpoint_url"],
+                    aws_access_key_id=r2_config["access_key_id"],
+                    aws_secret_access_key=r2_config["secret_access_key"],
+                    config=Config(signature_version="s3v4"),
+                )
+                object_key = f"ltx2/results/{uuid.uuid4().hex[:12]}.mp4"
+                client.upload_file(
+                    output_path,
+                    r2_config["bucket_name"],
+                    object_key,
+                    ExtraArgs={"ContentType": "video/mp4"},
+                )
+                result["output_url"] = client.generate_presigned_url(
+                    "get_object",
+                    Params={"Bucket": r2_config["bucket_name"], "Key": object_key},
+                    ExpiresIn=7200,
+                )
+                result["r2_key"] = object_key
+                return result
+            except Exception as e:
+                print(f"R2 upload error: {e}")
+        print("Warning: Returning video as base64 (use R2 for large files)")
+        with open(output_path, "rb") as f:
+            result["video_base64"] = base64.b64encode(f.read()).decode("utf-8")
+        return result
+
+    def _run_retake_25(self, *, video_path, prompt, negative_prompt, start_time, end_time,
+                      seed, num_inference_steps, regenerate_audio, output_path, fps):
+        """Native RetakePipeline — requires LTX-2.5 ModelPaths deploy."""
+        import torch
+        from ltx_core.model.video_vae import get_video_chunks_number
+        from ltx_pipelines.retake import RetakePipeline
+        from ltx_pipelines.utils.media_io import encode_video, get_videostream_metadata
+
+        pipe = RetakePipeline(
+            model_paths=self._model_paths,
+            loras=(),
+            distilled=True,
+        )
+        v_params = getattr(self._params, "video_guider_params", None) if getattr(self, "_params", None) else None
+        a_params = getattr(self._params, "audio_guider_params", None) if getattr(self, "_params", None) else None
+        with torch.inference_mode():
+            result = pipe(
+                video_path=video_path,
+                prompt=prompt,
+                start_time=start_time,
+                end_time=end_time,
+                seed=seed,
+                negative_prompt=negative_prompt,
+                num_inference_steps=num_inference_steps,
+                video_guider_params=v_params,
+                audio_guider_params=a_params,
+                regenerate_video=True,
+                regenerate_audio=regenerate_audio,
+            )
+            meta = get_videostream_metadata(video_path)
+            out_fps = int(meta.fps) if getattr(meta, "fps", None) else int(fps)
+            encode_video(
+                video=result.video,
+                fps=out_fps,
+                audio=result.audio,
+                output_path=output_path,
+                video_chunks_number=get_video_chunks_number(
+                    result.num_frames, result.tiling_config
+                ),
+            )
+        return result.num_frames
+
+    def _run_ic_lora_25(self, *, prompt, seed, height, width, num_frames, fps,
+                       images, video_conditioning, output_path):
+        """ICLoraPipeline when IC-LoRA weights are present on the volume."""
+        import os
+
+        import torch
+        from ltx_core.model.video_vae import get_video_chunks_number
+        from ltx_pipelines.ic_lora import ICLoraPipeline
+        from ltx_pipelines.utils.media_io import encode_video
+
+        ic_path = os.environ.get("LTX_IC_LORA_PATH", "").strip()
+        if not ic_path or not os.path.exists(ic_path):
+            raise RuntimeError(
+                "ic_lora_unavailable: set LTX_IC_LORA_PATH to an IC-LoRA safetensors "
+                "file on the worker, or use guide_keyframes / layout export instead"
+            )
+        from ltx_core.loader import LTXV_LORA_COMFY_RENAMING_MAP, LoraPathStrengthAndSDOps
+
+        # Construction follows upstream ICLoraPipeline stages; if the pin's
+        # constructor differs, surface a clear error rather than silent wrong path.
+        pipe = ICLoraPipeline(
+            model_paths=self._model_paths,
+            loras=[
+                LoraPathStrengthAndSDOps(ic_path, 1.0, LTXV_LORA_COMFY_RENAMING_MAP)
+            ],
+        )
+        with torch.inference_mode():
+            result = pipe(
+                prompt=prompt,
+                seed=seed,
+                height=height,
+                width=width,
+                num_frames=num_frames,
+                frame_rate=float(fps),
+                images=images or [],
+                video_conditioning=video_conditioning,
+            )
+            encode_video(
+                video=result.video,
+                fps=fps,
+                audio=result.audio,
+                output_path=output_path,
+                video_chunks_number=get_video_chunks_number(
+                    result.num_frames, result.tiling_config
+                ),
+            )
+        return result.num_frames
+
+    @modal.fastapi_endpoint(method="POST")
+    def generate(self, request: dict) -> dict:
+        """Generate video from text prompt (and optional image / guides / retake)."""
+        import os
         import random
         import shutil
         import tempfile
         import time
-        import uuid
 
         import torch
-        from PIL import Image
 
         prompt = request.get("prompt")
         if not prompt:
@@ -554,6 +787,8 @@ class LTX2:
         seed = request.get("seed")
         quality = request.get("quality", "standard")
         r2_config = request.get("r2")
+        pipeline_kind = (request.get("pipeline") or "ti2vid").lower()
+        retake_req = request.get("retake")
 
         # Optional style LoRA. Rebuild the pipeline only when the requested
         # LoRA differs from what's currently loaded.
@@ -563,7 +798,7 @@ class LTX2:
                 "error": f"Unknown LoRA '{style_lora}'. "
                 f"Available: {list(AVAILABLE_LORAS) or '(none)'}"
             }
-        if style_lora != self._current_style_lora:
+        if pipeline_kind == "ti2vid" and style_lora != self._current_style_lora:
             self._build_pipeline(style_lora=style_lora)
 
         # Enforce dimension constraints
@@ -581,70 +816,105 @@ class LTX2:
         if seed is None:
             seed = random.randint(0, 2**32 - 1)
 
-        # Fast mode: fewer steps
-        if quality == "fast":
+        # Quality presets: draft ≈ distilled 8-step schedule on the guided stack
+        if quality == "draft":
+            num_inference_steps = min(num_inference_steps, 8)
+        elif quality == "fast":
             num_inference_steps = min(num_inference_steps, 15)
 
-        # Decode input image for I2V — pipeline expects file paths on disk
-        images = []
-        image_base64 = request.get("image_base64")
-        image_url = request.get("image_url")
-
         work_dir = tempfile.mkdtemp(prefix="ltx2_")
-
-        if image_base64 or image_url:
-            try:
-                if image_url:
-                    import requests as req
-
-                    resp = req.get(image_url, timeout=60)
-                    resp.raise_for_status()
-                    img = Image.open(io.BytesIO(resp.content)).convert("RGB")
-                else:
-                    b64 = image_base64
-                    if "," in b64:
-                        b64 = b64.split(",", 1)[1]
-                    img = Image.open(io.BytesIO(base64.b64decode(b64))).convert("RGB")
-
-                # Save to disk — pipeline loads images from file paths
-                import os
-
-                img_path = os.path.join(work_dir, "input.png")
-                img.save(img_path)
-
-                if LTX2_VERSION == "2.3":
-                    from ltx_pipelines.utils.args import ImageConditioningInput
-
-                    images = [
-                        ImageConditioningInput(
-                            path=img_path,
-                            frame_idx=0,
-                            strength=0.8,
-                            crf=0,  # lossless — no H.264 preprocessing
-                        )
-                    ]
-                else:
-                    # At the 2.5 pin ImageConditioningInput lives in utils.types.
-                    # crf left unset: the pipeline re-compresses the image at the
-                    # CRF this checkpoint was trained with (from its metadata).
-                    from ltx_pipelines.utils.types import ImageConditioningInput
-
-                    images = [
-                        ImageConditioningInput(
-                            path=img_path,
-                            frame_idx=0,
-                            strength=0.8,
-                        )
-                    ]
-            except Exception as e:
-                return {"error": f"Failed to decode input image: {e}"}
         start_time = time.time()
 
         try:
-            import os
-
             output_path = os.path.join(work_dir, "output.mp4")
 
+            # --- Native retake (LTX-2.5) ---
+            if pipeline_kind == "retake" or retake_req:
+                if LTX2_VERSION != "2.5" or not getattr(self, "_model_paths", None):
+                    return {
+                        "error": (
+                            "retake_native_unavailable: native RetakePipeline needs "
+                            "LTX2_VERSION=2.5 deploy. Use tools/ltx_retake.py splice fallback."
+                        ),
+                        "fallback": "ltx_retake_splice",
+                    }
+                rt = retake_req or {}
+                vb64 = rt.get("video_base64")
+                if not vb64:
+                    return {"error": "retake requires retake.video_base64"}
+                video_path = self._write_b64_file(work_dir, "source.mp4", vb64)
+                start_t = float(rt.get("start_time", 0))
+                end_t = float(rt.get("end_time", 1))
+                regen_audio = bool(rt.get("regenerate_audio", True))
+                print(f"Retake [{start_t:.2f},{end_t:.2f}] seed={seed}")
+                n = self._run_retake_25(
+                    video_path=video_path,
+                    prompt=prompt,
+                    negative_prompt=negative_prompt,
+                    start_time=start_t,
+                    end_time=end_t,
+                    seed=seed,
+                    num_inference_steps=num_inference_steps,
+                    regenerate_audio=regen_audio,
+                    output_path=output_path,
+                    fps=fps,
+                )
+                elapsed_ms = int((time.time() - start_time) * 1000)
+                return self._package_result(
+                    output_path=output_path,
+                    seed=seed,
+                    width=width,
+                    height=height,
+                    num_frames=n,
+                    fps=fps,
+                    elapsed_ms=elapsed_ms,
+                    r2_config=r2_config,
+                    extra={"pipeline": "retake", "quality": quality},
+                )
+
+            images = self._collect_images(request, work_dir)
+
+            # --- IC-LoRA (optional weights) ---
+            if pipeline_kind == "ic_lora" or request.get("video_conditioning"):
+                if LTX2_VERSION != "2.5" or not getattr(self, "_model_paths", None):
+                    return {
+                        "error": (
+                            "ic_lora_unavailable: needs LTX2_VERSION=2.5. "
+                            "Prefer guide_keyframes or layout export for structure control."
+                        ),
+                        "fallback": "guide_keyframes",
+                    }
+                vc_paths = []
+                for i, vc in enumerate(request.get("video_conditioning") or []):
+                    if not isinstance(vc, dict) or not vc.get("video_base64"):
+                        return {"error": f"video_conditioning[{i}] needs video_base64"}
+                    vpath = self._write_b64_file(work_dir, f"layout_{i}.mp4", vc["video_base64"])
+                    vc_paths.append((vpath, float(vc.get("strength", 1.0))))
+                n = self._run_ic_lora_25(
+                    prompt=prompt,
+                    seed=seed,
+                    height=height,
+                    width=width,
+                    num_frames=num_frames,
+                    fps=fps,
+                    images=images,
+                    video_conditioning=vc_paths,
+                    output_path=output_path,
+                )
+                elapsed_ms = int((time.time() - start_time) * 1000)
+                return self._package_result(
+                    output_path=output_path,
+                    seed=seed,
+                    width=width,
+                    height=height,
+                    num_frames=n,
+                    fps=fps,
+                    elapsed_ms=elapsed_ms,
+                    r2_config=r2_config,
+                    extra={"pipeline": "ic_lora", "quality": quality},
+                )
+
+            # --- Default TI2Vid (+ guide keyframes) ---
             render = self._render_23 if LTX2_VERSION == "2.3" else self._render_25
             num_frames = render(
                 prompt=prompt,
@@ -660,67 +930,21 @@ class LTX2:
             )
 
             elapsed_ms = int((time.time() - start_time) * 1000)
-            duration = num_frames / fps
-
-            result = {
-                "success": True,
-                "seed": seed,
-                "duration": round(duration, 2),
-                "width": width,
-                "height": height,
-                "num_frames": num_frames,
-                "fps": fps,
-                "inference_time_ms": elapsed_ms,
-                "model": HF_REPO,
-            }
-
-            # Upload to R2 or return as base64
-            if r2_config:
-                try:
-                    import boto3
-                    from botocore.config import Config
-
-                    client = boto3.client(
-                        "s3",
-                        endpoint_url=r2_config["endpoint_url"],
-                        aws_access_key_id=r2_config["access_key_id"],
-                        aws_secret_access_key=r2_config["secret_access_key"],
-                        config=Config(signature_version="s3v4"),
-                    )
-                    object_key = f"ltx2/results/{uuid.uuid4().hex[:12]}.mp4"
-                    client.upload_file(
-                        output_path,
-                        r2_config["bucket_name"],
-                        object_key,
-                        ExtraArgs={"ContentType": "video/mp4"},
-                    )
-                    presigned_url = client.generate_presigned_url(
-                        "get_object",
-                        Params={
-                            "Bucket": r2_config["bucket_name"],
-                            "Key": object_key,
-                        },
-                        ExpiresIn=7200,
-                    )
-                    result["output_url"] = presigned_url
-                    result["r2_key"] = object_key
-                except Exception as e:
-                    print(f"R2 upload error: {e}")
-                    # Fall back to base64
-                    with open(output_path, "rb") as f:
-                        result["video_base64"] = base64.b64encode(f.read()).decode(
-                            "utf-8"
-                        )
-            else:
-                print(
-                    "Warning: Returning video as base64 (use R2 for large files)"
-                )
-                with open(output_path, "rb") as f:
-                    result["video_base64"] = base64.b64encode(f.read()).decode(
-                        "utf-8"
-                    )
-
-            return result
+            return self._package_result(
+                output_path=output_path,
+                seed=seed,
+                width=width,
+                height=height,
+                num_frames=num_frames,
+                fps=fps,
+                elapsed_ms=elapsed_ms,
+                r2_config=r2_config,
+                extra={
+                    "pipeline": "ti2vid",
+                    "quality": quality,
+                    "guide_keyframes": len(request.get("guide_keyframes") or []),
+                },
+            )
 
         except torch.cuda.OutOfMemoryError as e:
             torch.cuda.empty_cache()

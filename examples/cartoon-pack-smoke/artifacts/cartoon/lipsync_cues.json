@@ -1,0 +1,8 @@
+{
+  "version": "1.0",
+  "method": "spelling_guess_latin_cjk",
+  "char_frames": 3,
+  "beats": [],
+  "film_regen_allowed": false,
+  "notes": "Latin + CJK particles; other Han uses stable hash. Replace after VO align."
+}

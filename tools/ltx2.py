@@ -31,6 +31,8 @@ Examples:
 
 import argparse
 import base64
+import os
+import shutil
 import sys
 from pathlib import Path
 from typing import Optional
@@ -44,8 +46,19 @@ except ImportError as e:
 
 load_dotenv()
 
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(ROOT))
 from file_transfer import delete_from_r2, download_from_url, get_r2_payload_config
+
+from lib.ltx.cache import cache_key, cache_lookup, cache_store  # noqa: E402
+from lib.ltx.conditioning import (  # noqa: E402
+    guide_keyframe_payload,
+    parse_guide_cli,
+    retake_payload,
+    video_conditioning_payload,
+)
+from lib.ltx.prompt_lint import hits_block_render, lint_prompt  # noqa: E402
 
 # Style LoRA presets. Keep keys in sync with AVAILABLE_LORAS in
 # docker/modal-ltx2/app.py — the server only accepts keys it has baked in.
@@ -120,6 +133,18 @@ def generate_video(
     open_result: bool = True,
     cloud: str = "modal",
     progress=None,
+    lint: bool = False,
+    i2v_mode: bool = False,
+    allow_lint_errors: bool = False,
+    use_cache: bool = False,
+    cache_dir: Optional[str] = None,
+    guide_keyframes: Optional[list[str]] = None,
+    layout_video: Optional[str] = None,
+    layout_strength: float = 1.0,
+    retake_video: Optional[str] = None,
+    retake_start: Optional[float] = None,
+    retake_end: Optional[float] = None,
+    pipeline: Optional[str] = None,
 ) -> Optional[str]:
     """
     Generate video from text prompt (and optional input image).
@@ -136,11 +161,63 @@ def generate_video(
         output_path = f"{slug}.mp4"
 
     duration = num_frames / fps
+    mode = "i2v" if (input_path or i2v_mode) else "t2v"
+
+    if lint or i2v_mode:
+        hits = lint_prompt(prompt, mode=mode, duration_sec=duration)
+        for h in hits:
+            log(f"lint {h.rule}: {h.message}", "error" if h.level == "error" else "warn")
+        if hits_block_render(hits) and not allow_lint_errors:
+            log("prompt lint blocked render (pass --allow-lint-errors to override)", "error")
+            return None
 
     log(f"Prompt: {prompt}", "info")
     log(f"Size: {width}x{height}, {num_frames} frames @ {fps}fps ({duration:.1f}s)", "dim")
     if input_path:
         log(f"Input image: {input_path}", "info")
+    if quality == "draft":
+        log("Quality draft → ~8 inference steps (distilled-like schedule)", "dim")
+
+    guide_paths: list[Path] = []
+    guide_payloads = []
+    for spec in guide_keyframes or []:
+        gpath, gframe, gstrength = parse_guide_cli(spec)
+        if not gpath.exists():
+            log(f"Guide still missing: {gpath}", "error")
+            return None
+        guide_paths.append(gpath)
+        guide_payloads.append(guide_keyframe_payload(gpath, gframe, gstrength))
+        log(f"Guide keyframe: {gpath.name} @ frame {gframe} strength={gstrength}", "dim")
+
+    cdir = Path(cache_dir or os.environ.get("LTX_CACHE_DIR") or (ROOT / ".cache" / "ltx"))
+    key = None
+    retake_window = None
+    if retake_video is not None and retake_start is not None and retake_end is not None:
+        retake_window = (float(retake_start), float(retake_end))
+    if use_cache:
+        key = cache_key(
+            prompt=prompt,
+            negative_prompt=negative_prompt,
+            width=width,
+            height=height,
+            num_frames=num_frames,
+            fps=fps,
+            quality=quality,
+            steps=steps,
+            seed=seed,
+            lora=lora,
+            input_image=Path(input_path) if input_path else None,
+            guide_images=guide_paths or None,
+            layout_video=Path(layout_video) if layout_video else None,
+            retake_window=retake_window,
+            pipeline=pipeline or "modal-ltx2",
+        )
+        hit = cache_lookup(cdir, key)
+        if hit:
+            Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(hit, output_path)
+            log(f"cache hit {key[:12]}… → {output_path}", "success")
+            return output_path
 
     payload = {
         "input": {
@@ -161,6 +238,10 @@ def generate_video(
         payload["input"]["seed"] = seed
     if lora:
         payload["input"]["lora"] = lora
+    if guide_payloads:
+        payload["input"]["guide_keyframes"] = guide_payloads
+    if pipeline:
+        payload["input"]["pipeline"] = pipeline
 
     # Encode input image for I2V
     if input_path:
@@ -168,6 +249,29 @@ def generate_video(
             log(f"File not found: {input_path}", "error")
             return None
         payload["input"]["image_base64"] = encode_image(input_path)
+
+    if layout_video:
+        lv = Path(layout_video)
+        if not lv.exists():
+            log(f"Layout video missing: {lv}", "error")
+            return None
+        payload["input"]["pipeline"] = payload["input"].get("pipeline") or "ic_lora"
+        payload["input"]["video_conditioning"] = [
+            video_conditioning_payload(lv, layout_strength)
+        ]
+        log(f"Layout conditioning: {lv}", "dim")
+
+    if retake_video is not None:
+        rv = Path(retake_video)
+        if not rv.exists():
+            log(f"Retake source missing: {rv}", "error")
+            return None
+        if retake_start is None or retake_end is None:
+            log("--retake-start and --retake-end required with --retake-video", "error")
+            return None
+        payload["input"]["pipeline"] = "retake"
+        payload["input"]["retake"] = retake_payload(rv, retake_start, retake_end)
+        log(f"Native retake [{retake_start:.2f},{retake_end:.2f}] on {rv.name}", "dim")
 
     # R2 config for large video files
     r2_payload = get_r2_payload_config()
@@ -188,6 +292,8 @@ def generate_video(
 
     if "error" in result:
         log(f"Generation failed: {result['error']}", "error")
+        if result.get("fallback"):
+            log(f"Suggested fallback: {result['fallback']}", "warn")
         return None
 
     # Download or decode result
@@ -212,9 +318,21 @@ def generate_video(
     log(f"Saved: {output_path}", "success")
     if result.get("model"):
         log(f"Model: {result['model']}", "dim")
+    if result.get("ltx2_version") or result.get("pipeline") or result.get("quality"):
+        log(
+            f"Worker: v{result.get('ltx2_version', '?')} "
+            f"pipeline={result.get('pipeline', '?')} "
+            f"quality={result.get('quality', '?')} "
+            f"guides={result.get('guide_keyframes', 0)}",
+            "dim",
+        )
     log(f"Duration: {out_duration}s, {result.get('num_frames', num_frames)} frames @ {result.get('fps', fps)}fps", "dim")
     log(f"Time: {elapsed:.1f}s total, {inference_ms/1000:.1f}s inference", "dim")
     log(f"Seed: {out_seed}", "dim")
+
+    if use_cache and key:
+        stored = cache_store(cdir, key, Path(output_path))
+        log(f"cache store {key[:12]}… → {stored}", "dim")
 
     if open_result and sys.platform == "darwin":
         import subprocess
@@ -265,11 +383,22 @@ Examples:
 
     # Quality
     quality_group = parser.add_argument_group("Quality")
-    quality_group.add_argument("--quality", "-q", choices=["standard", "fast"], default="standard",
-                               help="Quality preset (default: standard)")
+    quality_group.add_argument("--quality", "-q", choices=["standard", "fast", "draft"], default="standard",
+                               help="Quality preset (draft≈8 steps; fast≤15; standard≈30)")
     quality_group.add_argument("--steps", type=int,
-                               help="Inference steps (default: 30 standard, 15 fast)")
+                               help="Inference steps (default: 30 standard, 15 fast, 8 draft)")
     quality_group.add_argument("--seed", type=int, help="Random seed for reproducibility")
+
+    cond = parser.add_argument_group("Conditioning / retake (Phase C)")
+    cond.add_argument("--guide-keyframe", action="append", default=[],
+                      help="Guide still as path:frame_idx[:strength]; repeatable")
+    cond.add_argument("--layout-video", help="Layout/depth MP4 for IC-LoRA (needs 2.5 + LTX_IC_LORA_PATH)")
+    cond.add_argument("--layout-strength", type=float, default=1.0)
+    cond.add_argument("--retake-video", help="Source MP4 for native RetakePipeline (LTX-2.5)")
+    cond.add_argument("--retake-start", type=float, help="Retake window start seconds")
+    cond.add_argument("--retake-end", type=float, help="Retake window end seconds")
+    cond.add_argument("--pipeline", choices=["ti2vid", "retake", "ic_lora"], default=None,
+                      help="Force worker pipeline kind")
 
     # Output
     output_group = parser.add_argument_group("Output")
@@ -284,6 +413,18 @@ Examples:
     cloud_group = parser.add_argument_group("Cloud GPU")
     cloud_group.add_argument("--cloud", type=str, default="modal", choices=["modal"],
                              help="Cloud GPU provider (default: modal)")
+
+    # AI Coding / production gates
+    gate = parser.add_argument_group("Lint and cache")
+    gate.add_argument("--lint", action="store_true",
+                      help="Lint prompt (prose rules, action density) before spend")
+    gate.add_argument("--i2v-mode", action="store_true",
+                      help="Treat prompt as I2V (motion/camera/sound only expectations)")
+    gate.add_argument("--allow-lint-errors", action="store_true",
+                      help="Warn on lint errors but still render")
+    gate.add_argument("--cache", action="store_true",
+                      help="Reuse .cache/ltx (or LTX_CACHE_DIR) by sha256 of inputs")
+    gate.add_argument("--cache-dir", help="Override cache directory")
 
     args = parser.parse_args()
 
@@ -342,6 +483,18 @@ Examples:
         open_result=not args.no_open,
         cloud=args.cloud,
         progress=reporter,
+        lint=args.lint,
+        i2v_mode=args.i2v_mode,
+        allow_lint_errors=args.allow_lint_errors,
+        use_cache=args.cache,
+        cache_dir=args.cache_dir,
+        guide_keyframes=args.guide_keyframe,
+        layout_video=args.layout_video,
+        layout_strength=args.layout_strength,
+        retake_video=args.retake_video,
+        retake_start=args.retake_start,
+        retake_end=args.retake_end,
+        pipeline=args.pipeline,
     )
 
     if result_path is None:

@@ -1,0 +1,100 @@
+# 30–90s kids / gag cartoon (interaction-led). System def — scaffold only until craft is ready.
+name: kids-cartoon-short
+render_runtime: remotion
+delivery_promise: motion_led
+style_playbook: clean-professional
+category: story
+stability: beta
+default_playbook: clean-professional
+default_promise: motion_led
+default_runtime: remotion
+human_approval_default: true
+require_dramatron: false
+notes: >
+  Use with .agents/skills/cartoon-story-craft and lib/remotion-anim.
+  Do not compose final until cartoon_anim_doctor.py exits 0 and look-still of TURN passes.
+
+stages:
+  - id: spine
+    skill: .agents/skills/cartoon-story-craft/SKILL.md
+    produces:
+      - artifacts/cartoon/SPINE.md
+      - artifacts/cartoon/beat_plan.json
+    approval: true
+    notes: story-spine + token; schema in cartoon-story-craft/templates/beat_plan.schema.json
+  - id: design_bible
+    produces:
+      - design.md
+      - artifacts/cartoon/SERIES_BIBLE.md
+    approval: true
+  - id: rig_plan
+    skill: .agents/skills/cartoon-story-craft/references/character-rig-2d.md
+    produces:
+      - artifacts/cartoon/rig_plan.json
+      - artifacts/cartoon/pose_library.json
+    approval: true
+    notes: cutout/hybrid part package + named poses; schemas in cartoon-story-craft/templates/
+  - id: compile_timeline
+    skill: .agents/skills/cartoon-story-craft/references/compile-pipeline.md
+    produces:
+      - artifacts/cartoon/action_timeline.json
+      - artifacts/cartoon/xsheets
+      - artifacts/cartoon/look_still.json
+    approval: false
+    notes: uv run tools/cartoon_compile.py --project … [--ts]
+  - id: pose_and_gates
+    produces:
+      - artifacts/cartoon/pose_library.json
+      - artifacts/cartoon/GATES.md
+      - artifacts/scene_plan.json
+      - artifacts/cartoon/sfx_cues.json
+      - artifacts/cartoon/timeline_preview.html
+    approval: false
+    notes: prefer uv run tools/cartoon_run.py --project … --ts
+  - id: animatic_placement
+    skill: .agents/skills/cartoon-story-craft/references/animatic-placement.md
+    produces:
+      - artifacts/cartoon/placement.json
+    approval: true
+    notes: uv run tools/cartoon_placement.py --project … ; approve before look-still
+  - id: look_still
+    skill: .agents/skills/cartoon-story-craft/references/look-still-capture.md
+    produces:
+      - artifacts/cartoon/look_still.json
+      - artifacts/cartoon/look_still_capture.json
+      - artifacts/cartoon/look-turn.png
+    approval: true
+    notes: uv run tools/cartoon_look_still.py --project … ; then run capture.sh for real PNG
+  - id: readiness
+    skill: .agents/skills/cartoon-story-craft/references/readiness-checklist.md
+    produces:
+      - artifacts/cartoon/READINESS.json
+      - artifacts/cartoon/READINESS.md
+    approval: false
+    notes: uv run tools/cartoon_readiness.py --project … ; film_regen_allowed stays false
+
+  - id: prop_physics
+    produces:
+      - src
+      - artifacts/cartoon/GATES.md
+    approval: false
+    notes: fall/knock/lock beats first; acting-qa-gates
+  - id: living_idle
+    produces:
+      - src
+    approval: false
+    notes: blinkLid + breathScale + lookIdle before compose; no dead holds
+  - id: assets
+    produces: [public, design.md]
+    approval: false
+  - id: compose
+    skill: .cursor/skills/openmontage-patterns/directors/compose-director.md
+    produces: [out]
+    approval: true
+    success: pipeline_gate_compose
+  - id: qc
+    skill: .agents/skills/cartoon-story-craft/references/acting-qa-gates.md
+    produces:
+      - out
+      - artifacts/cartoon/GATES.md
+    success: pipeline_gate_complete

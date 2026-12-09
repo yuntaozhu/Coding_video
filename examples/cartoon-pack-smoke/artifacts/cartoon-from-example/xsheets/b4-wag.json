@@ -1,0 +1,65 @@
+{
+  "fps": 30,
+  "shot_id": "b4-wag",
+  "from": 675,
+  "dur": 225,
+  "columns": [
+    "keys",
+    "breakdowns",
+    "prop",
+    "face",
+    "caption",
+    "notes"
+  ],
+  "rows": [
+    {
+      "f": 6,
+      "keys": "look",
+      "notes": "notice",
+      "face": "notice"
+    },
+    {
+      "f": 52,
+      "keys": "anticipate",
+      "notes": "windup",
+      "face": "windup"
+    },
+    {
+      "f": 78,
+      "keys": "perform",
+      "notes": "bump",
+      "face": "bump"
+    },
+    {
+      "f": 94,
+      "keys": "impact",
+      "notes": "kick,flash,shake",
+      "prop": "impact"
+    },
+    {
+      "f": 115,
+      "keys": "react",
+      "notes": "surprise",
+      "face": "surprise"
+    },
+    {
+      "f": 151,
+      "keys": "settle",
+      "notes": "idle",
+      "face": "idle"
+    },
+    {
+      "f": 106,
+      "keys": "caption_cue",
+      "notes": null,
+      "caption": "Again!"
+    },
+    {
+      "f": 198,
+      "keys": "living_idle",
+      "notes": "idle",
+      "face": "idle"
+    }
+  ],
+  "audio_sync_offset_frames": -2
+}

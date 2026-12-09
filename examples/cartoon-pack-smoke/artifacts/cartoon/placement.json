@@ -1,0 +1,160 @@
+{
+  "version": "1.0",
+  "fps": 30,
+  "approved": true,
+  "beats": [
+    {
+      "beat_id": "b1-hook",
+      "hero_xy": [
+        0.28,
+        0.72
+      ],
+      "buddy_xy": [
+        0.42,
+        0.74
+      ],
+      "prop_xy": [
+        0.62,
+        0.7
+      ],
+      "facing": "right",
+      "scale": 1.0,
+      "notes": "TODO picture for b1-hook"
+    },
+    {
+      "beat_id": "b2-meet",
+      "hero_xy": [
+        0.297,
+        0.72
+      ],
+      "buddy_xy": [
+        0.437,
+        0.74
+      ],
+      "prop_xy": [
+        0.629,
+        0.7
+      ],
+      "facing": "right",
+      "scale": 1.0,
+      "notes": "TODO picture for b2-meet"
+    },
+    {
+      "beat_id": "b3-play",
+      "hero_xy": [
+        0.314,
+        0.72
+      ],
+      "buddy_xy": [
+        0.454,
+        0.74
+      ],
+      "prop_xy": [
+        0.637,
+        0.7
+      ],
+      "facing": "right",
+      "scale": 1.0,
+      "notes": "TODO picture for b3-play"
+    },
+    {
+      "beat_id": "b4-escalate",
+      "hero_xy": [
+        0.331,
+        0.72
+      ],
+      "buddy_xy": [
+        0.471,
+        0.74
+      ],
+      "prop_xy": [
+        0.646,
+        0.7
+      ],
+      "facing": "right",
+      "scale": 1.0,
+      "notes": "TODO picture for b4-escalate"
+    },
+    {
+      "beat_id": "b5-fail",
+      "hero_xy": [
+        0.349,
+        0.72
+      ],
+      "buddy_xy": [
+        0.489,
+        0.74
+      ],
+      "prop_xy": [
+        0.654,
+        0.55
+      ],
+      "facing": "camera",
+      "scale": 1.05,
+      "notes": "TODO picture for b5-fail"
+    },
+    {
+      "beat_id": "b6-chain",
+      "hero_xy": [
+        0.366,
+        0.72
+      ],
+      "buddy_xy": [
+        0.506,
+        0.74
+      ],
+      "prop_xy": [
+        0.663,
+        0.7
+      ],
+      "facing": "camera",
+      "scale": 1.05,
+      "notes": "TODO picture for b6-chain"
+    },
+    {
+      "beat_id": "b7-lock",
+      "hero_xy": [
+        0.383,
+        0.72
+      ],
+      "buddy_xy": [
+        0.523,
+        0.74
+      ],
+      "prop_xy": [
+        0.671,
+        0.7
+      ],
+      "facing": "left",
+      "scale": 1.05,
+      "notes": "TODO picture for b7-lock"
+    },
+    {
+      "beat_id": "b8-home",
+      "hero_xy": [
+        0.4,
+        0.72
+      ],
+      "buddy_xy": [
+        0.54,
+        0.74
+      ],
+      "prop_xy": [
+        0.68,
+        0.7
+      ],
+      "facing": "left",
+      "scale": 1.0,
+      "notes": "TODO picture for b8-home"
+    }
+  ],
+  "metadata": {
+    "source": "lib.cartoon.placement",
+    "editable": true
+  },
+  "grounds": {
+    "tableTop": 505,
+    "sandY": 920,
+    "rugY": 980
+  }
+}

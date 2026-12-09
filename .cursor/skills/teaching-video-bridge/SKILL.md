@@ -18,17 +18,32 @@ Lane **1 — Generate** for **lesson / concept explainers** (not feature charact
 | Topic → Manim app (optional) | Topic2Manim sibling | [topic2manim](https://github.com/mateolafalce/topic2manim) MIT; Flask + LLM keys; keep outside git tree |
 | Molecular niche (optional) | Molecular Animation sibling | narrow domain; Apache-2.0 |
 
+## Teaching animation (OpenMAIC)
+
+[OpenMAIC](https://github.com/THU-MAIC/OpenMAIC) owns the classroom document: scene types `slide`, `quiz`, `interactive`, `pbl`, and playback actions such as `speech`, `spotlight`, and `widget_setState`. This toolkit plays that document as a teaching animation. It does not vendor the OpenMAIC app.
+
+```bash
+uv run tools/teaching_anim.py compile --project projects/<name>
+uv run tools/teaching_anim.py import --project projects/<name> --classroom classroom.json
+uv run tools/teaching_anim.py pull --project projects/<name> --url http://localhost:3000 --classroom-id <id>
+```
+
+`compile` reads `VOICEOVER-SCRIPT.md`. A pause heading becomes a `quiz` hold. A verify heading becomes an `interactive` try. Concept sections stay `slide` and still use Manim stubs from `teaching_scaffold.py`. `pull` reads a classroom only when OpenMAIC is already running.
+
+Character films that already have cartoon cues get `artifacts/teaching/timeline.json`. Each beat carries `scene_id`. `activeOpenMaicCue` shows one speech action at a time. A `quiz` scene is its own lesson picture (the question, the spotlighted element), not a banner over the previous gag.
+
 ## Default order
 
 1. Brief + word budget (`docs/timing.md`) → `VOICEOVER-SCRIPT.md` with `##` beat sections.
-2. `uv run tools/init_pipeline.py --project projects/<name> --def teaching-explainer`
-3. `uv run tools/teaching_scaffold.py from-vo --project projects/<name>`
+2. `uv run tools/teaching_anim.py compile --project projects/<name>`
+3. `uv run tools/init_pipeline.py --project projects/<name> --def teaching-explainer`
+4. `uv run tools/teaching_scaffold.py from-vo --project projects/<name>`
    → `scene_plan.json`, `MOTION.md`, `public/audio/scenes/sN.txt`, `public/manim/teaching_stubs.py`
-4. `uv run tools/teaching_scaffold.py next --project projects/<name>` (or `dramatron_scaffold.py next --teaching`)
-5. Diagrams: edit Manim stubs / `manim` skill → `uv run tools/manim_render.py render … --out public/manim/…`
-6. Voice: `copy_lint` + toolkit `voiceover.py --scene-dir public/audio/scenes`
-7. Captions / assemble via toolkit tools or Remotion; `qc.py --render --fix`
-8. Gates: `pipeline_gate` compose → complete
+5. `uv run tools/teaching_scaffold.py next --project projects/<name>` (or `dramatron_scaffold.py next --teaching`)
+6. Diagrams: edit Manim stubs / `manim` skill → `uv run tools/manim_render.py render … --out public/manim/…`
+7. Voice: `copy_lint` + toolkit `voiceover.py --scene-dir public/audio/scenes`
+8. Captions / assemble via toolkit tools or Remotion; `qc.py --render --fix`
+9. Gates: `pipeline_gate` compose → complete
 
 Narrative character films use `story-film` + `dramatron-bridge` instead.
 

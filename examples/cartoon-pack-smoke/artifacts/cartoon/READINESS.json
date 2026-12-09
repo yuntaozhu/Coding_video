@@ -1,0 +1,133 @@
+{
+  "version": "1.0",
+  "project": "G:\\AICodingVideo\\agent-video-toolkit\\examples\\cartoon-pack-smoke",
+  "craft_ready": false,
+  "ready_for_owner_go_ahead": false,
+  "film_regen_allowed": false,
+  "blockers": [
+    {
+      "id": "look_still_png",
+      "detail": "look-turn.png (real Remotion still; not .placeholder.png)"
+    },
+    {
+      "id": "placement_approved",
+      "detail": "placement.approved === true"
+    }
+  ],
+  "soft_gaps": [
+    {
+      "id": "shot_packets_approved",
+      "detail": "shot_packets.approved === true"
+    }
+  ],
+  "checks": [
+    {
+      "id": "beat_plan",
+      "ok": true,
+      "blocker": true,
+      "detail": "artifacts/cartoon/beat_plan.json"
+    },
+    {
+      "id": "series_bible",
+      "ok": true,
+      "blocker": true,
+      "detail": "SERIES_BIBLE.md"
+    },
+    {
+      "id": "gates",
+      "ok": true,
+      "blocker": true,
+      "detail": "GATES.md"
+    },
+    {
+      "id": "progress",
+      "ok": true,
+      "blocker": true,
+      "detail": "progress.json"
+    },
+    {
+      "id": "action_timeline",
+      "ok": true,
+      "blocker": true,
+      "detail": "action_timeline.json"
+    },
+    {
+      "id": "placement",
+      "ok": true,
+      "blocker": true,
+      "detail": "placement.json"
+    },
+    {
+      "id": "rig_plan",
+      "ok": true,
+      "blocker": true,
+      "detail": "rig_plan.json"
+    },
+    {
+      "id": "pose_library",
+      "ok": true,
+      "blocker": true,
+      "detail": "pose_library.json"
+    },
+    {
+      "id": "shot_packets",
+      "ok": true,
+      "blocker": false,
+      "detail": "shot_packets.json"
+    },
+    {
+      "id": "story_flow",
+      "ok": true,
+      "blocker": false,
+      "detail": "story_flow.json"
+    },
+    {
+      "id": "lipsync_cues",
+      "ok": true,
+      "blocker": false,
+      "detail": "lipsync_cues.json"
+    },
+    {
+      "id": "timeline_preview",
+      "ok": true,
+      "blocker": false,
+      "detail": "timeline_preview.html"
+    },
+    {
+      "id": "look_still_meta",
+      "ok": true,
+      "blocker": true,
+      "detail": "look_still.json (frame pick)"
+    },
+    {
+      "id": "look_still_capture",
+      "ok": true,
+      "blocker": false,
+      "detail": "look_still_capture.json (Remotion command)"
+    },
+    {
+      "id": "look_still_png",
+      "ok": false,
+      "blocker": true,
+      "detail": "look-turn.png (real Remotion still; not .placeholder.png)"
+    },
+    {
+      "id": "placement_approved",
+      "ok": false,
+      "blocker": true,
+      "detail": "placement.approved === true"
+    },
+    {
+      "id": "shot_packets_approved",
+      "ok": false,
+      "blocker": false,
+      "detail": "shot_packets.approved === true"
+    }
+  ],
+  "next": [
+    "Fix blockers listed above",
+    "uv run tools/cartoon_run.py --project … --ts",
+    "Approve placement + capture look-turn.png"
+  ],
+  "note": "film_regen_allowed stays false until owner go-ahead even when craft_ready."
+}

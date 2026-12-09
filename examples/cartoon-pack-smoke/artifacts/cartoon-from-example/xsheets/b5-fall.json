@@ -1,0 +1,65 @@
+{
+  "fps": 30,
+  "shot_id": "b5-fall",
+  "from": 900,
+  "dur": 225,
+  "columns": [
+    "keys",
+    "breakdowns",
+    "prop",
+    "face",
+    "caption",
+    "notes"
+  ],
+  "rows": [
+    {
+      "f": 0,
+      "keys": "perform",
+      "notes": "wag_ok",
+      "prop": "wag_ok"
+    },
+    {
+      "f": 64,
+      "keys": "anticipate",
+      "notes": "fail_wind",
+      "prop": "fail_wind"
+    },
+    {
+      "f": 90,
+      "keys": "perform",
+      "notes": "fall",
+      "prop": "fall"
+    },
+    {
+      "f": 121,
+      "keys": "impact",
+      "notes": "kick,flash,shake",
+      "prop": "impact"
+    },
+    {
+      "f": 129,
+      "keys": "react",
+      "notes": "surprise",
+      "face": "surprise"
+    },
+    {
+      "f": 167,
+      "keys": "settle",
+      "notes": "empty_wobble",
+      "prop": "empty_wobble"
+    },
+    {
+      "f": 133,
+      "keys": "caption_cue",
+      "notes": null,
+      "caption": "Tail fell off!"
+    },
+    {
+      "f": 198,
+      "keys": "living_idle",
+      "notes": "idle",
+      "face": "idle"
+    }
+  ],
+  "audio_sync_offset_frames": -2
+}

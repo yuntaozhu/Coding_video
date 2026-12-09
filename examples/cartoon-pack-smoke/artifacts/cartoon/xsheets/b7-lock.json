@@ -1,0 +1,58 @@
+{
+  "fps": 30,
+  "shot_id": "b7-lock",
+  "from": 1350,
+  "dur": 225,
+  "columns": [
+    "keys",
+    "breakdowns",
+    "prop",
+    "face",
+    "caption",
+    "notes"
+  ],
+  "rows": [
+    {
+      "f": 0,
+      "keys": "look",
+      "notes": "notice_joint",
+      "face": "notice_joint"
+    },
+    {
+      "f": 42,
+      "keys": "anticipate",
+      "notes": "push_wind",
+      "face": "push_wind"
+    },
+    {
+      "f": 83,
+      "keys": "perform",
+      "notes": "lock",
+      "prop": "lock"
+    },
+    {
+      "f": 125,
+      "keys": "impact",
+      "notes": "flash",
+      "prop": "impact"
+    },
+    {
+      "f": 137,
+      "keys": "caption_cue",
+      "notes": null
+    },
+    {
+      "f": 141,
+      "keys": "settle",
+      "notes": "proud",
+      "face": "proud"
+    },
+    {
+      "f": 198,
+      "keys": "living_idle",
+      "notes": "idle",
+      "face": "idle"
+    }
+  ],
+  "audio_sync_offset_frames": -2
+}

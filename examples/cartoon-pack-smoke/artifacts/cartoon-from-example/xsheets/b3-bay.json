@@ -1,0 +1,47 @@
+{
+  "fps": 30,
+  "shot_id": "b3-bay",
+  "from": 450,
+  "dur": 225,
+  "columns": [
+    "keys",
+    "breakdowns",
+    "prop",
+    "face",
+    "caption",
+    "notes"
+  ],
+  "rows": [
+    {
+      "f": 0,
+      "keys": "anticipate",
+      "notes": "press_wind",
+      "face": "press_wind"
+    },
+    {
+      "f": 50,
+      "keys": "perform",
+      "notes": "wipe",
+      "prop": "wipe"
+    },
+    {
+      "f": 141,
+      "keys": "settle",
+      "notes": "idle",
+      "face": "idle"
+    },
+    {
+      "f": 127,
+      "keys": "caption_cue",
+      "notes": null,
+      "caption": "Try the fish"
+    },
+    {
+      "f": 198,
+      "keys": "living_idle",
+      "notes": "idle",
+      "face": "idle"
+    }
+  ],
+  "audio_sync_offset_frames": -2
+}

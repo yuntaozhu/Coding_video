@@ -1,0 +1,103 @@
+{
+  "id": "cartoon-pack-smoke",
+  "fps": 30,
+  "duration_sec": 60,
+  "delivery_promise": "motion_led",
+  "style": "interaction_led",
+  "spine": {
+    "setup": "TODO: who wants what in the first look.",
+    "turn": "TODO: the hinge/gag that fails or snaps.",
+    "payoff": "TODO: lock and token home together."
+  },
+  "token": "TODO token object",
+  "beats": [
+    {
+      "id": "b1-hook",
+      "from": 0,
+      "dur": 225,
+      "see": "TODO picture for b1-hook",
+      "interaction": "hide_reveal",
+      "cam": "punch",
+      "hero": "prop_or_character",
+      "ground": "desk_shelf",
+      "caption": ""
+    },
+    {
+      "id": "b2-meet",
+      "from": 225,
+      "dur": 225,
+      "see": "TODO picture for b2-meet",
+      "interaction": "bump",
+      "cam": "cut",
+      "hero": "prop_or_character",
+      "ground": "desk_shelf",
+      "caption": ""
+    },
+    {
+      "id": "b3-play",
+      "from": 450,
+      "dur": 225,
+      "see": "TODO picture for b3-play",
+      "interaction": "press_wipe",
+      "cam": "creep",
+      "hero": "prop_or_character",
+      "ground": "sand",
+      "caption": ""
+    },
+    {
+      "id": "b4-escalate",
+      "from": 675,
+      "dur": 225,
+      "see": "TODO picture for b4-escalate",
+      "interaction": "bump",
+      "cam": "kick",
+      "hero": "prop_or_character",
+      "ground": "sand",
+      "caption": ""
+    },
+    {
+      "id": "b5-fail",
+      "from": 900,
+      "dur": 225,
+      "see": "TODO picture for b5-fail",
+      "interaction": "fall",
+      "cam": "kick",
+      "hero": "prop_or_character",
+      "ground": "sand",
+      "caption": ""
+    },
+    {
+      "id": "b6-chain",
+      "from": 1125,
+      "dur": 225,
+      "see": "TODO picture for b6-chain",
+      "interaction": "sneeze_chain",
+      "cam": "punch",
+      "hero": "prop_or_character",
+      "ground": "sand",
+      "caption": ""
+    },
+    {
+      "id": "b7-lock",
+      "from": 1350,
+      "dur": 225,
+      "see": "TODO picture for b7-lock",
+      "interaction": "lock",
+      "cam": "crane",
+      "hero": "prop_or_character",
+      "ground": "sand",
+      "caption": ""
+    },
+    {
+      "id": "b8-home",
+      "from": 1575,
+      "dur": 225,
+      "see": "TODO picture for b8-home",
+      "interaction": "stick_close",
+      "cam": "wipe",
+      "hero": "prop_or_character",
+      "ground": "sand",
+      "caption": ""
+    }
+  ]
+}

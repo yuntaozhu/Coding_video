@@ -58,6 +58,19 @@
       "created": "2026-11-04",
       "updated": "2026-11-04"
     },
+    "cartoon-story-craft": {
+      "path": ".agents/skills/cartoon-story-craft/",
+      "description": "Kids/gag cartoon production pack: spine, bible, x-sheet, layering, gates, kids-cartoon-short pipeline def, remotion-anim helpers; doctor via cartoon_anim_doctor.py. Film regen gated.",
+      "status": "beta",
+      "docs": "docs/cartoon-story-craft.md",
+      "code": "lib/remotion-anim/",
+      "pipeline_def": "pipeline_defs/kids-cartoon-short.yaml",
+      "doctor": "tools/cartoon_anim_doctor.py",
+      "cursorBridge": ".cursor/skills/cartoon-story-craft/",
+      "note": "Distills open GitHub animation systems. Do not regenerate episode films until doctor + look-still + owner go-ahead. See references/sources.md.",
+      "created": "2026-12-07",
+      "updated": "2026-12-07"
+    },
     "elevenlabs": {
       "path": ".claude/skills/elevenlabs/",
       "description": "ElevenLabs audio - TTS, voice cloning, music, SFX",
@@ -104,10 +117,17 @@
     },
     "ltx2": {
       "path": ".claude/skills/ltx2/",
-      "description": "AI video generation — prompting guide, parameters, video production use cases (b-roll, animated slides, portraits); LTX-2.5 as a deploy-time opt-in",
+      "description": "AI video generation — prompting guide, parameters, video production use cases (b-roll, animated slides, portraits); LTX-2.5 as a deploy-time opt-in; pairs with docs/ltx-coding.md",
       "status": "beta",
       "created": "2026-03-25",
-      "updated": "2026-10-12"
+      "updated": "2026-12-09"
+    },
+    "ltx-coding": {
+      "path": ".cursor/skills/ltx-coding/",
+      "description": "AI Coding + LTX engineering boundaries — storyboard.json contract, prompt lint, render cache, clip QC, no Comfy graph generation",
+      "status": "beta",
+      "created": "2026-12-09",
+      "updated": "2026-12-09"
     },
     "moviepy": {
       "path": ".claude/skills/moviepy/",
@@ -833,12 +853,196 @@
     },
     "init_pipeline": {
       "path": "tools/init_pipeline.py",
-      "description": "Scaffold pipeline.yaml, artifacts/scene_plan.json stub, lock render_runtime/playbook/promise on project.json, append decision_log; --def teacher-explainer|clean-explainer|screen-demo|hybrid|documentary-stills|whiteboard-explainer|story-film|teaching-explainer",
+      "description": "Scaffold pipeline.yaml, artifacts/scene_plan.json stub, lock render_runtime/playbook/promise on project.json, append decision_log; --def teacher-explainer|clean-explainer|screen-demo|hybrid|documentary-stills|whiteboard-explainer|story-film|teaching-explainer|kids-cartoon-short|ltx-segment-film",
       "usage": "uv run tools/init_pipeline.py --project projects/my-video --def teacher-explainer",
       "status": "beta",
       "category": "project",
       "created": "2026-12-02",
-      "updated": "2026-12-02"
+      "updated": "2026-12-08"
+    },
+    "cartoon_anim_doctor": {
+      "path": "tools/cartoon_anim_doctor.py",
+      "description": "Check kids/cartoon capability pack (skill, remotion-anim, kids-cartoon-short def, compile tools, templates). Does not render films; film_regen_allowed stays false until owner go-ahead.",
+      "usage": "uv run tools/cartoon_anim_doctor.py [--project projects/name] [--json]",
+      "status": "beta",
+      "category": "qc",
+      "docs": "docs/cartoon-story-craft.md",
+      "created": "2026-12-08",
+      "updated": "2026-12-08"
+    },
+    "cartoon_scaffold": {
+      "path": "tools/cartoon_scaffold.py",
+      "description": "Scaffold artifacts/cartoon (beat_plan, bible, gates, rig, pose). Optional --with-pipeline kids-cartoon-short. Does not render.",
+      "usage": "uv run tools/cartoon_scaffold.py --project projects/my-short [--force] [--with-pipeline]",
+      "status": "beta",
+      "category": "project",
+      "docs": "docs/cartoon-story-craft.md",
+      "created": "2026-12-08",
+      "updated": "2026-12-08"
+    },
+    "cartoon_compile": {
+      "path": "tools/cartoon_compile.py",
+      "description": "Validate beat_plan and compile action_timeline.json + xsheets + look_still + optional cartoonCues.ts from interaction recipes. Does not render films.",
+      "usage": "uv run tools/cartoon_compile.py --project projects/my-short [--ts] [--json]",
+      "status": "beta",
+      "category": "project",
+      "docs": ".agents/skills/cartoon-story-craft/references/compile-pipeline.md",
+      "created": "2026-12-08",
+      "updated": "2026-12-08"
+    },
+    "cartoon_pose_draft": {
+      "path": "tools/cartoon_pose_draft.py",
+      "description": "Draft pose_library.json from rig_plan and timeline pose ids. First-pass editable; does not render.",
+      "usage": "uv run tools/cartoon_pose_draft.py --project projects/my-short [--force]",
+      "status": "beta",
+      "category": "project",
+      "created": "2026-12-08",
+      "updated": "2026-12-08"
+    },
+    "cartoon_gates": {
+      "path": "tools/cartoon_gates.py",
+      "description": "Structural acting gates on action_timeline; writes GATES.md + look_still.json. --strict fails on gate fails.",
+      "usage": "uv run tools/cartoon_gates.py --project projects/my-short [--strict] [--json]",
+      "status": "beta",
+      "category": "qc",
+      "created": "2026-12-08",
+      "updated": "2026-12-08"
+    },
+    "cartoon_export_scene_plan": {
+      "path": "tools/cartoon_export_scene_plan.py",
+      "description": "Export cartoon action_timeline beats into artifacts/scene_plan.json for pipeline_gate. Does not render.",
+      "usage": "uv run tools/cartoon_export_scene_plan.py --project projects/my-short [--force]",
+      "status": "beta",
+      "category": "project",
+      "created": "2026-12-08",
+      "updated": "2026-12-08"
+    },
+    "cartoon_preview": {
+      "path": "tools/cartoon_preview.py",
+      "description": "Write self-contained HTML timeline scrubber from action_timeline (no Remotion render).",
+      "usage": "uv run tools/cartoon_preview.py --project projects/my-short",
+      "status": "beta",
+      "category": "project",
+      "created": "2026-12-08",
+      "updated": "2026-12-08"
+    },
+    "cartoon_run": {
+      "path": "tools/cartoon_run.py",
+      "description": "One-shot cartoon capability pipeline: compile, pose draft, gates, scene_plan, sfx cues, HTML preview, doctor, selftest. Never renders film.",
+      "usage": "uv run tools/cartoon_run.py --project projects/my-short [--scaffold] [--ts]",
+      "status": "beta",
+      "category": "project",
+      "docs": "docs/cartoon-story-craft.md",
+      "created": "2026-12-08",
+      "updated": "2026-12-08"
+    },
+    "cartoon_selftest": {
+      "path": "tools/cartoon_selftest.py",
+      "description": "No-pytest self-test for lib/cartoon validate/compile/gates/sfx/preview. Does not render films.",
+      "usage": "uv run tools/cartoon_selftest.py",
+      "status": "beta",
+      "category": "qc",
+      "created": "2026-12-08",
+      "updated": "2026-12-08"
+    },
+    "cartoon_still_batch": {
+      "path": "tools/cartoon_still_batch.py",
+      "description": "Write still_batch.json + still_batch.sh from contact_frames (does not execute Remotion).",
+      "usage": "uv run tools/cartoon_still_batch.py --project projects/my-short",
+      "status": "beta",
+      "category": "project",
+      "created": "2026-12-08",
+      "updated": "2026-12-08"
+    },
+    "cartoon_sync_docs": {
+      "path": "tools/cartoon_sync_docs.py",
+      "description": "Sync SPINE.md and MOTION.md from beat_plan / action_timeline. No film render.",
+      "usage": "uv run tools/cartoon_sync_docs.py --project projects/my-short",
+      "status": "beta",
+      "category": "project",
+      "created": "2026-12-08",
+      "updated": "2026-12-08"
+    },
+    "cartoon_xsheet": {
+      "path": "tools/cartoon_xsheet.py",
+      "description": "Expand and validate exposure sheets (min hold, on-twos, machine JSON errors).",
+      "usage": "uv run tools/cartoon_xsheet.py expand|validate --project projects/my-short",
+      "status": "beta",
+      "category": "project",
+      "created": "2026-12-08",
+      "updated": "2026-12-08"
+    },
+    "cartoon_placement": {
+      "path": "tools/cartoon_placement.py",
+      "description": "Draft or validate animatic placement.json before look-still.",
+      "usage": "uv run tools/cartoon_placement.py draft|validate --project projects/my-short",
+      "status": "beta",
+      "category": "project",
+      "created": "2026-12-08",
+      "updated": "2026-12-08"
+    },
+    "cartoon_split_green": {
+      "path": "tools/cartoon_split_green.py",
+      "description": "Optional green-screen cutout to transparent PNG (Pillow). Doctor soft-fail if unused.",
+      "usage": "uv run tools/cartoon_split_green.py --in plate.png --out cutout.png",
+      "status": "beta",
+      "category": "project",
+      "created": "2026-12-08",
+      "updated": "2026-12-08"
+    },
+    "cartoon_motion_qa": {
+      "path": "tools/cartoon_motion_qa.py",
+      "description": "Structural motion QA checklist; optional PNG frame-energy heuristics.",
+      "usage": "uv run tools/cartoon_motion_qa.py --project projects/my-short",
+      "status": "beta",
+      "category": "project",
+      "created": "2026-12-08",
+      "updated": "2026-12-08"
+    },
+    "cartoon_lipsync": {
+      "path": "tools/cartoon_lipsync.py",
+      "description": "Draft spelling-based lipsync_cues.json from beat captions (pre-VO).",
+      "usage": "uv run tools/cartoon_lipsync.py --project projects/my-short",
+      "status": "beta",
+      "category": "project",
+      "created": "2026-12-08",
+      "updated": "2026-12-08"
+    },
+    "cartoon_shot_packet": {
+      "path": "tools/cartoon_shot_packet.py",
+      "description": "Draft or validate per-beat shot_packets.json before look-still.",
+      "usage": "uv run tools/cartoon_shot_packet.py --project projects/my-short --force",
+      "status": "beta",
+      "category": "project",
+      "created": "2026-12-08",
+      "updated": "2026-12-08"
+    },
+    "cartoon_story_flow": {
+      "path": "tools/cartoon_story_flow.py",
+      "description": "Select gag-short / odd-couple / token-return flow; optional beat_plan seed.",
+      "usage": "uv run tools/cartoon_story_flow.py --project projects/my-short --flow gag-short",
+      "status": "beta",
+      "category": "project",
+      "created": "2026-12-08",
+      "updated": "2026-12-08"
+    },
+    "cartoon_readiness": {
+      "path": "tools/cartoon_readiness.py",
+      "description": "Aggregate craft readiness checklist; never opens film_regen_allowed.",
+      "usage": "uv run tools/cartoon_readiness.py --project projects/my-short",
+      "status": "beta",
+      "category": "project",
+      "created": "2026-12-08",
+      "updated": "2026-12-08"
+    },
+    "cartoon_look_still": {
+      "path": "tools/cartoon_look_still.py",
+      "description": "Draft look-still Remotion capture command; optional schematic placeholder PNG.",
+      "usage": "uv run tools/cartoon_look_still.py --project projects/my-short [--placeholder]",
+      "status": "beta",
+      "category": "project",
+      "created": "2026-12-08",
+      "updated": "2026-12-08"
     },
     "dramatron_scaffold": {
       "path": "tools/dramatron_scaffold.py",
@@ -859,6 +1063,17 @@
       "category": "project",
       "created": "2026-12-06",
       "updated": "2026-12-06",
+      "pipeline_def": "teaching-explainer"
+    },
+    "teaching_anim": {
+      "path": "tools/teaching_anim.py",
+      "description": "OpenMAIC-shaped teaching animation: script or classroom JSON → classroom, outline, timeline (slide/quiz/interactive/pbl, speech/spotlight)",
+      "usage": "uv run tools/teaching_anim.py compile --project projects/qiqi-ep01-sneeze",
+      "status": "beta",
+      "category": "project",
+      "created": "2026-12-08",
+      "updated": "2026-12-08",
+      "upstream": "https://github.com/THU-MAIC/OpenMAIC",
       "pipeline_def": "teaching-explainer"
     },
     "motion_to_scene_plan": {
@@ -1028,7 +1243,7 @@
     },
     "ltx2": {
       "path": "tools/ltx2.py",
-      "description": "AI video generation using LTX-2.3 22B (LTX-2.5 as a Modal deploy-time opt-in) - text-to-video, image-to-video clips with synchronized audio",
+      "description": "AI video generation using LTX-2.3 22B (LTX-2.5 as a Modal deploy-time opt-in) - text-to-video, image-to-video clips with synchronized audio; optional --lint / --cache / --i2v-mode",
       "usage": "uv run tools/ltx2.py --prompt \"A sunset over the ocean\" --output sunset.mp4",
       "status": "beta",
       "category": "video-generation",
@@ -1059,15 +1274,92 @@
         "seed": true,
         "loras": [
           "crt-terminal"
-        ]
+        ],
+        "lint": true,
+        "cache": true,
+        "i2vMode": true
       },
       "envVars": [
-        "MODAL_LTX2_ENDPOINT_URL"
+        "MODAL_LTX2_ENDPOINT_URL",
+        "LTX_CACHE_DIR"
       ],
       "estimatedCost": "~$0.07 warm / ~$0.12 cold per 5s clip (LTX-2.3); ~$0.09-0.10 warm / ~$0.16 cold (LTX-2.5 opt-in). Measured 2026-10-12, GPU time at $2.50/h",
-      "note": "LTX-2.5 is an opt-in. Benchmarked against 2.3 on 2026-10-12 (docs/ltx2.md): 25-45% slower per clip, and the crt-terminal preset does not keep its look on 2.5. Responses carry a model field, printed as Model:.",
+      "note": "LTX-2.5 is an opt-in. Benchmarked against 2.3 on 2026-10-12 (docs/ltx2.md): 25-45% slower per clip, and the crt-terminal preset does not keep its look on 2.5. Responses carry a model field, printed as Model:. Production contract: docs/ltx-coding.md.",
       "created": "2026-03-25",
-      "updated": "2026-10-12"
+      "updated": "2026-12-09"
+    },
+    "ltx_storyboard": {
+      "path": "tools/ltx_storyboard.py",
+      "description": "Validate / compile / plan / render-missing for LTX storyboard.json (brief→prose, prompt lint, geometry)",
+      "usage": "uv run tools/ltx_storyboard.py validate examples/ltx-storyboard/storyboard.json",
+      "status": "beta",
+      "category": "video-generation",
+      "created": "2026-12-09",
+      "updated": "2026-12-09"
+    },
+    "ltx_job": {
+      "path": "tools/ltx_job.py",
+      "description": "Deterministic LTX job state machine: validate → draft/final render → QC → approve (job_state.json)",
+      "usage": "uv run tools/ltx_job.py run examples/ltx-storyboard/storyboard.json --out-dir examples/ltx-storyboard/out --stage draft",
+      "status": "beta",
+      "category": "video-generation",
+      "created": "2026-12-09",
+      "updated": "2026-12-09"
+    },
+    "ltx_still_gate": {
+      "path": "tools/ltx_still_gate.py",
+      "description": "Batch-review stills before I2V (resolution, exposure, flat/UI heuristics)",
+      "usage": "uv run tools/ltx_still_gate.py --dir projects/qiqi-u01-blue-bay-60s/public/stills",
+      "status": "beta",
+      "category": "qc",
+      "created": "2026-12-09",
+      "updated": "2026-12-09"
+    },
+    "ltx_to_scene_plan": {
+      "path": "tools/ltx_to_scene_plan.py",
+      "description": "Export LTX storyboard.json → artifacts/scene_plan.json for pipeline_gate",
+      "usage": "uv run tools/ltx_to_scene_plan.py --storyboard examples/ltx-storyboard/storyboard.json --project examples/ltx-storyboard --force",
+      "status": "beta",
+      "category": "video-generation",
+      "created": "2026-12-09",
+      "updated": "2026-12-09"
+    },
+    "ltx_qc_clip": {
+      "path": "tools/ltx_qc_clip.py",
+      "description": "LTX clip preflight: storyboard strip, scene cuts, waveform PNG, optional Whisper ASR",
+      "usage": "uv run tools/ltx_qc_clip.py --clip out/shot.mp4",
+      "status": "beta",
+      "category": "qc",
+      "created": "2026-12-09",
+      "updated": "2026-12-09"
+    },
+    "ltx_retake": {
+      "path": "tools/ltx_retake.py",
+      "description": "Stop-loss retake: --native uses Modal RetakePipeline (LTX-2.5); else I2V+FFmpeg splice",
+      "usage": "uv run tools/ltx_retake.py --input clip.mp4 --start 1.2 --end 3.0 --prompt \"...\" --output clip.retake.mp4",
+      "status": "beta",
+      "category": "video-generation",
+      "requires": "ltx2.py on Modal",
+      "created": "2026-12-09",
+      "updated": "2026-12-09"
+    },
+    "ltx_layout_export": {
+      "path": "tools/ltx_layout_export.py",
+      "description": "Export layout/depth-proxy MP4 + guide stills for LTX structure control (still Ken-Burns or Blender)",
+      "usage": "uv run tools/ltx_layout_export.py still --input map.png --out-dir out/layout/s01 --frames 73",
+      "status": "beta",
+      "category": "video-generation",
+      "created": "2026-12-09",
+      "updated": "2026-12-09"
+    },
+    "ltx_from_edit_plan": {
+      "path": "tools/ltx_from_edit_plan.py",
+      "description": "Convert segment edit_plan.json + i2v prompts into LTX storyboard.json (skips Blender clips)",
+      "usage": "uv run tools/ltx_from_edit_plan.py --plan projects/qiqi-u01-blue-bay-60s/artifacts/segments/edit_plan.json --i2v projects/qiqi-u01-blue-bay-60s/artifacts/prompts/i2v.json --project projects/qiqi-u01-blue-bay-60s --force",
+      "status": "beta",
+      "category": "video-generation",
+      "created": "2026-12-09",
+      "updated": "2026-12-09"
     },
     "ltx_extend": {
       "path": "tools/ltx_extend.py",

@@ -96,6 +96,7 @@ _REAL_MOTION_TYPES = frozenset(
         "footage",
         "story_beat",  # Dramatron / story-film intentional motion shots
         "teaching_beat",  # Manim / teaching-explainer diagram beats
+        "cartoon_beat",  # Remotion cartoon / kids-short intentional motion shots
     }
 )
 

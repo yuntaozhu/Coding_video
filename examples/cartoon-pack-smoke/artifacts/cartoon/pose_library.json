@@ -1,0 +1,334 @@
+{
+  "character_id": "qiqi",
+  "fps": 30,
+  "mouth_shapes": {
+    "closed": {
+      "description": "rest"
+    },
+    "small_o": {
+      "description": "surprise vowel"
+    },
+    "wide": {
+      "description": "laugh or yell"
+    },
+    "smile": {
+      "description": "closed smile"
+    }
+  },
+  "expressions": {
+    "calm": {
+      "brows": 0,
+      "mouth": "closed"
+    },
+    "curious": {
+      "brows": 0.4,
+      "mouth": "closed"
+    },
+    "surprise": {
+      "brows": 1,
+      "mouth": "small_o"
+    },
+    "windup": {
+      "brows": 0.2,
+      "mouth": "closed"
+    },
+    "proud": {
+      "brows": 0.1,
+      "mouth": "smile"
+    },
+    "blink": {
+      "brows": 0,
+      "mouth": "closed"
+    }
+  },
+  "action_cycles": {
+    "breathe": [
+      "idle"
+    ],
+    "sneeze": [
+      "sneeze_wind",
+      "surprise",
+      "idle"
+    ]
+  },
+  "poses": [
+    {
+      "id": "idle",
+      "emotion": "calm",
+      "hold_frames_min": 12,
+      "joints": {
+        "head": {
+          "rot": 0
+        },
+        "body": {
+          "rot": 0
+        }
+      }
+    },
+    {
+      "id": "blink",
+      "emotion": "blink",
+      "hold_frames_min": 3,
+      "joints": {
+        "lid_l": {
+          "scaleY": 0.08
+        },
+        "lid_r": {
+          "scaleY": 0.08
+        }
+      }
+    },
+    {
+      "id": "look_left",
+      "emotion": "curious",
+      "hold_frames_min": 8,
+      "joints": {
+        "head": {
+          "rot": -8,
+          "x": -3
+        }
+      }
+    },
+    {
+      "id": "look_right",
+      "emotion": "curious",
+      "hold_frames_min": 8,
+      "joints": {
+        "head": {
+          "rot": 8,
+          "x": 3
+        }
+      }
+    },
+    {
+      "id": "notice",
+      "emotion": "curious",
+      "hold_frames_min": 8,
+      "joints": {
+        "head": {
+          "rot": -10,
+          "x": 4
+        }
+      }
+    },
+    {
+      "id": "surprise",
+      "emotion": "surprise",
+      "hold_frames_min": 8,
+      "joints": {
+        "head": {
+          "rot": -6,
+          "y": -4
+        },
+        "body": {
+          "scaleY": 1.04,
+          "scaleX": 0.97
+        }
+      }
+    },
+    {
+      "id": "windup",
+      "emotion": "windup",
+      "hold_frames_min": 6,
+      "joints": {
+        "body": {
+          "scaleY": 0.94,
+          "scaleX": 1.05
+        },
+        "head": {
+          "rot": 6
+        }
+      }
+    },
+    {
+      "id": "sneeze_wind",
+      "emotion": "windup",
+      "hold_frames_min": 6,
+      "joints": {
+        "head": {
+          "rot": 10
+        },
+        "body": {
+          "scaleY": 0.92,
+          "scaleX": 1.06
+        }
+      }
+    },
+    {
+      "id": "proud",
+      "emotion": "proud",
+      "hold_frames_min": 10,
+      "joints": {
+        "head": {
+          "rot": -4,
+          "y": -2
+        },
+        "body": {
+          "scaleY": 1.02
+        }
+      }
+    },
+    {
+      "id": "home",
+      "emotion": "calm",
+      "hold_frames_min": 14,
+      "joints": {
+        "head": {
+          "rot": 0
+        },
+        "body": {
+          "scaleY": 1
+        }
+      }
+    },
+    {
+      "id": "bump",
+      "emotion": "bump",
+      "hold_frames_min": 8,
+      "joints": {},
+      "notes": "First-pass stub for bump"
+    },
+    {
+      "id": "chain_1",
+      "emotion": "chain_1",
+      "hold_frames_min": 8,
+      "joints": {},
+      "notes": "First-pass stub for chain_1"
+    },
+    {
+      "id": "chain_2",
+      "emotion": "chain_2",
+      "hold_frames_min": 8,
+      "joints": {},
+      "notes": "First-pass stub for chain_2"
+    },
+    {
+      "id": "empty_wobble",
+      "emotion": "empty_wobble",
+      "hold_frames_min": 8,
+      "joints": {},
+      "notes": "First-pass stub for empty_wobble"
+    },
+    {
+      "id": "fail_wind",
+      "emotion": "fail_wind",
+      "hold_frames_min": 8,
+      "joints": {},
+      "notes": "First-pass stub for fail_wind"
+    },
+    {
+      "id": "fall",
+      "emotion": "fall",
+      "hold_frames_min": 8,
+      "joints": {},
+      "notes": "First-pass stub for fall"
+    },
+    {
+      "id": "hidden",
+      "emotion": "hidden",
+      "hold_frames_min": 8,
+      "joints": {},
+      "notes": "First-pass stub for hidden"
+    },
+    {
+      "id": "lock",
+      "emotion": "lock",
+      "hold_frames_min": 8,
+      "joints": {},
+      "notes": "First-pass stub for lock"
+    },
+    {
+      "id": "notice_joint",
+      "emotion": "notice_joint",
+      "hold_frames_min": 8,
+      "joints": {},
+      "notes": "First-pass stub for notice_joint"
+    },
+    {
+      "id": "peek_wind",
+      "emotion": "peek_wind",
+      "hold_frames_min": 8,
+      "joints": {},
+      "notes": "First-pass stub for peek_wind"
+    },
+    {
+      "id": "press_wind",
+      "emotion": "press_wind",
+      "hold_frames_min": 8,
+      "joints": {},
+      "notes": "First-pass stub for press_wind"
+    },
+    {
+      "id": "push_wind",
+      "emotion": "push_wind",
+      "hold_frames_min": 8,
+      "joints": {},
+      "notes": "First-pass stub for push_wind"
+    },
+    {
+      "id": "reveal",
+      "emotion": "reveal",
+      "hold_frames_min": 8,
+      "joints": {},
+      "notes": "First-pass stub for reveal"
+    },
+    {
+      "id": "sneeze",
+      "emotion": "sneeze",
+      "hold_frames_min": 8,
+      "joints": {},
+      "notes": "First-pass stub for sneeze"
+    },
+    {
+      "id": "stick",
+      "emotion": "stick",
+      "hold_frames_min": 8,
+      "joints": {},
+      "notes": "First-pass stub for stick"
+    },
+    {
+      "id": "wag_ok",
+      "emotion": "wag_ok",
+      "hold_frames_min": 8,
+      "joints": {},
+      "notes": "First-pass stub for wag_ok"
+    },
+    {
+      "id": "wipe",
+      "emotion": "wipe",
+      "hold_frames_min": 8,
+      "joints": {},
+      "notes": "First-pass stub for wipe"
+    }
+  ],
+  "transitions": [
+    {
+      "from": "idle",
+      "to": "notice",
+      "frames": 10,
+      "anticipation_frames": 3
+    },
+    {
+      "from": "notice",
+      "to": "windup",
+      "frames": 8,
+      "anticipation_frames": 4
+    },
+    {
+      "from": "windup",
+      "to": "surprise",
+      "frames": 6,
+      "anticipation_frames": 0
+    },
+    {
+      "from": "surprise",
+      "to": "idle",
+      "frames": 12,
+      "anticipation_frames": 0
+    }
+  ],
+  "metadata": {
+    "source": "lib.cartoon.pose_draft",
+    "editable": true
+  }
+}

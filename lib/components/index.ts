@@ -83,6 +83,28 @@ export type { LivingPhotoProps } from './LivingPhoto';
 export { BlenderClip, blenderClip, cropPlacement } from './BlenderClip';
 export type { BlenderClipProps, BlenderClipInfo, BlenderClipEntry, BlenderManifest, BlenderCrop } from './BlenderClip';
 
+// Cartoon / gag helpers (also importable from `lib/remotion-anim`)
+export {
+  CameraKick,
+  ContactShadow,
+  StageDim,
+  StageSpot,
+  ParallaxLayer,
+  springMoods,
+  cameraPunch,
+  cameraKick,
+  holdCreep,
+  anticipationRelease,
+  impactSquash,
+  roleEnter,
+  movingHold,
+  ImpactFlash,
+  volumeLockScale,
+  squashY,
+  blinkLid,
+} from '../remotion-anim';
+export type { SpringMood, RoleTier } from '../remotion-anim';
+
 // Utilities
 export { hexToRgba, SIZE_PRESETS, POSITION_PRESETS } from './utils';
 export type { SizePreset, PositionPreset } from './utils';

@@ -1,0 +1,66 @@
+{
+  "version": "1.0",
+  "title": "LTX coding sample — bay map open",
+  "stage": "draft",
+  "design_system": {
+    "ltx_role": "3-8s motion + foley only; no on-screen text",
+    "compose_role": "Remotion / FFmpeg for titles, captions, ducking"
+  },
+  "shots": [
+    {
+      "id": "s01_map_i2v",
+      "mode": "i2v",
+      "stage": "draft",
+      "input": "projects/qiqi-u01-blue-bay-60s/public/stills/s01_map_open.png",
+      "brief": {
+        "action": "two small hands press the map open as soft golden light blooms at the seam",
+        "camera": "slow push-in, then hold steady after the light rises",
+        "audio": "gentle paper rustle and warm room tone"
+      },
+      "width": 768,
+      "height": 448,
+      "num_frames": 121,
+      "fps": 24,
+      "quality": "draft",
+      "seed": 42,
+      "output": "s01_map_i2v.mp4",
+      "guide_keyframes": [
+        {
+          "path": "examples/ltx-storyboard/out/layout/s01/frames/f0036.png",
+          "frame_idx": 36,
+          "strength": 0.75
+        }
+      ],
+      "prompt_windows": [
+        {"at_sec": 0.0, "text": "hands press the map"},
+        {"at_sec": 2.0, "text": "golden light blooms"}
+      ]
+    },
+    {
+      "id": "s02_multishot_demo",
+      "mode": "multishot",
+      "brief": {
+        "cuts": [
+          {
+            "shot": "A medium shot of a sunny blue bay shore",
+            "action": "a brick fish sign wobbles",
+            "audio": "gentle wave wash"
+          },
+          {
+            "transition": "hard cut",
+            "shot": "a close-up of a cute blue dinosaur sneezing",
+            "action": "then the brick fish tail drops onto the sand with a soft knock",
+            "character": "same cute blue dinosaur under sunny bay light",
+            "audio": "soft knock under continuing wave wash"
+          }
+        ]
+      },
+      "width": 768,
+      "height": 448,
+      "num_frames": 121,
+      "fps": 24,
+      "quality": "fast",
+      "output": "s02_multishot_demo.mp4"
+    }
+  ]
+}

@@ -1,0 +1,593 @@
+{
+  "version": "1.0",
+  "fps": 30,
+  "duration_frames": 1800,
+  "id": "example-kids-60s",
+  "token": "orange hinge ring / fish sticker",
+  "spine": {
+    "setup": "A child wants a map friend; a blue tail sneezes under the desk.",
+    "turn": "At the bay the fish sign hinge fails when they wag and sneeze.",
+    "payoff": "They push the joint home; a fish sticker lands on the map."
+  },
+  "beats": [
+    {
+      "id": "b1-hide",
+      "from": 0,
+      "dur": 225,
+      "see": "Shadow under desk; blue tail scoots; peek",
+      "interaction": "hide_reveal",
+      "cam": "punch",
+      "hero": "tanbao_tail",
+      "ground": "desk_shelf",
+      "plate": "living_desk",
+      "caption": "Who is sneezing?",
+      "actions": [
+        {
+          "at": 0,
+          "dur": 24,
+          "kind": "creep",
+          "target": "hero",
+          "pose": "hidden"
+        },
+        {
+          "at": 79,
+          "dur": 20,
+          "kind": "anticipate",
+          "target": "hero",
+          "pose": "peek_wind"
+        },
+        {
+          "at": 109,
+          "dur": 36,
+          "kind": "perform",
+          "target": "hero",
+          "pose": "reveal"
+        },
+        {
+          "at": 158,
+          "dur": 40,
+          "kind": "settle",
+          "target": "hero",
+          "pose": "idle"
+        },
+        {
+          "at": 178,
+          "dur": 2,
+          "kind": "caption_cue"
+        },
+        {
+          "at": 198,
+          "dur": 27,
+          "kind": "living_idle",
+          "target": "hero",
+          "pose": "idle",
+          "helpers": [
+            "blinkLid",
+            "breathScale",
+            "movingHold"
+          ]
+        }
+      ],
+      "camera_notes": {
+        "kick": true,
+        "creep": false,
+        "wipe": false
+      }
+    },
+    {
+      "id": "b2-meet",
+      "from": 225,
+      "dur": 225,
+      "see": "Qiqi and Tanbao bump noses; laugh",
+      "interaction": "bump",
+      "cam": "cut",
+      "hero": "qiqi",
+      "ground": "desk_shelf",
+      "plate": null,
+      "caption": "You!",
+      "actions": [
+        {
+          "at": 6,
+          "dur": 21,
+          "kind": "look",
+          "target": "secondary",
+          "pose": "notice"
+        },
+        {
+          "at": 52,
+          "dur": 21,
+          "kind": "anticipate",
+          "target": "hero",
+          "pose": "windup"
+        },
+        {
+          "at": 78,
+          "dur": 16,
+          "kind": "perform",
+          "target": "hero",
+          "pose": "bump"
+        },
+        {
+          "at": 94,
+          "dur": 3,
+          "kind": "impact",
+          "fx": [
+            "kick",
+            "flash",
+            "shake"
+          ]
+        },
+        {
+          "at": 115,
+          "dur": 42,
+          "kind": "react",
+          "target": "secondary",
+          "pose": "surprise"
+        },
+        {
+          "at": 151,
+          "dur": 47,
+          "kind": "settle",
+          "target": "hero",
+          "pose": "idle"
+        },
+        {
+          "at": 106,
+          "dur": 3,
+          "kind": "caption_cue"
+        },
+        {
+          "at": 198,
+          "dur": 27,
+          "kind": "living_idle",
+          "target": "hero",
+          "pose": "idle",
+          "helpers": [
+            "blinkLid",
+            "breathScale",
+            "movingHold"
+          ]
+        }
+      ],
+      "camera_notes": {
+        "kick": false,
+        "creep": false,
+        "wipe": false
+      }
+    },
+    {
+      "id": "b3-bay",
+      "from": 450,
+      "dur": 225,
+      "see": "Bay plate; fish sign invites a wag",
+      "interaction": "press_wipe",
+      "cam": "creep",
+      "hero": "hinge_prop",
+      "ground": "sand",
+      "plate": "bay",
+      "caption": "Try the fish",
+      "actions": [
+        {
+          "at": 0,
+          "dur": 35,
+          "kind": "anticipate",
+          "target": "hero",
+          "pose": "press_wind"
+        },
+        {
+          "at": 50,
+          "dur": 71,
+          "kind": "perform",
+          "target": "prop",
+          "pose": "wipe"
+        },
+        {
+          "at": 141,
+          "dur": 57,
+          "kind": "settle",
+          "target": "hero",
+          "pose": "idle"
+        },
+        {
+          "at": 127,
+          "dur": 4,
+          "kind": "caption_cue"
+        },
+        {
+          "at": 198,
+          "dur": 27,
+          "kind": "living_idle",
+          "target": "hero",
+          "pose": "idle",
+          "helpers": [
+            "blinkLid",
+            "breathScale",
+            "movingHold"
+          ]
+        }
+      ],
+      "camera_notes": {
+        "kick": false,
+        "creep": true,
+        "wipe": false
+      }
+    },
+    {
+      "id": "b4-wag",
+      "from": 675,
+      "dur": 225,
+      "see": "Wag works once; second bump is bigger",
+      "interaction": "bump",
+      "cam": "kick",
+      "hero": "hinge_prop",
+      "ground": "sand",
+      "plate": null,
+      "caption": "Again!",
+      "actions": [
+        {
+          "at": 6,
+          "dur": 21,
+          "kind": "look",
+          "target": "secondary",
+          "pose": "notice"
+        },
+        {
+          "at": 52,
+          "dur": 21,
+          "kind": "anticipate",
+          "target": "hero",
+          "pose": "windup"
+        },
+        {
+          "at": 78,
+          "dur": 16,
+          "kind": "perform",
+          "target": "hero",
+          "pose": "bump"
+        },
+        {
+          "at": 94,
+          "dur": 3,
+          "kind": "impact",
+          "fx": [
+            "kick",
+            "flash",
+            "shake"
+          ]
+        },
+        {
+          "at": 115,
+          "dur": 42,
+          "kind": "react",
+          "target": "secondary",
+          "pose": "surprise"
+        },
+        {
+          "at": 151,
+          "dur": 47,
+          "kind": "settle",
+          "target": "hero",
+          "pose": "idle"
+        },
+        {
+          "at": 106,
+          "dur": 3,
+          "kind": "caption_cue"
+        },
+        {
+          "at": 198,
+          "dur": 27,
+          "kind": "living_idle",
+          "target": "hero",
+          "pose": "idle",
+          "helpers": [
+            "blinkLid",
+            "breathScale",
+            "movingHold"
+          ]
+        }
+      ],
+      "camera_notes": {
+        "kick": true,
+        "creep": false,
+        "wipe": false
+      }
+    },
+    {
+      "id": "b5-fall",
+      "from": 900,
+      "dur": 225,
+      "see": "Fish sign wags then hinge empties; tail drops",
+      "interaction": "fall",
+      "cam": "kick",
+      "hero": "hinge_prop",
+      "ground": "sand",
+      "plate": null,
+      "caption": "Tail fell off!",
+      "actions": [
+        {
+          "at": 0,
+          "dur": 26,
+          "kind": "perform",
+          "target": "prop",
+          "pose": "wag_ok"
+        },
+        {
+          "at": 64,
+          "dur": 13,
+          "kind": "anticipate",
+          "target": "prop",
+          "pose": "fail_wind"
+        },
+        {
+          "at": 90,
+          "dur": 31,
+          "kind": "perform",
+          "target": "prop",
+          "pose": "fall"
+        },
+        {
+          "at": 121,
+          "dur": 1,
+          "kind": "impact",
+          "fx": [
+            "kick",
+            "flash",
+            "shake"
+          ]
+        },
+        {
+          "at": 129,
+          "dur": 26,
+          "kind": "react",
+          "target": "hero",
+          "pose": "surprise"
+        },
+        {
+          "at": 167,
+          "dur": 31,
+          "kind": "settle",
+          "target": "prop",
+          "pose": "empty_wobble"
+        },
+        {
+          "at": 133,
+          "dur": 1,
+          "kind": "caption_cue"
+        },
+        {
+          "at": 198,
+          "dur": 27,
+          "kind": "living_idle",
+          "target": "hero",
+          "pose": "idle",
+          "helpers": [
+            "blinkLid",
+            "breathScale",
+            "movingHold"
+          ]
+        }
+      ],
+      "camera_notes": {
+        "kick": true,
+        "creep": false,
+        "wipe": false
+      }
+    },
+    {
+      "id": "b6-sneeze",
+      "from": 1125,
+      "dur": 225,
+      "see": "Sneeze chain knocks the empty post",
+      "interaction": "sneeze_chain",
+      "cam": "punch",
+      "hero": "tanbao",
+      "ground": "sand",
+      "plate": null,
+      "caption": "Achoo chain",
+      "actions": [
+        {
+          "at": 0,
+          "dur": 30,
+          "kind": "anticipate",
+          "target": "hero",
+          "pose": "sneeze_wind"
+        },
+        {
+          "at": 35,
+          "dur": 20,
+          "kind": "perform",
+          "target": "hero",
+          "pose": "sneeze"
+        },
+        {
+          "at": 54,
+          "dur": 2,
+          "kind": "impact",
+          "fx": [
+            "punch",
+            "flash"
+          ]
+        },
+        {
+          "at": 69,
+          "dur": 25,
+          "kind": "perform",
+          "target": "prop",
+          "pose": "chain_1"
+        },
+        {
+          "at": 104,
+          "dur": 25,
+          "kind": "perform",
+          "target": "prop",
+          "pose": "chain_2"
+        },
+        {
+          "at": 139,
+          "dur": 2,
+          "kind": "impact",
+          "fx": [
+            "kick",
+            "shake"
+          ]
+        },
+        {
+          "at": 153,
+          "dur": 45,
+          "kind": "settle",
+          "target": "hero",
+          "pose": "idle"
+        },
+        {
+          "at": 66,
+          "dur": 2,
+          "kind": "caption_cue"
+        },
+        {
+          "at": 198,
+          "dur": 27,
+          "kind": "living_idle",
+          "target": "hero",
+          "pose": "idle",
+          "helpers": [
+            "blinkLid",
+            "breathScale",
+            "movingHold"
+          ]
+        }
+      ],
+      "camera_notes": {
+        "kick": true,
+        "creep": false,
+        "wipe": false
+      }
+    },
+    {
+      "id": "b7-lock",
+      "from": 1350,
+      "dur": 225,
+      "see": "Together they press the orange ring home",
+      "interaction": "lock",
+      "cam": "crane",
+      "hero": "qiqi",
+      "ground": "sand",
+      "plate": null,
+      "caption": "Push!",
+      "actions": [
+        {
+          "at": 0,
+          "dur": 26,
+          "kind": "look",
+          "target": "hero",
+          "pose": "notice_joint"
+        },
+        {
+          "at": 42,
+          "dur": 31,
+          "kind": "anticipate",
+          "target": "hero",
+          "pose": "push_wind"
+        },
+        {
+          "at": 83,
+          "dur": 42,
+          "kind": "perform",
+          "target": "prop",
+          "pose": "lock"
+        },
+        {
+          "at": 125,
+          "dur": 3,
+          "kind": "impact",
+          "fx": [
+            "flash"
+          ]
+        },
+        {
+          "at": 141,
+          "dur": 57,
+          "kind": "settle",
+          "target": "hero",
+          "pose": "proud"
+        },
+        {
+          "at": 137,
+          "dur": 3,
+          "kind": "caption_cue"
+        },
+        {
+          "at": 198,
+          "dur": 27,
+          "kind": "living_idle",
+          "target": "hero",
+          "pose": "idle",
+          "helpers": [
+            "blinkLid",
+            "breathScale",
+            "movingHold"
+          ]
+        }
+      ],
+      "camera_notes": {
+        "kick": false,
+        "creep": true,
+        "wipe": false
+      }
+    },
+    {
+      "id": "b8-home",
+      "from": 1575,
+      "dur": 225,
+      "see": "Fish sticker on the map; both sit calm",
+      "interaction": "stick_close",
+      "cam": "wipe",
+      "hero": "token",
+      "ground": "sand",
+      "plate": null,
+      "caption": "Home",
+      "actions": [
+        {
+          "at": 0,
+          "dur": 63,
+          "kind": "perform",
+          "target": "token",
+          "pose": "stick"
+        },
+        {
+          "at": 90,
+          "dur": 108,
+          "kind": "settle",
+          "target": "hero",
+          "pose": "home"
+        },
+        {
+          "at": 126,
+          "dur": 4,
+          "kind": "caption_cue"
+        },
+        {
+          "at": 198,
+          "dur": 27,
+          "kind": "living_idle",
+          "target": "hero",
+          "pose": "idle",
+          "helpers": [
+            "blinkLid",
+            "breathScale",
+            "movingHold"
+          ]
+        }
+      ],
+      "camera_notes": {
+        "kick": false,
+        "creep": false,
+        "wipe": true
+      }
+    }
+  ],
+  "metadata": {
+    "source": "lib.cartoon.compile_timeline",
+    "film_regen_allowed": false
+  }
+}

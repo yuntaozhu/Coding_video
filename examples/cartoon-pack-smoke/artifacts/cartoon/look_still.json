@@ -1,0 +1,7 @@
+{
+  "frame": 1021,
+  "beat_id": "b5-fail",
+  "interaction": "fall",
+  "reason": "impact or mid-turn beat",
+  "remotion_still": "npx remotion still src/index.ts StoryFilm1Min artifacts/cartoon/look-turn.png --frame=1021"
+}

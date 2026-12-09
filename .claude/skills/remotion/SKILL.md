@@ -35,6 +35,12 @@ choosing an ease by what the move does, springs by damping ratio, read time for 
 doesn't drift, transitions with a cause, and the defaults that make a video look generated (several of which
 toolkit components produce unless you choose otherwise).
 
+## Cartoon / kids story craft
+
+When the film needs **story sense**, staging, gag chains, or hybrid clay+plate grounding (not only motion
+numbers), read [`.agents/skills/cartoon-story-craft/SKILL.md`](../../.agents/skills/cartoon-story-craft/SKILL.md)
+and use helpers in [`lib/remotion-anim/`](../../lib/remotion-anim/). Index: [`docs/cartoon-story-craft.md`](../../docs/cartoon-story-craft.md).
+
 ## AI-first inventory + Studio loop
 
 - Building blocks → toolkit components: [kickstart-inventory.md](kickstart-inventory.md)

@@ -1,0 +1,32 @@
+{
+  "project": "example-kids-60s",
+  "pipeline_def": "kids-cartoon-short",
+  "system_ready_required": true,
+  "stages": {
+    "spine": {
+      "status": "pending",
+      "artifact": "artifacts/cartoon/beat_plan.json"
+    },
+    "design_bible": {
+      "status": "pending",
+      "artifact": "artifacts/cartoon/SERIES_BIBLE.md"
+    },
+    "look_still": {
+      "status": "pending",
+      "artifact": "artifacts/cartoon/look-turn.png"
+    },
+    "prop_physics": {
+      "status": "pending",
+      "artifact": "artifacts/cartoon/GATES.md"
+    },
+    "compose": {
+      "status": "blocked",
+      "reason": "await system + look_still approval"
+    },
+    "qc": {
+      "status": "blocked"
+    }
+  },
+  "compiled_timeline": true,
+  "action_timeline": "examples\\cartoon-pack-smoke\\artifacts\\cartoon\\action_timeline.json"
+}

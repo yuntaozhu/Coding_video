@@ -146,3 +146,7 @@ skills-lock.json
 # OpenMontage vendor checkout (AGPL; local non-commercial extract)
 _vendor/
 
+
+# LTX / tool caches
+.cache/
+

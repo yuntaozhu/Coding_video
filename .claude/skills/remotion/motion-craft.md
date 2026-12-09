@@ -4,6 +4,9 @@ Numbers and rules for how things move in a toolkit video, and the defaults that 
 Read this before animating a scene, and again when a scene "feels off" in review. These are defaults: a brand
 guideline, a reference the user gave, or a deliberate choice for one moment wins over them.
 
+> For **story sense**, staging, gag timing and hybrid grounding (clay on painted plates), also read
+> [cartoon-story-craft](../../.agents/skills/cartoon-story-craft/SKILL.md) and use `lib/remotion-anim`.
+
 All frame counts are at the toolkit's 30fps.
 
 > Adapted from the motion and review references of [HyperFrames](https://github.com/heygen-com/hyperframes)

@@ -1,0 +1,71 @@
+{
+  "fps": 30,
+  "shot_id": "b6-sneeze",
+  "from": 1125,
+  "dur": 225,
+  "columns": [
+    "keys",
+    "breakdowns",
+    "prop",
+    "face",
+    "caption",
+    "notes"
+  ],
+  "rows": [
+    {
+      "f": 0,
+      "keys": "anticipate",
+      "notes": "sneeze_wind",
+      "face": "sneeze_wind"
+    },
+    {
+      "f": 35,
+      "keys": "perform",
+      "notes": "sneeze",
+      "face": "sneeze"
+    },
+    {
+      "f": 54,
+      "keys": "impact",
+      "notes": "punch,flash",
+      "prop": "impact"
+    },
+    {
+      "f": 69,
+      "keys": "perform",
+      "notes": "chain_1",
+      "prop": "chain_1"
+    },
+    {
+      "f": 104,
+      "keys": "perform",
+      "notes": "chain_2",
+      "prop": "chain_2"
+    },
+    {
+      "f": 139,
+      "keys": "impact",
+      "notes": "kick,shake",
+      "prop": "impact"
+    },
+    {
+      "f": 153,
+      "keys": "settle",
+      "notes": "idle",
+      "face": "idle"
+    },
+    {
+      "f": 66,
+      "keys": "caption_cue",
+      "notes": null,
+      "caption": "Achoo chain"
+    },
+    {
+      "f": 198,
+      "keys": "living_idle",
+      "notes": "idle",
+      "face": "idle"
+    }
+  ],
+  "audio_sync_offset_frames": -2
+}

@@ -1,0 +1,12 @@
+{
+  "version": "1.0",
+  "frame": 900,
+  "beat_id": "b5-fail",
+  "composition": "CartoonFilm",
+  "entry": "src/index.ts",
+  "out": "artifacts/cartoon/look-turn.png",
+  "command": "npx remotion still src/index.ts CartoonFilm artifacts/cartoon/look-turn.png --frame=900",
+  "placeholder": false,
+  "approved": false,
+  "film_regen_allowed": false
+}

@@ -1,0 +1,49 @@
+# Segment LTX film: stills → I2V clips → FFmpeg assemble (no Remotion required)
+# AI Coding edits storyboard.json; ltx_job + ltx2 (Modal) render; titles via FFmpeg/Remotion optional.
+name: ltx-segment-film
+render_runtime: ffmpeg
+delivery_promise: motion_led
+style_playbook: clean-professional
+category: generative-segment
+stability: beta
+default_playbook: clean-professional
+default_promise: motion_led
+default_runtime: ffmpeg
+human_approval_default: true
+chunk_max_seconds: 8
+reference_case: docs/ltx-coding.md
+
+stages:
+  - id: storyboard
+    produces: [artifacts/ltx_storyboard.json, MOTION.md]
+    approval: true
+    success: ltx_storyboard_validate
+    notes: "Author shots as brief/prompt; validate with tools/ltx_storyboard.py"
+  - id: stills
+    produces: [public/stills]
+    approval: true
+    success: ltx_still_gate
+    notes: "Ideogram/FLUX plates; gate with tools/ltx_still_gate.py before I2V"
+  - id: scene_plan
+    produces: [artifacts/scene_plan.json]
+    approval: false
+    success: scene_plan_from_storyboard
+    notes: "uv run tools/ltx_to_scene_plan.py --storyboard … --project … --force"
+  - id: draft
+    produces: [public/clips, artifacts/ltx_job/job_state.json]
+    approval: true
+    success: ltx_job_draft_qc
+    notes: "ltx_job run --stage draft --quality fast --lint --cache; QC strips"
+  - id: final
+    produces: [public/clips]
+    approval: true
+    success: ltx_job_final
+    notes: "Approve draft shots, then ltx_job run --stage final --quality standard; retake bad windows"
+  - id: compose
+    produces: [out]
+    approval: true
+    success: pipeline_gate_compose
+    notes: "Project assemble/mix scripts or Remotion overlay; never burn text in LTX"
+  - id: qc
+    produces: [out, artifacts/render_report.json]
+    success: pipeline_gate_complete

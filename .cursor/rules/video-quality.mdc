@@ -16,9 +16,10 @@ Production gates: `docs/project-pipeline.md` + `uv run tools/pipeline_gate.py`.
 2. Budget narration (~2.4 words/s); hold on-screen lines 0.5s + 0.3s/word (`motion-craft.md`).
 3. Set or update `design.md` via the `design` workflow; story films must add `MOTION.md`, `pipeline.yaml`, and lock `render_runtime` in `project.json`.
 4. Write `artifacts/scene_plan.json` with `delivery_promise`, per-shot `shot_intent`, and `visual_mode`
-   (`code_motion` | `generated_plate` | `hybrid`) before compose.
+ (`code_motion` | `generated_plate` | `hybrid`) before compose.
 5. Remotion: Studio short loop — one motion tweak per turn
-   (`.cursor/skills/openmontage-patterns/remotion-iteration-protocol.md`); docs via `/remotion-docs` or `.md` URLs, not Remotion MCP.
+ (`.cursor/skills/openmontage-patterns/remotion-iteration-protocol.md`); docs via `/remotion-docs` or `.md` URLs, not Remotion MCP.
+6. LTX motion clips: storyboard contract + lint/cache (`docs/ltx-coding.md`, skill `ltx-coding`); never ask LTX for readable titles/UI.
 
 ## While building
 

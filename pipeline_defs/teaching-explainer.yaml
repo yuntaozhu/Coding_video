@@ -16,8 +16,11 @@ stages:
     approval: false
   - id: script
     skill: .cursor/skills/teaching-video-bridge/SKILL.md
-    produces: [VOICEOVER-SCRIPT.md, design.md]
+    produces: [VOICEOVER-SCRIPT.md, design.md, artifacts/teaching/classroom.json]
     approval: true
+    notes: >
+      After the voiceover sections exist, compile the OpenMAIC classroom
+      with teaching_anim.py compile before Manim stubs.
   - id: motion_md
     skill: .cursor/skills/openmontage-patterns/directors/motion-director.md
     produces: [MOTION.md, artifacts/scene_plan.json]

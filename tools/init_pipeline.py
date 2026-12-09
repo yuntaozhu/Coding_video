@@ -31,7 +31,7 @@ def main() -> int:
         "--def",
         dest="pipeline_def",
         default=None,
-        help="Copy stages from pipeline_defs/<name>.yaml (teacher-explainer|story-film|teaching-explainer|…)",
+        help="Copy stages from pipeline_defs/<name>.yaml (teacher-explainer|story-film|teaching-explainer|ltx-segment-film|…)",
     )
     parser.add_argument("--force", action="store_true", help="Overwrite pipeline.yaml")
     args = parser.parse_args()
@@ -164,6 +164,12 @@ def main() -> int:
                 "Empty until dramatron_scaffold export. Run: "
                 "uv run tools/dramatron_scaffold.py next --project <path>."
             )
+        elif args.pipeline_def == "ltx-segment-film":
+            notes = (
+                "Empty until LTX storyboard export. Author artifacts/ltx_storyboard.json "
+                "(or examples/ltx-storyboard), then: "
+                "uv run tools/ltx_to_scene_plan.py --storyboard <board> --project <path> --force."
+            )
         else:
             notes = (
                 "Fill scenes before compose. Each needs shot_intent and visual_mode "
@@ -216,6 +222,12 @@ def main() -> int:
     elif args.pipeline_def == "story-film":
         print("next: hierarchical story scaffold, then:")
         print(f"  uv run tools/dramatron_scaffold.py next --project {proj}")
+    elif args.pipeline_def == "ltx-segment-film":
+        print("next: author LTX storyboard + stills, then:")
+        print(f"  uv run tools/ltx_still_gate.py --dir {proj}/public/stills")
+        print(f"  uv run tools/ltx_to_scene_plan.py --storyboard {proj}/artifacts/ltx_storyboard.json --project {proj} --force")
+        print(f"  uv run tools/ltx_job.py run {proj}/artifacts/ltx_storyboard.json --out-dir {proj}/artifacts/ltx_job --stage draft")
+        print(f"  uv run tools/pipeline_gate.py --project {proj} --stage compose")
     else:
         print("next: write MOTION.md / fill scene_plan, then:")
         print(f"  uv run tools/pipeline_gate.py --project {proj} --stage compose")

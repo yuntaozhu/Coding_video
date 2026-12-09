@@ -1,0 +1,31 @@
+{
+  "items": [
+    {
+      "id": "MQ0",
+      "status": "pass",
+      "detail": "8 beats in timeline"
+    },
+    {
+      "id": "MQ1",
+      "status": "pass",
+      "detail": "5 beats with impact"
+    },
+    {
+      "id": "MQ2",
+      "status": "pass",
+      "detail": "8/8 beats have living_idle"
+    },
+    {
+      "id": "MQ3",
+      "status": "pass",
+      "detail": "contact_frames count=41"
+    }
+  ],
+  "film_regen_allowed": false,
+  "note": "Pixel energy runs only when still PNGs exist under stills_dir",
+  "png_energy": {
+    "ok": false,
+    "reason": "no stills dir (structural checklist only)",
+    "film_regen_allowed": false
+  }
+}

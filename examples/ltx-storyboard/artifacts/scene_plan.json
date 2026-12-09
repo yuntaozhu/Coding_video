@@ -1,0 +1,62 @@
+{
+  "version": "1.0",
+  "delivery_promise": "motion_led",
+  "require_visual_mode": true,
+  "render_runtime": "ffmpeg",
+  "source": "ltx_storyboard",
+  "id": "ltx-storyboard",
+  "stage": "draft",
+  "design_system": {
+    "ltx_role": "3-8s motion + foley only; no on-screen text",
+    "compose_role": "Remotion / FFmpeg for titles, captions, ducking"
+  },
+  "scenes": [
+    {
+      "id": "s01_map_i2v",
+      "type": "ltx_shot",
+      "shot_intent": "two small hands press the map open as soft golden light blooms at the seam",
+      "visual_mode": "generated_plate",
+      "look": "offline_clip",
+      "start_sec": 0.0,
+      "end_sec": 5.042,
+      "duration_sec": 5.042,
+      "ltx": {
+        "mode": "i2v",
+        "stage": "draft",
+        "quality": "fast",
+        "width": 768,
+        "height": 448,
+        "num_frames": 121,
+        "fps": 24,
+        "seed": 42,
+        "input": "projects/qiqi-u01-blue-bay-60s/public/stills/s01_map_open.png",
+        "output": "s01_map_i2v.mp4"
+      },
+      "exclude_from_vo_sync": true
+    },
+    {
+      "id": "s02_multishot_demo",
+      "type": "ltx_shot",
+      "shot_intent": "a brick fish sign wobbles",
+      "visual_mode": "hybrid",
+      "look": "offline_clip",
+      "start_sec": 5.042,
+      "end_sec": 10.084,
+      "duration_sec": 5.042,
+      "ltx": {
+        "mode": "multishot",
+        "stage": "draft",
+        "quality": "fast",
+        "width": 768,
+        "height": 448,
+        "num_frames": 121,
+        "fps": 24,
+        "seed": null,
+        "input": null,
+        "output": "s02_multishot_demo.mp4"
+      },
+      "exclude_from_vo_sync": true
+    }
+  ],
+  "notes": "Exported from LTX storyboard. LTX clips are generated_plate/offline_clip; titles/captions stay in Remotion/FFmpeg compose."
+}

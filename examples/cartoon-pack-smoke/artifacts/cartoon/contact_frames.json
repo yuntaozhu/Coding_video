@@ -1,0 +1,281 @@
+{
+  "version": "1.0",
+  "fps": 30,
+  "look_still_frame": 1021,
+  "frames": [
+    {
+      "frame": 4,
+      "beat": "b1-hook",
+      "label": "establish",
+      "sec": 0.133
+    },
+    {
+      "frame": 109,
+      "beat": "b1-hook",
+      "label": "perform",
+      "pose": "reveal",
+      "sec": 3.633
+    },
+    {
+      "frame": 178,
+      "beat": "b1-hook",
+      "label": "caption_cue",
+      "pose": null,
+      "sec": 5.933
+    },
+    {
+      "frame": 219,
+      "beat": "b1-hook",
+      "label": "hold",
+      "sec": 7.3
+    },
+    {
+      "frame": 229,
+      "beat": "b2-meet",
+      "label": "establish",
+      "sec": 7.633
+    },
+    {
+      "frame": 303,
+      "beat": "b2-meet",
+      "label": "perform",
+      "pose": "bump",
+      "sec": 10.1
+    },
+    {
+      "frame": 319,
+      "beat": "b2-meet",
+      "label": "impact",
+      "pose": null,
+      "sec": 10.633
+    },
+    {
+      "frame": 331,
+      "beat": "b2-meet",
+      "label": "caption_cue",
+      "pose": null,
+      "sec": 11.033
+    },
+    {
+      "frame": 444,
+      "beat": "b2-meet",
+      "label": "hold",
+      "sec": 14.8
+    },
+    {
+      "frame": 454,
+      "beat": "b3-play",
+      "label": "establish",
+      "sec": 15.133
+    },
+    {
+      "frame": 500,
+      "beat": "b3-play",
+      "label": "perform",
+      "pose": "wipe",
+      "sec": 16.667
+    },
+    {
+      "frame": 577,
+      "beat": "b3-play",
+      "label": "caption_cue",
+      "pose": null,
+      "sec": 19.233
+    },
+    {
+      "frame": 669,
+      "beat": "b3-play",
+      "label": "hold",
+      "sec": 22.3
+    },
+    {
+      "frame": 679,
+      "beat": "b4-escalate",
+      "label": "establish",
+      "sec": 22.633
+    },
+    {
+      "frame": 753,
+      "beat": "b4-escalate",
+      "label": "perform",
+      "pose": "bump",
+      "sec": 25.1
+    },
+    {
+      "frame": 769,
+      "beat": "b4-escalate",
+      "label": "impact",
+      "pose": null,
+      "sec": 25.633
+    },
+    {
+      "frame": 781,
+      "beat": "b4-escalate",
+      "label": "caption_cue",
+      "pose": null,
+      "sec": 26.033
+    },
+    {
+      "frame": 894,
+      "beat": "b4-escalate",
+      "label": "hold",
+      "sec": 29.8
+    },
+    {
+      "frame": 900,
+      "beat": "b5-fail",
+      "label": "perform",
+      "pose": "wag_ok",
+      "sec": 30.0
+    },
+    {
+      "frame": 904,
+      "beat": "b5-fail",
+      "label": "establish",
+      "sec": 30.133
+    },
+    {
+      "frame": 990,
+      "beat": "b5-fail",
+      "label": "perform",
+      "pose": "fall",
+      "sec": 33.0
+    },
+    {
+      "frame": 1021,
+      "beat": "b5-fail",
+      "label": "impact",
+      "pose": null,
+      "sec": 34.033
+    },
+    {
+      "frame": 1033,
+      "beat": "b5-fail",
+      "label": "caption_cue",
+      "pose": null,
+      "sec": 34.433
+    },
+    {
+      "frame": 1119,
+      "beat": "b5-fail",
+      "label": "hold",
+      "sec": 37.3
+    },
+    {
+      "frame": 1129,
+      "beat": "b6-chain",
+      "label": "establish",
+      "sec": 37.633
+    },
+    {
+      "frame": 1160,
+      "beat": "b6-chain",
+      "label": "perform",
+      "pose": "sneeze",
+      "sec": 38.667
+    },
+    {
+      "frame": 1179,
+      "beat": "b6-chain",
+      "label": "impact",
+      "pose": null,
+      "sec": 39.3
+    },
+    {
+      "frame": 1191,
+      "beat": "b6-chain",
+      "label": "caption_cue",
+      "pose": null,
+      "sec": 39.7
+    },
+    {
+      "frame": 1194,
+      "beat": "b6-chain",
+      "label": "perform",
+      "pose": "chain_1",
+      "sec": 39.8
+    },
+    {
+      "frame": 1229,
+      "beat": "b6-chain",
+      "label": "perform",
+      "pose": "chain_2",
+      "sec": 40.967
+    },
+    {
+      "frame": 1264,
+      "beat": "b6-chain",
+      "label": "impact",
+      "pose": null,
+      "sec": 42.133
+    },
+    {
+      "frame": 1344,
+      "beat": "b6-chain",
+      "label": "hold",
+      "sec": 44.8
+    },
+    {
+      "frame": 1354,
+      "beat": "b7-lock",
+      "label": "establish",
+      "sec": 45.133
+    },
+    {
+      "frame": 1433,
+      "beat": "b7-lock",
+      "label": "perform",
+      "pose": "lock",
+      "sec": 47.767
+    },
+    {
+      "frame": 1475,
+      "beat": "b7-lock",
+      "label": "impact",
+      "pose": null,
+      "sec": 49.167
+    },
+    {
+      "frame": 1487,
+      "beat": "b7-lock",
+      "label": "caption_cue",
+      "pose": null,
+      "sec": 49.567
+    },
+    {
+      "frame": 1569,
+      "beat": "b7-lock",
+      "label": "hold",
+      "sec": 52.3
+    },
+    {
+      "frame": 1575,
+      "beat": "b8-home",
+      "label": "perform",
+      "pose": "stick",
+      "sec": 52.5
+    },
+    {
+      "frame": 1579,
+      "beat": "b8-home",
+      "label": "establish",
+      "sec": 52.633
+    },
+    {
+      "frame": 1701,
+      "beat": "b8-home",
+      "label": "caption_cue",
+      "pose": null,
+      "sec": 56.7
+    },
+    {
+      "frame": 1794,
+      "beat": "b8-home",
+      "label": "hold",
+      "sec": 59.8
+    }
+  ],
+  "count": 41,
+  "film_regen_allowed": false,
+  "note": "Use with Remotion still batch after regen gate; not a render."
+}

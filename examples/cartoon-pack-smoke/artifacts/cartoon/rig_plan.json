@@ -1,0 +1,17 @@
+{
+  "character_id": "qiqi",
+  "rig_type": "hybrid",
+  "views": ["front", "seat"],
+  "parts": [
+    { "id": "body", "kind": "torso", "layer": 10, "asset": "public/cast/qiqi-body.png" },
+    { "id": "head", "kind": "head", "layer": 30, "parent": "body", "asset": "public/cast/qiqi-head.png" },
+    { "id": "lid_l", "kind": "lid", "layer": 35, "parent": "head" },
+    { "id": "lid_r", "kind": "lid", "layer": 35, "parent": "head" },
+    { "id": "shell", "kind": "prop", "layer": 40, "asset": "public/props/shell.png" }
+  ],
+  "joints": {
+    "head": { "pivot": [0.5, 0.9], "rotation_deg": [-16, 16] },
+    "shell": { "pivot": [0.5, 0.8], "rotation_deg": [-40, 40] }
+  },
+  "notes": "Clay standee OK as single body; keep lids/look helpers and shell hinge as primary actors."
+}

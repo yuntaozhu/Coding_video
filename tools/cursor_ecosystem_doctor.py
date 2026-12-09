@@ -328,6 +328,26 @@ def checks() -> list[dict]:
         required=False,
     )
     add(
+        "toolkit:cartoon_anim_pack",
+        ok=(ROOT / "tools" / "cartoon_anim_doctor.py").is_file()
+        and (
+            ROOT / ".agents" / "skills" / "cartoon-story-craft" / "SKILL.md"
+        ).is_file()
+        and (ROOT / "lib" / "remotion-anim" / "index.ts").is_file()
+        and (ROOT / "pipeline_defs" / "kids-cartoon-short.yaml").is_file(),
+        detail="kids cartoon pack + remotion-anim + scaffold/compile tools; run cartoon_anim_doctor.py",
+        lane="1",
+        required=False,
+    )
+    add(
+        "toolkit:cartoon_compile",
+        ok=(ROOT / "tools" / "cartoon_compile.py").is_file()
+        and (ROOT / "lib" / "cartoon" / "compile_timeline.py").is_file(),
+        detail="beat_plan → action_timeline + xsheets (+ optional cues.ts)",
+        lane="1",
+        required=False,
+    )
+    add(
         "toolkit:dramatron_scaffold",
         ok=(ROOT / "tools" / "dramatron_scaffold.py").is_file()
         and (ROOT / "lib" / "scripting" / "dramatron.py").is_file()

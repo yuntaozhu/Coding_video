@@ -28,6 +28,13 @@ Details: [docs/project-pipeline.md](./docs/project-pipeline.md), skill `.cursor/
 [docs/reference-cases/remotion-agent-medium.md](./docs/reference-cases/remotion-agent-medium.md).
 Fetch Remotion docs as Markdown (`/remotion-docs` or `….md`); do not use the shut-down Remotion MCP.
 
+**Cartoon / kids story sense:** [docs/cartoon-story-craft.md](./docs/cartoon-story-craft.md),
+skill `.agents/skills/cartoon-story-craft`, helpers `lib/remotion-anim`,
+doctor `uv run tools/cartoon_anim_doctor.py`,
+generate via `uv run tools/cartoon_run.py` (timeline/cues/preview; no film).
+Episode film regen stays off until look-still + explicit go-ahead
+(`references/film-regen-gate.md`).
+
 ## Cursor setup
 
 Cursor loads `CLAUDE.md` from this checkout. To add command wrappers and the AI Coding Video front-door rule under

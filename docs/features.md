@@ -18,7 +18,7 @@ Claude Code has deep knowledge in:
 | **qwen-edit** | AI image editing: prompting patterns and best practices |
 | **ideogram4** | AI image generation with legible text in the image: title cards, thumbnails, exact brand colors |
 | **acestep** | AI music generation: prompts, lyrics, scene presets, video integration |
-| **ltx2** | AI video generation: text-to-video, image-to-video clips, prompting guide |
+| **ltx2** | AI video generation: text-to-video, image-to-video; storyboard lint/cache (`docs/ltx-coding.md`) |
 | **parody-short** | Comedy shorts about a group's own life or a shared topic, in a borrowed genre: in-jokes from the group's own chat and docs, costumed and animated photos or an invented cast, sound placed on the movement, vertical cuts |
 | **blender** *(optional)* | 3D from a JSON shot spec: a rigged cartoon cast acting on cue, a scene that turns out to be on a laptop, an app on a phone or a 3D model on a studio stage; every camera checked before the render; as a film or as clips in any video. Needs [Blender](blender.md) and renders in minutes with a GPU. Characters fitted from a generated 3D model are experimental |
 | **moviepy** | Python video composition: overlay text on LTX-2/SadTalker output, build.py-style projects |
