@@ -119,6 +119,18 @@ the `session` routes and what each needs from them, each with its demo link from
 
 The rest of this file is the job route, then the individual tools.
 
+### Optional cloud image and lip-sync provider
+
+For one cloud image generation or edit, use the local CLI described in
+`docs/media-provider-images.md`. It uses MuAPI, requires a configured per-job
+USD ceiling, and asks for typed user approval before quote data is sent and
+before generation is submitted. Cloud lip sync additionally requires separate
+typed approval for uploading MP4 and MP3/WAV/M4A sources and for submit,
+including rights and depicted-person/voice consent. Generated media stays a
+candidate until manifest approval passes existing project gates. Lip sync is
+cloud MuAPI/Sync.so processing, not local GPU inference. This is separate from
+the unattended `video_job.py` flow.
+
 ## Where the toolkit is
 
 Every command below runs **from the toolkit root**. Find it, in this order:

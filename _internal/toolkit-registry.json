@@ -596,6 +596,28 @@
       "created": "2026-01-01",
       "updated": "2026-10-12"
     },
+    "media_provider_image": {
+      "path": "tools/media_provider_image.py",
+      "description": "Optional MuAPI text-to-image, image-to-image, and cloud lip-sync CLI with explicit terminal approval, source rights consent, cost ceiling, verified downloads, and pending asset provenance",
+      "usage": "uv run tools/media_provider_image.py lipsync --project projects/my-video --video public/props/source.mp4 --audio public/props/voice.wav",
+      "status": "beta",
+      "category": "media-generation",
+      "backend": "MuAPI documented image and lip-sync task, estimate, upload, and prediction endpoints",
+      "requires": "MUAPI_API_KEY and MEDIA_PROVIDER_MAX_USD",
+      "envVars": [
+        "MUAPI_API_KEY",
+        "MEDIA_PROVIDER_MAX_USD",
+        "MEDIA_PROVIDER_MUAPI_OUTPUT_HOSTS"
+      ],
+      "capabilities": {
+        "text-to-image": "flux-dev-image",
+        "image-to-image": "flux-kontext-dev-i2i",
+        "lip-sync": "sync-lipsync"
+      },
+      "note": "Local interactive CLI only. Live generation requires a MuAPI account and is not verified in offline tests. Lip sync is cloud MuAPI/Sync.so processing with source-rights and subject/voice-consent confirmation. Wan2GP, general video generation, local GPU lip sync, and Antigravity are not included.",
+      "created": "2026-12-06",
+      "updated": "2026-12-06"
+    },
     "upscale": {
       "path": "tools/upscale.py",
       "description": "AI image upscaling using RealESRGAN - 2x/4x with optional face enhancement",
