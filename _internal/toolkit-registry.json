@@ -28,6 +28,14 @@
       "created": "2026-12-04",
       "updated": "2026-12-05"
     },
+    "wan2gp-local-images": {
+      "path": ".cursor/skills/wan2gp-local-images/",
+      "description": "Optional Cursor workflow for one confirmed local WanGP image or short video job; no cloud fallback",
+      "status": "beta",
+      "upstream": "https://github.com/deepbeepmeep/WanGP",
+      "created": "2026-12-07",
+      "updated": "2026-12-07"
+    },
     "director-lens-bridge": {
       "path": ".cursor/skills/director-lens-bridge/",
       "description": "Optional named-director method lenses via cinematic-director (Spielberg…Coen); one lens per scene; pairs with directing-bridge / dramatron next",
@@ -488,6 +496,18 @@
       "created": "2026-12-01",
       "updated": "2026-12-01",
       "category": "setup"
+    },
+    "wan2gp_local": {
+      "path": "tools/wan2gp_local.py",
+      "description": "Optional local WanGP image generation, editing, and short T2V/I2V clips via the documented Python API, with runtime capability discovery, explicit confirmation, bounded output and pending asset provenance",
+      "usage": "uv run tools/wan2gp_local.py doctor [--discover] | generate --project PROJECT --settings EXPORTED.json --mode t2i|i2i|t2v|i2v",
+      "status": "beta",
+      "optional": true,
+      "requires": "Existing WanGP installation and Python runtime, user-exported WanGP settings, NVIDIA driver/GPU, and ffprobe for video validation; short video also requires at least 23 GiB total and 20 GiB free VRAM on the primary GPU. Does not install WanGP or download weights",
+      "documentation": ".cursor/skills/wan2gp-local-images/SKILL.md",
+      "created": "2026-12-07",
+      "updated": "2026-12-07",
+      "category": "image-video-generation"
     },
     "modal_setup": {
       "path": "tools/modal_setup.py",

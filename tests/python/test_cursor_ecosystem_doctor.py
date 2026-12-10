@@ -11,7 +11,7 @@ from unittest import mock
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 
-import cursor_ecosystem_doctor
+import cursor_ecosystem_doctor  # noqa: E402
 
 
 class OptionalEditorReadinessTests(unittest.TestCase):
@@ -31,6 +31,7 @@ class OptionalEditorReadinessTests(unittest.TestCase):
                 mock.patch.object(cursor_ecosystem_doctor, "_run", return_value=(False, "not found")),
                 mock.patch.object(cursor_ecosystem_doctor, "_env_key_set", return_value=False),
                 mock.patch("socket.create_connection", side_effect=OSError("offline")),
+                mock.patch.dict("os.environ", {"WANGP_ROOT": ""}),
             ):
                 checks = cursor_ecosystem_doctor.checks()
 
@@ -45,6 +46,7 @@ class OptionalEditorReadinessTests(unittest.TestCase):
                 "sibling:OpenChatCut",
                 "service:openchatcut(5199)",
                 "skill:pireel",
+                "provider:wan2gp-local",
             ):
                 self.assertFalse(by_name[name]["required"], name)
 

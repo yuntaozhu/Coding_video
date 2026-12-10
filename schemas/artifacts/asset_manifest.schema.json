@@ -26,6 +26,28 @@
           "license": { "type": "string", "description": "Declared license or 'unknown'; this is not proof of permission." },
           "license_status": { "type": "string", "enum": ["unverified", "user_confirmed"] },
           "prompt": { "type": "string" },
+          "provider": { "type": "string", "description": "Generation provider, when the asset was generated." },
+          "model": { "type": "string", "description": "Provider model identifier." },
+          "mode": { "type": "string", "description": "Generation mode such as t2i or i2i." },
+          "job_id": { "type": "string", "description": "Local provider job identifier." },
+          "mime_type": { "type": "string" },
+          "size_bytes": { "type": "integer", "minimum": 1 },
+          "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "settings": { "type": "object", "description": "Sanitized generation settings; secrets, prompts and local paths are excluded." },
+          "settings_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "prompt_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "source_images": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["filename", "sha256"],
+              "properties": {
+                "filename": { "type": "string" },
+                "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
+              }
+            }
+          },
+          "job_date": { "type": "string", "format": "date" },
           "status": { "type": "string", "enum": ["needed", "present", "missing"] },
           "approval": {
             "type": "object",
@@ -74,6 +96,27 @@
               "required": ["approval"]
             },
             "then": { "properties": { "approval": { "required": ["reason"] } } }
+          },
+          {
+            "if": {
+              "properties": { "provider": { "const": "WanGP" } },
+              "required": ["provider"]
+            },
+            "then": {
+              "required": [
+                "model",
+                "mode",
+                "job_id",
+                "mime_type",
+                "size_bytes",
+                "sha256",
+                "settings",
+                "settings_sha256",
+                "prompt_sha256",
+                "source_images",
+                "job_date"
+              ]
+            }
           }
         ]
       }
