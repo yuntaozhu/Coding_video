@@ -185,10 +185,9 @@ templates for two people. Not yet: motion capture clips as verbs.
   Remotion audit for the selected composition (`--composition`, or the `npm run render` default); select other
   episode or Short compositions with another invocation. Found on a sample tutorial series, which had only layout
   and render QC.
-- [ ] **`qc.py --render` reports stopped motion a region at a time.** Holds in different regions that overlap in
-  time are joined into one warning, so a slide that changes every second can read as "13.8s" of stopped motion.
-  Report each region's own longest hold, or only warn when one region holds past the limit. Found on a three
-  minute film with slides beside a talking circle.
+- [x] **`qc.py --render` reports stopped motion a region at a time.** `consolidate_region_motion_stops` keeps each
+  region's hold separate (only joins nearly-adjacent spans of the same region). Warn only when one region clears
+  2s; staggered slide+PiP holds no longer union into a false multi-second stretch.
 - [ ] **A thumbnail judged among its search neighbours.** `docs/thumbnails.md` says to look at a candidate at 320
   pixels beside the thumbnails that rank for the search it is after; today that is done by hand. A
   `tools/thumb_sheet.py` would take one or more candidates and a title, fetch the neighbours for a query (or

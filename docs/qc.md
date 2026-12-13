@@ -99,11 +99,10 @@ skip):
 - **Motion that stops dead:** part of the frame moving for 3s or more, then frozen for 2s or more while the rest of the
   video goes on. Usually an image-to-video clip that ran out and held its last frame; lengthen it with `tools/ltx_extend.py`
   rather than holding or looping it. The whole-frame still check misses it because something else is always moving.
-  **One long stretch may be several short holds.** The check reads twelve regions of the frame and joins holds that
-  overlap in time into one warning, naming every region. A slide beside a talking circle, where a new line arrived
-  every second, was reported as "13.8s" over six regions; its longest real hold was 1.9s. Before changing the picture,
-  look at the stretch a frame a second and time the longest gap between two changes anywhere outside the part that
-  keeps moving.
+  **Per region, not a union across regions.** The check reads twelve regions and warns only when *one* region's own
+  hold clears 2s (after it was moving). Overlapping short holds in different regions are not joined into one long
+  warning: a slide beside a talking circle that used to read as "13.8s" over six regions (longest real hold 1.9s) now
+  stays quiet. Each finding names its region and duration; `frames.motion_stop_longest_s` is the longest of those.
 - **Empty first frame:** background only. A warning on vertical and square renders, whose frame 0 is
   the Shorts/Reels cover, and info on landscape renders, which get a custom thumbnail.
 - **Audio:** a missing or silent audio track is an error. `--allow-silent` makes it info, for a deliverable that is

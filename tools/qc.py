@@ -1509,6 +1509,57 @@ def _fmt_t(seconds: float) -> str:
     return f"{int(m)}:{s:04.1f}"
 
 
+def _region_name(r: int, rg_r: int, rg_c: int) -> str:
+    row = ("top", "middle", "bottom")[min(2, r // rg_c * 3 // rg_r)]
+    col = ("left", "centre", "right")[min(2, r % rg_c * 3 // rg_c)]
+    return f"{row}-{col}"
+
+
+def consolidate_region_motion_stops(
+    stops: list[tuple[float, float, int]],
+    *,
+    rg_r: int,
+    rg_c: int,
+    min_seconds: float = MOTION_STOP_SECONDS,
+    join_gap: float = 0.25,
+) -> list[dict]:
+    """One finding per region hold that clears ``min_seconds``.
+
+    Earlier versions unioned overlapping holds across regions into one span, so a
+    slide that changed every second beside a talking circle read as ~14s of stopped
+    motion when each region's real hold was under 2s. Keep regions separate; only
+    join nearly-adjacent spans of the *same* region.
+    """
+    by_region: dict[int, list[list[float]]] = {}
+    for t0, t1, r in stops:
+        by_region.setdefault(r, []).append([t0, t1])
+    findings: list[dict] = []
+    for r, spans in by_region.items():
+        spans.sort()
+        merged: list[list[float]] = []
+        for t0, t1 in spans:
+            if merged and t0 <= merged[-1][1] + join_gap:
+                merged[-1][1] = max(merged[-1][1], t1)
+            else:
+                merged.append([t0, t1])
+        name = _region_name(r, rg_r, rg_c)
+        for t0, t1 in merged:
+            dur = t1 - t0
+            if dur < min_seconds:
+                continue
+            findings.append(
+                {
+                    "start": round(t0, 2),
+                    "end": round(t1, 2),
+                    "duration": round(dur, 2),
+                    "region": r,
+                    "where": name,
+                }
+            )
+    findings.sort(key=lambda row: (row["start"], row["region"]))
+    return findings
+
+
 def _edge_fraction(frame) -> float:
     """Share of pixels on a sharp edge: text, UI and images have them, gradients and blurs don't."""
     import numpy as np
@@ -1607,24 +1658,27 @@ def check_frames(render: Path, info: dict, report: Report, max_still: float):
                     stops.append((t0, t1, r))
                 i = j
             i += 1
-    stops.sort()
-    merged: list[list] = []
-    for t0, t1, r in stops:
-        if merged and t0 <= merged[-1][1]:
-            merged[-1][1] = max(merged[-1][1], t1)
-            merged[-1][2].add(r)
-        else:
-            merged.append([t0, t1, {r}])
-    for t0, t1, rs in merged:
-        names = [f"{('top', 'middle', 'bottom')[min(2, r // rg_c * 3 // rg_r)]}-"
-                 f"{('left', 'centre', 'right')[min(2, r % rg_c * 3 // rg_c)]}" for r in sorted(rs)]
-        where = ", ".join(dict.fromkeys(names))
-        report.add("warn", "frames",
-                   f"{_fmt_t(t0)}-{_fmt_t(t1)}: motion stops dead for {t1 - t0:.1f}s ({where}) while the video "
-                   "goes on. A clip that ran out and held its last frame? Extend it (tools/ltx_extend.py), slow it "
-                   "(LivingPhoto fit), or cut the shot shorter",
-                   start=round(t0, 2), end=round(t1, 2), kind="motion_stop")
-    report.data["frames"]["motion_stops"] = len(merged)
+    per_region = consolidate_region_motion_stops(stops, rg_r=rg_r, rg_c=rg_c)
+    for row in per_region:
+        t0, t1, where = row["start"], row["end"], row["where"]
+        report.add(
+            "warn",
+            "frames",
+            f"{_fmt_t(t0)}-{_fmt_t(t1)}: motion stops dead for {t1 - t0:.1f}s ({where}) while the video "
+            "goes on. A clip that ran out and held its last frame? Extend it (tools/ltx_extend.py), slow it "
+            "(LivingPhoto fit), or cut the shot shorter",
+            start=t0,
+            end=t1,
+            kind="motion_stop",
+            region=where,
+        )
+    report.data["frames"]["motion_stops"] = len(per_region)
+    if per_region:
+        report.data["frames"]["motion_stop_regions"] = [
+            {"where": r["where"], "start": r["start"], "end": r["end"], "duration": r["duration"]}
+            for r in per_region
+        ]
+        report.data["frames"]["motion_stop_longest_s"] = max(r["duration"] for r in per_region)
 
     # Black gaps away from the opening fade-in and the closing fade-out.
     start = None
