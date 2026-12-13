@@ -70,6 +70,8 @@ export type {
   LineChartProps, LineSeries, BarChartProps, CounterProps, SplitBarProps, SplitSegment,
   ChartTheme, LinePoint, HeadKey, ChartBand, ChartBar,
 } from './DataChart';
+export { parseChartCsv } from './chartCsv';
+export type { ChartCsvColumns, ChartCsvLineResult, ChartCsvBarsResult } from './chartCsv';
 
 // Turning one scene into new pages in place, on narration cues (between scenes: @remotion/transitions wipe())
 export { PageTurns, turnProgress } from './PageTurns';

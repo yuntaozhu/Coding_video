@@ -35,6 +35,18 @@ The other things the Matplotlib route ([data-viz-chart](../data-viz-chart/)) can
 - the counter reads the same head position the line is drawn to (`lineHead()`), so they can't disagree;
 - labels are real text in the brand font, checked by `qc.py --layout` for size and contrast.
 
+## CSV instead of hand-written JSON
+
+```bash
+# From the toolkit root: turn a sheet into LineChart / BarChart JSON
+uv run tools/chart_csv.py --input examples/data-chart-stars/data/sample_months.csv \
+  --kind bars --out examples/data-chart-stars/public/data/months.json
+```
+
+Then `import months from '../public/data/months.json'` and pass `months.bars` to `BarChart`.
+Two-column `date,value` (or `period,value`) works for a single series; add a `series` column for
+multi-line charts. In-memory strings: `parseChartCsv` from `lib/components`.
+
 ## Updating it
 
 ```bash

@@ -1757,6 +1757,21 @@
         "dry-run": "Validate and print report without writing outputs"
       }
     },
+    "chart_csv": {
+      "path": "tools/chart_csv.py",
+      "description": "Convert CSV/JSON row tables into Remotion DataChart JSON (points, series, xTicks, bars) for LineChart/BarChart; same period/series/value columns as data_video",
+      "usage": "uv run tools/chart_csv.py --input data.csv --kind line --out public/data/series.json",
+      "status": "beta",
+      "created": "2026-12-13",
+      "updated": "2026-12-13",
+      "category": "utility",
+      "options": {
+        "kind": "line or bars",
+        "columns": "period=…,series=…,value=… overrides",
+        "series-name": "Name when CSV has no series column",
+        "series-index": "Which series to export for bars"
+      }
+    },
     "blender_render": {
       "path": "tools/blender_render.py",
       "description": "Shot spec in, Blender film or clips out: builds a 3D scene from a JSON spec (a rigged cartoon cast described as build, face, hair, clothes and a seed; a desk set, or a studio stage with a phone, a card, an imported model or a logo built from an SVG whose parts beats can move (turn, shear, grow, press, glow, flash, hit) for an ident; shots by type; acting beats in seconds or on narration words), checks every camera by geometry (subject in frame, nothing blocking, a moving lens clear of the cast) with a solver that moves failing cameras, writes a labelled contact sheet, then renders the film with sound placed on the keyed motion, or one clip per shot (MP4, or transparent WebM if asked) with a clips.json manifest, for Remotion's BlenderClip, a moviepy build, a video job's file scene or an editor. For a logo it also tests the frame an ident ends on against the flat SVG (parts in place, colours within 10 Delta E) and each hit against the rendered clip (the sound's frame is the picture's biggest change)",

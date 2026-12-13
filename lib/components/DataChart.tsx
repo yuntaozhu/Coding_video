@@ -27,6 +27,9 @@
  * ```
  *
  * Worked example: examples/data-chart-stars (narrated, cued, data fetched live).
+ *
+ * CSV: `uv run tools/chart_csv.py --input data.csv --kind line --out public/data/series.json`
+ * then import the JSON (or use `parseChartCsv` from `./chartCsv` for an in-memory string).
  */
 
 import React, { useId, useMemo } from 'react';

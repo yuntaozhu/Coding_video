@@ -35,3 +35,14 @@ it; annotation bands and bar highlights take cue frames too, and `lineHead()` gi
 whole (who did the work), and still labels a zero share so the narration can say it.
 Prefer this inside Remotion videos; keep the `data-viz-chart` Matplotlib pattern for pure-Python builds. Reference:
 `examples/data-chart-stars`.
+
+**CSV → DataChart:** convert a sheet to importable JSON (same columns as `data_video.py`:
+`period`/`date`, optional `series`, `value`):
+
+```bash
+uv run tools/chart_csv.py --input data.csv --kind line --out public/data/series.json
+uv run tools/chart_csv.py --input months.csv --kind bars --out public/data/months.json
+```
+
+Import the JSON in the scene (`points` / `series` / `xTicks` / `bars`). For an in-memory CSV string,
+`parseChartCsv` from `lib/components/chartCsv` returns the same shapes.

@@ -116,7 +116,9 @@ Roughly in priority order within each group. Each item is sized to one session o
 - [ ] **Data segments for recurring reviews.** One JSON per metric, refreshed by a script, shown at a quarterly
   zoom (townhalls) and a monthly one (KPI reviews). Only lines with numbers are re-voiced, and a data check fails
   the render when a number no longer matches the narration.
-- [ ] **`DataChart` CSV loading.**
+- [x] **`DataChart` CSV loading.** `tools/chart_csv.py` + `lib/production/chart_csv.py` convert CSV/JSON
+  rows to Remotion `points` / `series` / `bars` JSON; `parseChartCsv` in `lib/components/chartCsv.ts`
+  for in-memory strings (same columns as `data_video.py`).
 
 ### Sound
 
