@@ -3,12 +3,17 @@
 
 Cross-platform (Windows/macOS/Linux) FFmpeg wrappers + EDL render + self-eval.
 
+  uv run tools/vibe_edit.py inventory --project projects/<name>
+  uv run tools/vibe_edit.py silence-probe --src raw/a.mp4 [--out artifacts/silences.json]
+  uv run tools/vibe_edit.py source-sheet --src raw/a.mp4 --out artifacts/a.sheet.png
   uv run tools/vibe_edit.py extract --src raw/a.mp4 --start 2.5 --dur 3 --out edit/b1.mp4
   uv run tools/vibe_edit.py quad --dur 3 --out edit/quad.mp4 --cells A,2.5 B,2.5 C,4 D,8.5 --sources A=raw/a.mp4 ...
   uv run tools/vibe_edit.py concat --out edit/picture.mp4 edit/b1.mp4 edit/b2.mp4
   uv run tools/vibe_edit.py endcard --out edit/end.mp4 --line1 "Built with" --line2 "Toolkit" [--bg edit/quad.mp4] [--mascot assets/mark.png]
+  uv run tools/vibe_edit.py composite --video edit/picture.mp4 --out edit/picture_ov.mp4 --overlays …
   uv run tools/vibe_edit.py mux --video edit/picture.mp4 --music audio/bed.mp3 --out edit/scored.mp4 [--vo audio/vo.mp3]
-  uv run tools/vibe_edit.py self-eval --video edit/scored.mp4 --project projects/<name>
+  uv run tools/vibe_edit.py burn-captions --video edit/scored.mp4 --subs edit/master.srt --out edit/final.mp4
+  uv run tools/vibe_edit.py self-eval --video edit/final.mp4 --project projects/<name>
   uv run tools/vibe_edit.py render-edl --edl artifacts/edl.json --project projects/<name>
 
 Keep toolkit voice/music defaults (`voiceover.py` / ACE-Step) unless the user asks
@@ -596,6 +601,100 @@ def _overlay_window(ov: dict[str, Any]) -> tuple[float, float]:
     if "duration" in ov:
         return start, start + float(ov["duration"])
     raise SystemExit(f"overlay needs start/end or start_in_output+duration: {ov!r}")
+
+
+def cmd_silence_probe(args: argparse.Namespace) -> int:
+    """List silence / speech-onset candidates for cut planning (TECHNIQUES cut craft)."""
+    _which_ffmpeg()
+    src = Path(args.src)
+    if not src.is_file():
+        raise SystemExit(f"missing source: {src}")
+    noise = args.noise
+    min_d = args.min_duration
+    proc = _run(
+        [
+            "ffmpeg",
+            "-hide_banner",
+            "-i",
+            str(src),
+            "-af",
+            f"silencedetect=noise={noise}:d={min_d}",
+            "-f",
+            "null",
+            "-",
+        ],
+        check=False,
+    )
+    err = proc.stderr or ""
+    starts: list[float] = []
+    ends: list[float] = []
+    for line in err.splitlines():
+        if "silence_start:" in line:
+            try:
+                starts.append(float(line.rsplit("silence_start:", 1)[1].strip().split()[0]))
+            except (ValueError, IndexError):
+                pass
+        if "silence_end:" in line:
+            try:
+                # silence_end: 12.3 | silence_duration: 0.5
+                part = line.rsplit("silence_end:", 1)[1].strip().split("|")[0].strip()
+                ends.append(float(part.split()[0]))
+            except (ValueError, IndexError):
+                pass
+
+    rows = []
+    for i, st in enumerate(starts):
+        en = ends[i] if i < len(ends) else None
+        # Cut just before the next onset (silence_end) leaves breathing room
+        rows.append({"silence_start": round(st, 3), "silence_end": round(en, 3) if en is not None else None})
+
+    payload = {
+        "src": str(src.as_posix()),
+        "noise": noise,
+        "min_duration": min_d,
+        "silences": rows,
+        "hint": (
+            "Prefer silences >=0.4s as cut targets. "
+            "Snap to word boundaries when a transcript exists. "
+            "Pad edges 30-200ms."
+        ),
+    }
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print(f"wrote {out} ({len(rows)} silences)")
+    else:
+        print(json.dumps(payload, indent=2, ensure_ascii=False))
+    return 0
+
+
+def cmd_source_sheet(args: argparse.Namespace) -> int:
+    """Tile contact sheet for a source (map internal cuts / clean windows)."""
+    _which_ffmpeg()
+    src, out = Path(args.src), Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fps = args.fps
+    cols, rows = args.cols, args.rows
+    scale = args.scale
+    vf = f"fps={fps},scale={scale}:-1,tile={cols}x{rows}"
+    _run(
+        [
+            "ffmpeg",
+            "-y",
+            "-v",
+            "error",
+            "-i",
+            str(src),
+            "-vf",
+            vf,
+            "-frames:v",
+            "1",
+            str(out),
+        ]
+    )
+    print(f"wrote {out} (fps={fps} tile={cols}x{rows})")
+    return 0
 
 
 def cmd_inventory(args: argparse.Namespace) -> int:
@@ -1355,6 +1454,22 @@ def build_parser() -> argparse.ArgumentParser:
     inv.add_argument("--project", required=True)
     inv.add_argument("--dir", help="source folder (default: <project>/raw)")
     inv.set_defaults(func=cmd_inventory)
+
+    sp = sub.add_parser("silence-probe", help="List silence windows for cut candidates")
+    sp.add_argument("--src", required=True)
+    sp.add_argument("--noise", default="-30dB", help="silencedetect noise threshold")
+    sp.add_argument("--min-duration", type=float, default=0.4, dest="min_duration")
+    sp.add_argument("--out", help="write JSON (default: print)")
+    sp.set_defaults(func=cmd_silence_probe)
+
+    ss = sub.add_parser("source-sheet", help="Tile contact sheet of a source clip")
+    ss.add_argument("--src", required=True)
+    ss.add_argument("--out", required=True)
+    ss.add_argument("--fps", type=float, default=2.0, help="sample rate into the tile")
+    ss.add_argument("--cols", type=int, default=8)
+    ss.add_argument("--rows", type=int, default=7)
+    ss.add_argument("--scale", type=int, default=240, help="cell width")
+    ss.set_defaults(func=cmd_source_sheet)
 
     r = sub.add_parser("render-edl", help="Render artifacts/edl.json → edit/final.mp4")
     r.add_argument("--project", required=True)

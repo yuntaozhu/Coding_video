@@ -58,6 +58,9 @@ Method from [davidcervinka/vibe-editing](https://github.com/davidcervinka/vibe-e
 | EDL overlays + captions-last | `vibe_edit composite` / `burn-captions`; render-edl order | Landed |
 | Inventory + read-model wiring | `vibe_edit inventory`; video-use-bridge pack/timeline paths | Landed |
 | Tone + overlay motion tokens | `launch-video-archetypes.md`; `animation-slot-brief.md` tokens | Landed |
+| Cut helpers (Could) | `silence-probe`, `source-sheet`; examples/vibe-edl full loop | Landed |
+
+**vibe-editing adaptation track:** Must / Should / high-value Could closed on this fork. Remaining Could (Runway wrapper, `vo_timeline.json`) stay opt-in / deferred.
 
 Synced from upstream **v0.32.0** (2026-12-11): `release_short.py`, cut-down burned subtitles,
 Ideogram 4.6 + `--edit`, fireside/drawing_room lecture sets, Modal `requires_proxy_auth`,

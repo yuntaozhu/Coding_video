@@ -30,7 +30,8 @@ Battle scars adapted from [davidcervinka/vibe-editing](https://github.com/davidc
 
 - Start with `uv run tools/vibe_edit.py inventory --project …` (durations + a few sample JPGs).
 - Talking-head: sibling `pack_transcripts.py` → `takes_packed.md`; use `timeline_view.py` only at decision points (`video-use-bridge`).
-- Contact sheet for fast-intercut sources: `ffmpeg -vf "fps=2,scale=240:-1,tile=8x7"` (see ffmpeg skill).
+- Contact sheet for fast-intercut sources: `uv run tools/vibe_edit.py source-sheet --src … --out …sheet.png` (or ffmpeg `fps=2,tile=8x7`).
+- Silence cut candidates: `uv run tools/vibe_edit.py silence-probe --src … [--out artifacts/silences.json]`.
 
 ## Process
 

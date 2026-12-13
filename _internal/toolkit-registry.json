@@ -1109,11 +1109,11 @@
     },
     "vibe_edit": {
       "path": "tools/vibe_edit.py",
-      "description": "Footage-first reel helpers (vibe-editing method): normalize beats, quad split, concat, end card, music/VO mux, self-eval, render EDL",
-      "usage": "uv run tools/vibe_edit.py extract|quad|concat|endcard|mux|self-eval|render-edl --help",
+      "description": "Footage-first reel helpers: inventory, silence-probe, source-sheet, extract (grade/HDR), quad, concat, endcard, composite, mux, burn-captions, self-eval, render-edl",
+      "usage": "uv run tools/vibe_edit.py inventory|silence-probe|source-sheet|extract|render-edl|composite|burn-captions|self-eval --help",
       "status": "beta",
       "category": "video",
-      "requires": "ffmpeg on PATH; Pillow for endcard",
+      "requires": "ffmpeg on PATH; Pillow for endcard and PIL captions",
       "created": "2026-12-13",
       "updated": "2026-12-13"
     },
