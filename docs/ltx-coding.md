@@ -106,6 +106,22 @@ Redeploy for worker hooks: `modal deploy docker/modal-ltx2/app.py`（native reta
 uv run tools/ltx_runapi.py t2v --prompt "Slow push-in over mist" --output out/clip.mp4 --dry-run
 uv run tools/ltx_runapi.py a2v --prompt "Hands follow the rhythm" \
   --audio-url https://example.com/bed.mp3 --output out/a2v.mp4
+
+# Storyboard mode a2v + provider runapi (see examples/ltx-storyboard/a2v.example.json)
+uv run tools/ltx_storyboard.py validate examples/ltx-storyboard/a2v.example.json
+uv run tools/ltx_job.py run examples/ltx-storyboard/a2v.example.json --out-dir out/a2v --dry-run
+```
+
+## Layout boxes handoff (geometry)
+
+`tools/layout_boxes_export.py` writes `artifacts/layout_boxes.json` for `geometry_probe`.
+Remotion DirectProbe / Manim live exporters can dump into the same shape; until then use stubs
+or measured JSON.
+
+```bash
+uv run tools/layout_boxes_export.py stub --project projects/<name>
+uv run tools/layout_boxes_export.py from-json --project projects/<name> --input measured.json --probe
+uv run tools/layout_boxes_export.py manim-note
 ```
 
 

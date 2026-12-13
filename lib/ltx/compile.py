@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from .prompt_rules import compile_i2v_motion
+from .prompt_rules import compile_a2v_motion, compile_i2v_motion
 
 
 def compile_t2v_prose(brief: dict[str, Any] | None = None, **kwargs: str) -> str:
@@ -79,7 +79,11 @@ def compile_shot_prompt(shot: dict[str, Any]) -> str:
     if shot.get("prompt_en"):
         return str(shot["prompt_en"]).strip()
 
-    mode = shot.get("mode") or ("i2v" if shot.get("input") or shot.get("still") else "t2v")
+    mode = shot.get("mode") or (
+        "a2v"
+        if shot.get("audio_url") or shot.get("source_audio_url")
+        else ("i2v" if shot.get("input") or shot.get("still") else "t2v")
+    )
     brief = shot.get("brief") or {}
 
     if mode == "i2v":
@@ -88,6 +92,13 @@ def compile_shot_prompt(shot: dict[str, Any]) -> str:
             camera=str(brief.get("camera") or shot.get("camera") or "gentle camera move"),
             audio=str(brief.get("audio") or shot.get("audio") or ""),
             style_suffix="",  # never paste long look-sheets into I2V
+        )
+
+    if mode == "a2v":
+        return compile_a2v_motion(
+            action=str(brief.get("action") or shot.get("action") or "body moves with the rhythm"),
+            camera=str(brief.get("camera") or shot.get("camera") or "steady frame, subtle drift"),
+            audio_cue=str(brief.get("audio") or shot.get("audio_cue") or "follows the source audio beat"),
         )
 
     if mode == "multishot" and brief.get("cuts"):

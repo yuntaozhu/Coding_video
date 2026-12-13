@@ -1,0 +1,31 @@
+{
+  "version": "1.0",
+  "title": "A2V sample (RunAPI opt-in)",
+  "stage": "draft",
+  "provider": "runapi",
+  "design_system": {
+    "ltx_role": "audio-driven motion only; no on-screen text; no precise lip-sync ads",
+    "compose_role": "Remotion / FFmpeg for titles and captions"
+  },
+  "shots": [
+    {
+      "id": "s01_a2v_hands",
+      "mode": "a2v",
+      "provider": "runapi",
+      "runapi_tier": "fast",
+      "audio_url": "https://example.com/replace-with-real-bed.mp3",
+      "brief": {
+        "action": "two hands tap the desk in time with the beat",
+        "camera": "steady medium shot with a soft drift",
+        "audio": "follows the drum pulse of the source bed"
+      },
+      "width": 768,
+      "height": 448,
+      "num_frames": 241,
+      "fps": 24,
+      "duration_seconds": 10,
+      "output_resolution": "1080p",
+      "output": "s01_a2v_hands.mp4"
+    }
+  ]
+}

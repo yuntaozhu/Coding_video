@@ -52,7 +52,7 @@ def lint_prompt(
     duration_sec: float | None = None,
     max_words: int = 220,
 ) -> list[LintHit]:
-    """Lint a prompt. mode: t2v | i2v | multishot."""
+    """Lint a prompt. mode: t2v | i2v | a2v | multishot."""
     hits: list[LintHit] = []
     text = (prompt or "").strip()
     if not text:
@@ -99,15 +99,15 @@ def lint_prompt(
                 )
             )
 
-    if mode == "i2v":
-        # I2V should describe motion/camera/sound, not re-paint the still.
+    if mode in ("i2v", "a2v"):
+        # I2V/A2V should describe motion/camera/sound, not re-paint the still.
         static_hits = len(_STATIC_APPEARANCE.findall(text))
         if static_hits >= 3 and len(verbs) < 2:
             hits.append(
                 LintHit(
                     "warn",
                     "i2v_static",
-                    "I2V prompt re-describes appearance; prefer what moves, camera, and sound",
+                    "I2V/A2V prompt re-describes appearance; prefer what moves, camera, and sound",
                 )
             )
         if not re.search(r"\b(camera|dolly|pan|push|pull|orbit|track|zoom|tilt|handheld)\b", text, re.I):
@@ -116,9 +116,19 @@ def lint_prompt(
                     LintHit(
                         "warn",
                         "i2v_motion",
-                        "no camera or motion verbs — I2V needs incremental motion language",
+                        "no camera or motion verbs; I2V/A2V needs incremental motion language",
                     )
                 )
+
+    if mode == "a2v":
+        if not re.search(r"\b(rhythm|beat|tempo|pulse|audio|music|song|drum|follow)\b", text, re.I):
+            hits.append(
+                LintHit(
+                    "warn",
+                    "a2v_audio",
+                    "A2V prose should say how motion follows the source audio (rhythm/beat)",
+                )
+            )
 
     if mode == "multishot":
         if not re.search(r"\b(hard cut|match cut|dissolve|fade|jump cut)\b", text, re.I):

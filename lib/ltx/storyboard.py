@@ -64,15 +64,35 @@ def validate_storyboard(data: dict[str, Any]) -> list[LintHit]:
             ids.add(sid)
 
         mode = shot.get("mode", "t2v")
-        if mode not in ("t2v", "i2v", "multishot"):
-            hits.append(LintHit("error", str(prefix), f"mode must be t2v|i2v|multishot, got {mode!r}"))
+        if mode not in ("t2v", "i2v", "a2v", "multishot"):
+            hits.append(
+                LintHit("error", str(prefix), f"mode must be t2v|i2v|a2v|multishot, got {mode!r}")
+            )
 
         stage = shot.get("stage") or data.get("stage") or "draft"
         if stage not in ("draft", "final"):
             hits.append(LintHit("error", str(prefix), f"stage must be draft|final, got {stage!r}"))
 
-        if mode == "i2v" and not shot.get("input"):
-            hits.append(LintHit("error", str(prefix), "i2v shot needs input still path"))
+        if mode == "i2v" and not (shot.get("input") or shot.get("image_url") or shot.get("source_image_url")):
+            hits.append(LintHit("error", str(prefix), "i2v shot needs input still path or image_url"))
+
+        if mode == "a2v" and not (shot.get("audio_url") or shot.get("source_audio_url") or shot.get("audio")):
+            hits.append(LintHit("error", str(prefix), "a2v shot needs audio_url (HTTPS for RunAPI)"))
+
+        provider = str(shot.get("provider") or data.get("provider") or "modal").lower()
+        if mode == "a2v" and provider not in ("runapi", "hosted"):
+            hits.append(
+                LintHit(
+                    "warn",
+                    str(prefix),
+                    "a2v is hosted-only today; set provider=runapi (tools/ltx_runapi.py)",
+                )
+            )
+        if provider in ("runapi", "hosted"):
+            from .runapi_limits import check_runapi_shot
+
+            for msg in check_runapi_shot(shot):
+                hits.append(LintHit("error", str(prefix), msg))
 
         try:
             w, h, n, fps = int(shot["width"]), int(shot["height"]), int(shot["num_frames"]), int(shot.get("fps", 24))
@@ -89,7 +109,8 @@ def validate_storyboard(data: dict[str, Any]) -> list[LintHit]:
         except ValueError as exc:
             hits.append(LintHit("error", f"{prefix}.prompt", str(exc)))
             continue
-        for lh in lint_prompt(prompt, mode=mode if mode != "multishot" else "multishot", duration_sec=dur):
+        lint_mode = "multishot" if mode == "multishot" else mode
+        for lh in lint_prompt(prompt, mode=lint_mode, duration_sec=dur):
             hits.append(LintHit(lh.level, f"{prefix}.prompt/{lh.rule}", lh.message))
 
         # Optional time windows (Prompt Relay design reference)

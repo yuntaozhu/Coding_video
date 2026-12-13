@@ -170,3 +170,18 @@ def compile_i2v_motion(
     if style_suffix.strip():
         prose = f"{prose} {style_suffix.strip()}"
     return prose
+
+
+def compile_a2v_motion(
+    *,
+    action: str,
+    camera: str = "steady frame, subtle drift",
+    audio_cue: str = "moves with the source audio",
+) -> str:
+    """Compile A2V prose: motion that follows the bed; never ask for readable text."""
+    parts = [
+        action.strip().rstrip("."),
+        camera.strip().rstrip("."),
+        audio_cue.strip().rstrip("."),
+    ]
+    return ". ".join(p for p in parts if p) + "."

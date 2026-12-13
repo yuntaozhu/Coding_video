@@ -99,7 +99,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         fps = int(shot.get("fps", 24))
         n = int(shot["num_frames"])
         dur = n / max(fps, 1)
-        lint_mode = "multishot" if mode == "multishot" else ("i2v" if mode == "i2v" else "t2v")
+        lint_mode = "multishot" if mode == "multishot" else str(mode if mode in ("t2v", "i2v", "a2v") else "t2v")
         phits = lint_prompt(prompt, mode=lint_mode, duration_sec=dur)
         for h in phits:
             print(f"  lint {h.level} {h.rule}: {h.message}")
@@ -138,40 +138,101 @@ def cmd_run(args: argparse.Namespace) -> int:
                     return 1
                 continue
         elif args.dry_run:
-            print(f"dry-run would render {sid} stage={shot_stage} quality={quality}")
+            provider = str(shot.get("provider") or data.get("provider") or "modal").lower()
+            print(
+                f"dry-run would render {sid} stage={shot_stage} quality={quality} "
+                f"provider={provider} mode={mode}"
+            )
             st.update({
                 "status": "dry_run",
                 "prompt": prompt,
                 "output": str(out),
                 "stage": shot_stage,
                 "quality": quality,
+                "provider": provider,
                 "at": _now(),
             })
             _save_state(state_path, state)
             continue
         else:
-            cmd = [
-                "uv", "run", "tools/ltx2.py",
-                "--prompt", prompt,
-                "--width", str(shot["width"]),
-                "--height", str(shot["height"]),
-                "--num-frames", str(n),
-                "--fps", str(fps),
-                "--quality", quality,
-                "--output", str(out),
-                "--no-open",
-                "--lint",
-                "--cache",
-            ]
-            if args.allow_lint_errors:
-                cmd.append("--allow-lint-errors")
-            if shot.get("seed") is not None:
-                cmd += ["--seed", str(shot["seed"])]
-            if mode == "i2v" or shot.get("input"):
-                inp = shot.get("input") or shot.get("still")
-                cmd += ["--input", str(inp), "--i2v-mode"]
-            if shot.get("negative_prompt"):
-                cmd += ["--negative-prompt", shot["negative_prompt"]]
+            provider = str(shot.get("provider") or data.get("provider") or "modal").lower()
+            use_runapi = provider in ("runapi", "hosted") or mode == "a2v"
+            if use_runapi:
+                from lib.ltx.runapi_limits import nearest_duration
+
+                op = {"t2v": "t2v", "i2v": "i2v", "a2v": "a2v"}.get(mode, "t2v")
+                tier = str(shot.get("runapi_tier") or shot.get("tier") or "fast")
+                dur_s = nearest_duration(
+                    float(shot.get("duration_seconds") or dur),
+                    operation={
+                        "t2v": "text_to_video",
+                        "i2v": "image_to_video",
+                        "a2v": "audio_to_video",
+                    }.get(mode, "text_to_video"),
+                    tier=tier if mode != "a2v" else "fast",
+                )
+                cmd = [
+                    "uv", "run", "tools/ltx_runapi.py", op,
+                    "--prompt", prompt,
+                    "--output", str(out),
+                    "--tier", "fast" if mode == "a2v" else tier,
+                    "--duration", str(dur_s),
+                    "--fps", str(fps if fps in (24, 25, 48, 50) else 24),
+                    "--resolution", str(shot.get("output_resolution") or shot.get("resolution") or "1080p"),
+                    "--task-json", str(out.with_suffix(out.suffix + ".task.json")),
+                ]
+                if shot.get("seed") is not None:
+                    cmd += ["--seed", str(shot["seed"])]
+                if mode == "i2v":
+                    img = shot.get("image_url") or shot.get("source_image_url")
+                    if not img:
+                        st.update({"status": "render_failed", "prompt": prompt,
+                                   "error": "runapi i2v needs image_url", "at": _now()})
+                        _save_state(state_path, state)
+                        print(f"FAIL {sid}: runapi i2v needs image_url", file=sys.stderr)
+                        if args.fail_fast:
+                            return 1
+                        continue
+                    cmd += ["--image-url", str(img)]
+                if mode == "a2v":
+                    aud = shot.get("audio_url") or shot.get("source_audio_url")
+                    if not aud:
+                        st.update({"status": "render_failed", "prompt": prompt,
+                                   "error": "a2v needs audio_url", "at": _now()})
+                        _save_state(state_path, state)
+                        print(f"FAIL {sid}: a2v needs audio_url", file=sys.stderr)
+                        if args.fail_fast:
+                            return 1
+                        continue
+                    cmd += ["--audio-url", str(aud)]
+                    img = shot.get("image_url") or shot.get("source_image_url")
+                    if img:
+                        cmd += ["--image-url", str(img)]
+                if args.force:
+                    cmd.append("--force-new")
+            else:
+                cmd = [
+                    "uv", "run", "tools/ltx2.py",
+                    "--prompt", prompt,
+                    "--width", str(shot["width"]),
+                    "--height", str(shot["height"]),
+                    "--num-frames", str(n),
+                    "--fps", str(fps),
+                    "--quality", quality,
+                    "--output", str(out),
+                    "--no-open",
+                    "--lint",
+                    "--cache",
+                ]
+                if args.allow_lint_errors:
+                    cmd.append("--allow-lint-errors")
+                if shot.get("seed") is not None:
+                    cmd += ["--seed", str(shot["seed"])]
+                if mode == "i2v" or shot.get("input"):
+                    inp = shot.get("input") or shot.get("still")
+                    cmd += ["--input", str(inp), "--i2v-mode"]
+                if shot.get("negative_prompt"):
+                    cmd += ["--negative-prompt", shot["negative_prompt"]]
             # Mark submitted before spend so a crash mid-call does not silently rebill.
             attempts = int(st.get("render_attempts") or 0) + 1
             st.update({
@@ -180,11 +241,12 @@ def cmd_run(args: argparse.Namespace) -> int:
                 "output": str(out),
                 "stage": shot_stage,
                 "quality": quality,
+                "provider": "runapi" if use_runapi else "modal",
                 "render_attempts": attempts,
                 "at": _now(),
             })
             _save_state(state_path, state)
-            print(f"==> render {sid} (attempt {attempts})")
+            print(f"==> render {sid} (attempt {attempts}, provider={st['provider']})")
             r = subprocess.run(cmd, cwd=ROOT)
             if r.returncode:
                 st.update({"status": "render_failed", "prompt": prompt, "at": _now()})
