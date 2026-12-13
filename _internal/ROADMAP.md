@@ -36,6 +36,24 @@ anything2explainer (per-shot contracts) — methods only; trees stay outside the
 
 Still open (not this tranche): music snap-to-beat, translate finished film, chaptered long-form template, richer Remotion DirectProbe / Manim bbox exporters beyond `layout_boxes.json`.
 
+### 2026-12 vibe-editing → Lane 3 (landed)
+
+Method from [davidcervinka/vibe-editing](https://github.com/davidcervinka/vibe-editing) (MIT); tree stays outside the monorepo.
+
+| Piece | Where | State |
+|-------|-------|-------|
+| Cross-platform FFmpeg helpers | `tools/vibe_edit.py` (extract/quad/concat/endcard/mux/self-eval/render-edl) | Landed |
+| EDL schema | `schemas/artifacts/edl.schema.json` | Landed |
+| Docs + bridge | `docs/vibe-editing.md`, `.cursor/skills/vibe-editing-bridge` | Landed |
+| Pipeline def | `pipeline_defs/footage-reel.yaml` + catalog / front-door skills | Landed |
+| Gotchas + archetypes + QC bridge | `docs/editing-gotchas.md`, `docs/launch-video-archetypes.md`, `docs/qc.md` Lane 3 section | Landed |
+| Sample EDL | `examples/vibe-edl/edl.example.json` | Landed |
+| MOTION laws + UI-spec | `motion-craft.md` overlay section, `docs/ui-spec-from-code.md` | Landed |
+| Generative b-roll recipe | `docs/broll-generative.md` (toolkit first; Higgsfield/Runway opt-in) | Landed |
+| Parallel animation brief | `vibe-editing-bridge/animation-slot-brief.md` | Landed |
+| Hosted music note | `docs/music-and-sound.md` (ElevenLabs Music only if user asks) | Landed |
+| Lane 3 smoke + doctor | `examples/vibe-edl/`, doctor `toolkit:vibe_edit` / bridge / `footage-reel` | Landed |
+
 Synced from upstream **v0.32.0** (2026-12-11): `release_short.py`, cut-down burned subtitles,
 Ideogram 4.6 + `--edit`, fireside/drawing_room lecture sets, Modal `requires_proxy_auth`,
 howto credits / heard / watch, `docs/thumbnails.md` / `docs/releasing.md`. Fork Cursor gates and

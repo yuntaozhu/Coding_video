@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "agent-video-toolkit/artifacts/edl",
+  "title": "Edit Decision List",
+  "description": "Footage-first plan (vibe-editing adapted). Confirm before cutting. Render via tools/vibe_edit.py.",
+  "type": "object",
+  "required": ["output", "timeline"],
+  "properties": {
+    "version": { "type": "string" },
+    "note": { "type": "string" },
+    "output": {
+      "type": "object",
+      "required": ["width", "height", "fps"],
+      "properties": {
+        "width": { "type": "integer" },
+        "height": { "type": "integer" },
+        "fps": { "type": "integer" }
+      }
+    },
+    "sources": {
+      "type": "object",
+      "additionalProperties": { "type": "string" }
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["beat", "type"],
+        "properties": {
+          "beat": { "type": "string" },
+          "type": {
+            "type": "string",
+            "enum": ["clip", "quad", "endcard", "still"]
+          },
+          "duration": { "type": "number" },
+          "source": { "type": "string" },
+          "start": { "type": "number" },
+          "end": { "type": "number" },
+          "reason": { "type": "string" },
+          "cells": {
+            "type": "array",
+            "description": "For type=quad: [[sourceId, startSec], ...] length 4 TL TR BL BR",
+            "items": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "line1": { "type": "string" },
+          "line2": { "type": "string" },
+          "mascot": { "type": "string" },
+          "background": { "type": "string" },
+          "exit": { "type": "string" }
+        }
+      }
+    },
+    "audio": {
+      "type": "object",
+      "properties": {
+        "music": { "type": "string" },
+        "voiceover": { "type": "string" },
+        "loudnorm": { "type": "string" }
+      }
+    },
+    "captions": {
+      "type": "object",
+      "properties": {
+        "from": { "type": "string" },
+        "style": { "type": "string" },
+        "chunk_words": { "type": "integer" }
+      }
+    }
+  }
+}

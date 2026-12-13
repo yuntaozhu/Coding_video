@@ -26,6 +26,7 @@ Install the actual skills/apps into `.agents/skills/` (gitignored) or a sibling 
 | 2 | OpenMotion sibling | `G:\AICodingVideo\openmotion` (`npm ci` done; local API needs Docker Postgres/Redis; prefer Cloud) |
 | 2 | CartCut | MCP `@cartesiancs/cartcut-mcp` + desktop app (skills CLI YAML broken upstream) |
 | 3 | video-use | Sibling + `uv sync`; junction `.agents/skills/video-use`; needs `ELEVENLABS_API_KEY` in sibling `.env` |
+| 3 | vibe-editing method | In-tree: `tools/vibe_edit.py`, `vibe-editing-bridge`, `pipeline_defs/footage-reel.yaml`, `examples/vibe-edl/` (no clone required) |
 | 3 | OpenKatana | Sibling + Python 3.12 venv; `doctor` ready; skill `.agents/skills/openkatana-video`; MCP `openkatana` wired |
 | 4 | pireel-agent | `.agents/skills/pireel` |
 | 4 | OpenChatCut (AGPL sibling) | `G:\AICodingVideo\OpenChatCut`; MCP `openchatcut` → `http://localhost:5199/api/external-mcp/mcp` when app is up; bridge `openchatcut-bridge` |
@@ -49,6 +50,7 @@ uv run tools/cursor_ecosystem_doctor.py
 | HyperFrames CLI | `npx hyperframes --version` | `0.10.4`+ |
 | CartCut MCP package | `npx -y @cartesiancs/cartcut-mcp --help` | prints stdio usage (app must be open to use) |
 | video-use | fill `ELEVENLABS_API_KEY` in sibling `.env` when editing | optional until first cut |
+| vibe_edit | `uv run tools/vibe_edit.py --help` | subcommands listed |
 | FFmpeg | `ffmpeg -version` | on PATH |
 
 ## Suggested installs (if missing)

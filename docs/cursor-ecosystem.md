@@ -90,6 +90,7 @@ may keep `MOTION.md` beside `PLAN.md`; OpenMotion and agents share that file.
 | Project | Licence | Use when | Bridge |
 |---------|---------|----------|--------|
 | [video-use](https://github.com/browser-use/video-use) | MIT | Filler cuts, grade, burn captions from transcript | `video-use-bridge` |
+| [vibe-editing](https://github.com/davidcervinka/vibe-editing) | MIT | Product/UI/multi-cam reel: confirm EDL → normalize → concat → self-eval (method ported; do not vendor) | `vibe-editing-bridge` + `tools/vibe_edit.py` · `docs/vibe-editing.md` |
 | [OpenKatana](https://github.com/rk0neki/OpenKatana) | Apache-2.0 | Code timeline, music sync, reference cadence | `openkatana-bridge` |
 
 ## Lane 4: Timeline MCP (sibling only if AGPL)
@@ -113,6 +114,12 @@ may keep `MOTION.md` beside `PLAN.md`; OpenMotion and agents share that file.
 | YouTube whiteboard route | `whiteboard-bridge` + `templates/whiteboard-explainer` |
 | Remotion + coding agents | `remotion-bridge` + `remotion-iteration-protocol.md` + `visual_mode` ([case](reference-cases/remotion-agent-medium.md)) |
 | video-use reading model | Word-level transcript + sparse filmstrips, not every frame |
+| vibe-editing method | Confirm EDL before cut; identical beat specs; captions last; self-eval frames + waveform (`docs/vibe-editing.md`) |
+| Launch / reel archetypes A–E | `docs/launch-video-archetypes.md` (aspect × duration before EDL) |
+| Editing gotchas | `docs/editing-gotchas.md` (concat / duck / captions-last) |
+| UI-spec from product code | `docs/ui-spec-from-code.md` |
+| Generative b-roll (opt-in) | `docs/broll-generative.md` (LTX/Ideogram first) |
+| Parallel overlay Tasks | `vibe-editing-bridge/animation-slot-brief.md` |
 | reelbench / Superpowers review | Render → critique → fix → re-render before ship (`prior_render.sha256` must change for `fixed`) |
 
 Do not set `phase: complete` until `uv run tools/pipeline_gate.py --project projects/<name> --stage complete` passes.

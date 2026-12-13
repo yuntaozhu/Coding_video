@@ -1,0 +1,35 @@
+# Footage-first short reel (vibe-editing method → FFmpeg)
+name: footage-reel
+render_runtime: ffmpeg
+delivery_promise: motion_led
+style_playbook: clean-professional
+category: footage_edit
+stability: beta
+default_playbook: clean-professional
+default_promise: motion_led
+default_runtime: ffmpeg
+human_approval_default: true
+
+stages:
+  - id: inventory
+    produces: [raw, artifacts/inventory.md]
+    approval: false
+  - id: edl
+    skill: .cursor/skills/vibe-editing-bridge/SKILL.md
+    produces: [artifacts/edl.json]
+    approval: true
+  - id: compose
+    skill: .cursor/skills/vibe-editing-bridge/SKILL.md
+    produces: [edit, artifacts/scene_plan.json, artifacts/vibe_self_eval.json]
+    approval: true
+    success: pipeline_gate_compose
+  - id: audio
+    produces: [edit/final.mp4, public/audio]
+    approval: false
+  - id: captions
+    produces: [edit]
+    approval: false
+  - id: qc
+    skill: .cursor/skills/openmontage-patterns/directors/qc-director.md
+    produces: [out]
+    success: pipeline_gate_complete

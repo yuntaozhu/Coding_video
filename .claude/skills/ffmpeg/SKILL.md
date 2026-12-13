@@ -419,6 +419,14 @@ ffmpeg -v error -i input.mp4 -f null - 2>&1 | head -20
 
 ---
 
+## Footage editing gotchas
+
+Normalize-then-concat, SAR, sidechain duck, captions-last, and self-eval traps for Lane 3 reels:
+
+- `docs/editing-gotchas.md`
+- Cross-platform helpers: `uv run tools/vibe_edit.py --help`
+- Method: `docs/vibe-editing.md`
+
 ## Feedback & Contributions
 
 If this skill is missing information or could be improved:

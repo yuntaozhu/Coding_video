@@ -29,8 +29,20 @@ cd ../video-use && uv sync
 1. Drop raw takes in a footage folder (or `projects/<name>/raw/`).
 2. Read `.agents/skills/video-use/SKILL.md` and run helpers under `helpers/`.
 3. Expect outputs under `<videos_dir>/edit/` (e.g. `final.mp4`).
-4. Copy master into `projects/<name>/out/` when this toolkit owns publish.
-5. `uv run tools/qc.py --render projects/<name>/out/final.mp4 --fix`.
+4. Self-eval the **composited** master (cut frames + waveform), not only the sources. Cap ~3 fix passes:
+
+```bash
+uv run tools/vibe_edit.py self-eval --video <edit>/final.mp4 --project projects/<name>
+```
+
+5. Copy master into `projects/<name>/out/` when this toolkit owns publish.
+6. `uv run tools/qc.py --render projects/<name>/out/final.mp4 --fix` (see `docs/qc.md` § Footage edit self-eval).
+
+## Related (same lane)
+
+- Product / UI / multi-cam **reel** (not interview filler): `vibe-editing-bridge` + `docs/vibe-editing.md` + `tools/vibe_edit.py`.
+- Parallel overlay slots (HyperFrames / Remotion / PIL / Manim): copy `.cursor/skills/vibe-editing-bridge/animation-slot-brief.md` into each Cursor Task; spawn N at once.
+- Beat-matched code timeline: `openkatana-bridge`.
 
 ## Do not
 

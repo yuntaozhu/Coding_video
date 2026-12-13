@@ -1107,6 +1107,16 @@
       "created": "2026-12-12",
       "updated": "2026-12-12"
     },
+    "vibe_edit": {
+      "path": "tools/vibe_edit.py",
+      "description": "Footage-first reel helpers (vibe-editing method): normalize beats, quad split, concat, end card, music/VO mux, self-eval, render EDL",
+      "usage": "uv run tools/vibe_edit.py extract|quad|concat|endcard|mux|self-eval|render-edl --help",
+      "status": "beta",
+      "category": "video",
+      "requires": "ffmpeg on PATH; Pillow for endcard",
+      "created": "2026-12-13",
+      "updated": "2026-12-13"
+    },
     "asset_manifest_check": {
       "path": "tools/asset_manifest_check.py",
       "description": "Validate asset provenance and approval declarations, local file status, and report unverified license claims from artifacts/asset_manifest.json",

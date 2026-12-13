@@ -226,7 +226,7 @@ Read these from `.claude/skills/` (not copied into `.cursor/`):
 |------|------|----------------|
 | **1 Generate** | No footage; brief to Remotion/Blender/job | `remotion-bridge`, templates, `video_job.py` |
 | **2 Studio + templates** | Template remake, CapCut-like polish | `openmotion-bridge`; `hyperframes-bridge`; `cartcut-bridge` |
-| **3 Edit raw footage** | Talking-head / interview takes | `video-use-bridge`; `openkatana-bridge` |
+| **3 Edit raw footage** | Talking-head / interview / product reel | `video-use-bridge`; `vibe-editing-bridge`; `openkatana-bridge` |
 | **4 Timeline MCP** | Multitrack human+agent co-edit | `pireel-bridge` (sibling if AGPL) |
 
 Ask once if Studio refine is wanted when the brief is a brand remake or marketing cut.
@@ -640,6 +640,7 @@ Remotion templates, `video_job.py`, brands, voice/image/music tools, Playwright,
 | 2 Studio | HTML title / layout motion | HyperFrames | `hyperframes-bridge` |
 | 2 Studio | Layer editor + live MCP | CartCut | `cartcut-bridge` |
 | 3 Edit footage | Talking-head filler cuts | video-use | `video-use-bridge` |
+| 3 Edit footage | Product/UI reel (EDL + self-eval) | vibe-editing method | `vibe-editing-bridge` |
 | 3 Edit footage | Code timeline / reference cadence | OpenKatana | `openkatana-bridge` |
 | 4 Timeline MCP | Canvas + PR/Resolve export | pireel-agent | `pireel-bridge` (AGPL sibling) |
 | 1 Generate | Stock + Remotion review loop | remotion-superpowers | `superpowers-bridge` (keep toolkit TTS) |

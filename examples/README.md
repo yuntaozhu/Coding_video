@@ -6,7 +6,8 @@ Curated showcase projects demonstrating toolkit capabilities.
 
 | Example | Stack | Contributor | Description | Complexity |
 |---------|-------|-------------|-------------|------------|
-| cursor-lane-smoke | Checklist (all four Cursor lanes) | | Machine smoke for OpenMotion / video-use / OpenKatana / Pireel / OpenChatCut. No film; run `cursor_ecosystem_doctor.py` then follow the README. | Beginner |
+| cursor-lane-smoke | Checklist (all four Cursor lanes) | | Machine smoke for OpenMotion / video-use / vibe-edit / OpenKatana / Pireel / OpenChatCut. No film; run `cursor_ecosystem_doctor.py` then follow the README. | Beginner |
+| vibe-edl | FFmpeg EDL (`vibe_edit.py`) | | Sample `edl.example.json` + scaffold/cut commands for Lane 3 footage-reel. | Beginner |
 | dramatron-smoke | Dramatron scaffold (no LLM) | | Hierarchy seed → PLAN, Fountain, shot stubs, MOTION, scene_plan (`--def story-film`). Run `dramatron_scaffold.py` per README. | Beginner |
 | hello-world | Remotion sprint-review | | Minimal 25s video, zero config, renders in 2 minutes | Beginner |
 | quick-spot | moviepy + PIL | | 15s ad-style spot with audio-anchored timeline. Runs with zero external assets. | Beginner |

@@ -36,7 +36,7 @@ Read these from `.claude/skills/` (not copied into `.cursor/`):
 |------|------|----------------|
 | **1 Generate** | No footage; brief → Remotion/Blender/job | `remotion-bridge`, templates, `video_job.py` |
 | **2 Studio + templates** | Template remake, CapCut-like hand polish | `openmotion-bridge` (optional); `hyperframes-bridge`; `cartcut-bridge` |
-| **3 Edit raw footage** | Talking-head / interview takes on disk | `video-use-bridge`; beat-match → `openkatana-bridge` |
+| **3 Edit raw footage** | Talking-head / interview / product reel takes on disk | `video-use-bridge`; reels → `vibe-editing-bridge`; beat-match → `openkatana-bridge` |
 | **4 Timeline MCP** | Multitrack human+agent co-edit | `pireel-bridge` (sibling if AGPL) |
 
 Ask once if Studio refine is wanted when the brief is a brand remake or marketing cut.
@@ -57,6 +57,7 @@ Say which def you scaffolded. Doctor fails if this table drifts from `pipeline_d
 | `teaching-explainer` | `uv run tools/teaching_scaffold.py from-vo --project projects/<name>` | `teaching-video-bridge` |
 | `kids-cartoon-short` | `uv run tools/cartoon_run.py --project projects/<name>` | `cartoon-story-craft` |
 | `ltx-segment-film` | `uv run tools/ltx_to_scene_plan.py --storyboard <board> --project projects/<name> --force` | `ltx-coding` |
+| `footage-reel` | `uv run tools/init_pipeline.py --project projects/<name> --def footage-reel` | `vibe-editing-bridge` |
 
 Also: Remotion Studio short loop (`remotion-bridge` + `openmontage-patterns/remotion-iteration-protocol.md`); tag `visual_mode`. Gates: `pipeline_gate.py` + render-review. Shared contract I/O: `lib/production/scene_plan_io.py`. Timing: `uv run tools/sync_timing_anchors.py --project … [--beats]`. Layout: `uv run tools/geometry_probe.py --project …`.
 

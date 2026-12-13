@@ -180,6 +180,21 @@ When a scene shows one of these, name it, replace it with something taken from t
 medium, and note the decision in the scene's `designNotes` in `project.json` so later sessions don't reintroduce
 it.
 
+## Overlay / footage craft (vibe-editing laws)
+
+When the picture is an overlay on live footage, or a kinetic slot folded into an FFmpeg EDL, keep these
+alongside the Remotion defaults above. Source: [vibe-editing MOTION.md](https://github.com/davidcervinka/vibe-editing/blob/main/MOTION.md) (MIT).
+
+1. **One idea per beat.** Average scene about 1.5 s; if it says two things, split it.
+2. **Never parallel-reveal** independent elements. One thing, pause, next thing.
+3. **Camera never sleeps.** After settle, a slow push-in on an *inner* wrapper (`scale 1→1.014`, linear) for the hold.
+4. **Payoff-sync to narration.** Start the reveal early so it *lands* on the spoken word (~0.2 s lead on punchlines).
+5. **Hold the hero.** Logo reveal ~1.5–2 s still; CTA / outro 4–6 s.
+6. **Motion bridges hard cuts** (whip / blur trail or shared held background), or kinetic UI cuts feel cheap.
+7. Use **≥3 different eases per scene**; never `linear` except ambient drift. Exit completes ~0.05 s before the window ends.
+
+Faithful product mocks from real source: `docs/ui-spec-from-code.md`. Reel fold-back: `docs/vibe-editing.md`.
+
 ## Reviewing a scene against this
 
 When a scene feels weak in `/scene-review` or `/design`, step through it in Remotion Studio and ask:

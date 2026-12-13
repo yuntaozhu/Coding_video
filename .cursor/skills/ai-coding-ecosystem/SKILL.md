@@ -23,6 +23,7 @@ Remotion templates, `video_job.py`, brands, voice/image/music tools, Playwright,
 | 2 Studio | HTML title / layout motion | heygen-com/hyperframes | `hyperframes-bridge` |
 | 2 Studio | Layer editor + live MCP | cartesiancs/cartcut | `cartcut-bridge` |
 | 3 Edit footage | Talking-head filler cuts | `G:\AICodingVideo\video-use` | `video-use-bridge` |
+| 3 Edit footage | Product/UI reel (EDL → normalize → self-eval) | method from davidcervinka/vibe-editing | `vibe-editing-bridge` + `tools/vibe_edit.py` |
 | 3 Edit footage | Code timeline / reference cadence | `G:\AICodingVideo\OpenKatana` (+ MCP) | `openkatana-bridge` |
 | 4 Timeline MCP | Canvas + PR/Resolve export | pireel/pireel-agent | `pireel-bridge` (hosted) |
 | 4 Timeline MCP | Local-first ChatCut-style | OpenChatCut sibling | `openchatcut-bridge` (AGPL) |

@@ -63,6 +63,11 @@ PIPELINE_ROUTES: dict[str, dict[str, str]] = {
         "bridge": "ltx-coding",
         "lane": "1",
     },
+    "footage-reel": {
+        "next": "uv run tools/init_pipeline.py --project projects/<name> --def footage-reel",
+        "bridge": "vibe-editing-bridge",
+        "lane": "3",
+    },
 }
 
 # Skills that must list every pipeline def name (substring match).

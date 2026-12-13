@@ -55,6 +55,7 @@ written, QC can judge the result, and there's a cost cap. Offer a `job` when one
 | Template remake, CapCut-like Studio polish, Motion.md brand film (OpenMotion class) | OpenMotion Cloud MCP + Studio; MP4 back through `qc.py` | session | `.cursor/skills/openmotion-bridge`, `docs/cursor-ecosystem.md`, `docs/cursor-ecosystem-install.md` | |
 | Layer polish with live undo in a desktop editor | CartCut desktop + `@cartesiancs/cartcut-mcp` | session | `.cursor/skills/cartcut-bridge` | |
 | Raw talking-head / interview takes to clean | video-use (transcript cuts), then toolkit QC/publish | session | `.cursor/skills/video-use-bridge` | |
+| Product / UI / multi-cam folder → short reel (confirm EDL, normalize, self-eval) | `tools/vibe_edit.py` + `footage-reel` def; voice/QC stay in toolkit | session | `.cursor/skills/vibe-editing-bridge`, `docs/vibe-editing.md` | |
 | Beat-matched / reference-cadence code edit of footage | OpenKatana CLI or MCP, then toolkit QC | session | `.cursor/skills/openkatana-bridge` | |
 | Multitrack human+agent timeline (Pireel / OpenChatCut) | Sibling MCP editor; do not vendor AGPL into this repo | session | `.cursor/skills/pireel-bridge` or `.cursor/skills/openchatcut-bridge` | |
 | Check Cursor four-lane siblings / MCP on this machine | `cursor_ecosystem_doctor.py` | tool | `docs/cursor-ecosystem-install.md`, `examples/cursor-lane-smoke` | |

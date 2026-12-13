@@ -12,6 +12,17 @@ still sound like an existing song, so listen before publishing.
 ACE Music's own app and MCP server are not an alternative: on the Free plan its MCP offers only the ACE Music v1
 models (not ACE-Step 1.5), with no downloads and no commercial use (checked 2026-11-26).
 
+### Optional hosted music (only if the user asks)
+
+Default remains ACE-Step via `music_gen.py`. [ElevenLabs Music](https://elevenlabs.io/) (`music_v1`) appears in
+some footage-first workflows (vibe-editing). Use it only when the user wants a hosted bed and has a key:
+
+- Describe instruments, tempo, energy, and structure (intro → build → drop → resolve). Do not name brands or artists to imitate (API rejects those prompts).
+- Tracks often have a minimum length (~42 s); trim after generation. The bed must be **at least as long as the picture**.
+- Mix / duck with toolkit tools (`addmusic.py`, or `vibe_edit mux` for silent picture + bed + optional VO), then always `qc.py --render --fix` to -14 LUFS.
+
+Do not replace ACE-Step as the default stack, and do not vendor a second music client into this repo.
+
 ```bash
 # Background music (on your Modal endpoint: `uv run tools/modal_setup.py music_gen`)
 uv run tools/music_gen.py --prompt "Upbeat tech corporate" --duration 60 --bpm 128 --key "G Major" --output music.mp3

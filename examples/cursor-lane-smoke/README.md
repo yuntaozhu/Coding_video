@@ -31,9 +31,10 @@ Required checks must pass. Optional gaps (ElevenLabs for video-use, CartCut desk
 ## Lane 3: Edit footage
 
 - video-use: set `ELEVENLABS_API_KEY` in `G:\AICodingVideo\video-use\.env`, drop takes in a folder, follow `.agents/skills/video-use/SKILL.md`
+- vibe-editing method (product/UI reel, no sibling required): `uv run tools/vibe_edit.py --help`; sample `examples/vibe-edl/`; bridge `vibe-editing-bridge`; def `footage-reel`
 - OpenKatana: project `G:\AICodingVideo\OpenKatana\projects\cursor-lane-smoke` (create with `project-init` if missing). MCP `openkatana` or CLI `.venv\Scripts\python.exe -m openkatana`
-- Bridges: `video-use-bridge`, `openkatana-bridge`
-- Always end in `qc.py --fix` for toolkit publish
+- Bridges: `video-use-bridge`, `vibe-editing-bridge`, `openkatana-bridge`
+- Always self-eval then `qc.py --fix` for toolkit publish (`docs/qc.md`)
 
 ## Lane 4: Timeline MCP
 

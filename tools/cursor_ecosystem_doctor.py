@@ -237,6 +237,27 @@ def checks() -> list[dict]:
         detail="junction or copy into .agents/skills/video-use",
         lane="3",
     )
+    vibe_edit = ROOT / "tools" / "vibe_edit.py"
+    vibe_bridge = ROOT / ".cursor" / "skills" / "vibe-editing-bridge" / "SKILL.md"
+    footage_def = ROOT / "pipeline_defs" / "footage-reel.yaml"
+    add(
+        "toolkit:vibe_edit",
+        ok=vibe_edit.is_file(),
+        detail=str(vibe_edit.relative_to(ROOT)),
+        lane="3",
+    )
+    add(
+        "skill:vibe-editing-bridge",
+        ok=vibe_bridge.is_file(),
+        detail=str(vibe_bridge.relative_to(ROOT)),
+        lane="3",
+    )
+    add(
+        "pipeline_def:footage-reel",
+        ok=footage_def.is_file(),
+        detail=str(footage_def.relative_to(ROOT)),
+        lane="3",
+    )
 
     add(
         "sibling:OpenKatana",

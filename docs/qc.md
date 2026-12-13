@@ -2,6 +2,23 @@
 
 What `qc.py` checks in a project and in a render, and how to place a sound effect on a generated movement. Run every tool from the toolkit root with `uv run`. Each tool also has `--help`, and the registry lists its options.
 
+## Footage edit self-eval (Lane 3, before qc.py)
+
+For talking-head or reel cuts (`video-use-bridge` / `vibe-editing-bridge`), inspect the **composited** master before toolkit loudness:
+
+```bash
+uv run tools/vibe_edit.py self-eval --video projects/<name>/edit/final.mp4 --project projects/<name>
+```
+
+That writes `artifacts/vibe_self_eval.json` (cut-ish frames, waveform, loudnorm probe). Cap fix loops at about three passes, then:
+
+```bash
+uv run tools/qc.py --render projects/<name>/edit/final.mp4 --fix
+# gated projects: contact sheet + render-review + pipeline_gate --stage complete
+```
+
+Do not skip self-eval and jump straight to publish. Gotchas: `docs/editing-gotchas.md`. Reel method: `docs/vibe-editing.md`.
+
 ## Pre-render QC (before every render)
 
 ```bash
