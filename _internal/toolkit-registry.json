@@ -1651,13 +1651,14 @@
     "video_job": {
       "path": "tools/video_job.py",
       "description": "Async video jobs for agents: a scene spec (or a brief via VIDEO_JOB_EXPANDER) in, a QC-checked MP4 out. submit returns in seconds with a job id and estimate; a detached worker runs voiceover -> visuals (Ideogram/LTX/FLUX) -> captions -> build (concept-explainer-short, 9:16 or 16:9) -> qc --fix -> publish (R2 URL when configured). State on disk under jobs/<id>/, one job at a time, --max-usd refused before any spend and enforced before each paid step, receipts as JSON lines in MEDIA_SPEND_LOG (or the agent workspace's logs/ when VIDEO_JOB_WORKSPACE is set). catalog lists what the toolkit makes, from this registry. Failed or cancelled jobs resume from their first missing output; status has timestamped events, warnings and a per-host ETA; renders are encoded under 9.5 MB for chat attachments; catalog/presets report what this host can make (host), and submit refuses a provider it has no key or endpoint for (unavailable) before any spend; kits (kits/<name>/kit.json in the agent workspace or the toolkit: brand, voice, format, own photos) fill a spec, file scenes use a person's own photos or clips, and text scenes get a local brand-colour background on a host without FLUX",
-      "usage": "uv run tools/video_job.py submit --spec spec.json --max-usd 1.00 --json; then status JOB_ID --json; result JOB_ID --json",
+      "usage": "uv run tools/video_job.py submit --spec spec.json --max-usd 1.00 --json; then wait JOB_ID --json (or status / result)",
       "status": "beta",
       "category": "project",
       "commands": [
         "estimate",
         "submit",
         "status",
+        "wait",
         "result",
         "list",
         "cancel",
@@ -1675,6 +1676,8 @@
         "duration": "Target seconds for --brief (default 45)",
         "max-usd": "Refuse when the estimate is above this (default 2.00, env VIDEO_JOB_MAX_USD); worker stops before the next paid step at the cap; resume --max-usd raises a stopped job's cap",
         "json": "Stable machine-readable output (documented in docs/agent-video-jobs.md)",
+        "timeout": "wait: seconds to block (default 180, env VIDEO_JOB_WAIT_S)",
+        "poll": "wait: status poll interval seconds (default 2)",
         "keep": "prune: newest jobs never pruned (default 10; submit auto-prunes with VIDEO_JOB_KEEP)",
         "older-than": "prune: only jobs finished at least this many days ago"
       },
@@ -1689,17 +1692,18 @@
         "VIDEO_JOB_OUTPUT_ROOTS",
         "VIDEO_JOB_RESERVE_AT_SUBMIT",
         "VIDEO_JOB_WORKSPACE",
-        "VIDEO_JOB_SKIP_HOST_CHECK"
+        "VIDEO_JOB_SKIP_HOST_CHECK",
+        "VIDEO_JOB_WAIT_S"
       ],
       "exitCodes": {
         "0": "ok",
         "1": "bad request",
-        "2": "refused or not ready (budget_exceeded, no_expander, job not done)",
+        "2": "refused or not ready (budget_exceeded, no_expander, job not done, wait timed out)",
         "3": "lock_held"
       },
       "tests": "uv run python -m unittest tests/python/test_video_job.py tests/python/test_video_job_agents.py tests/python/test_video_job_hardening.py tests/python/test_video_job_host.py",
       "created": "2026-10-31",
-      "updated": "2026-11-06"
+      "updated": "2026-12-13"
     },
     "video_mcp": {
       "path": "tools/video_mcp.py",

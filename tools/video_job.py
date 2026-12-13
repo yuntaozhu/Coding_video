@@ -2606,6 +2606,82 @@ def status(job_id: str, log_lines: int = 15) -> dict:
             "warnings": job_warnings(job), "log_tail": tail}
 
 
+def wait(
+    job_id: str,
+    *,
+    timeout_s: float = 180.0,
+    poll_s: float = 2.0,
+    stream: bool = True,
+    as_json: bool = False,
+) -> dict:
+    """Block until the job reaches a terminal phase, streaming new job.log lines.
+
+    For agents with a short per-call budget: poll for a few minutes, print stage
+    lines as they appear, then return. timed_out=True when the deadline hits
+    before a terminal phase.
+    """
+    deadline = time.time() + max(0.0, float(timeout_s))
+    poll = max(0.2, float(poll_s))
+    log_path = job_dir(job_id) / "job.log"
+    offset = 0
+    if log_path.is_file():
+        try:
+            offset = log_path.stat().st_size
+        except OSError:
+            offset = 0
+    last_phase: str | None = None
+    started = time.time()
+    s = status(job_id)
+
+    def _emit_lines(text: str) -> None:
+        for line in text.splitlines():
+            if as_json:
+                print(json.dumps({"event": "log", "line": line}, ensure_ascii=False), flush=True)
+            elif stream:
+                print(line, flush=True)
+
+    def _emit_phase(phase: str, progress: int | None) -> None:
+        if as_json:
+            print(
+                json.dumps(
+                    {"event": "phase", "phase": phase, "progress": progress, "id": job_id},
+                    ensure_ascii=False,
+                ),
+                flush=True,
+            )
+        elif stream:
+            pct = f" {progress}%" if progress is not None else ""
+            print(f"[wait] {job_id} → {phase}{pct}", flush=True)
+
+    if s.get("phase") not in TERMINAL:
+        _emit_phase(str(s.get("phase")), s.get("progress"))
+        last_phase = str(s.get("phase"))
+
+    while s.get("phase") not in TERMINAL:
+        if time.time() >= deadline:
+            out = {**s, "timed_out": True, "waited_s": round(time.time() - started, 2)}
+            return out
+        time.sleep(poll)
+        if log_path.is_file():
+            try:
+                with open(log_path, "r", encoding="utf-8") as f:
+                    f.seek(offset)
+                    chunk = f.read()
+                    offset = f.tell()
+                if chunk:
+                    _emit_lines(chunk)
+            except OSError:
+                pass
+        s = status(job_id)
+        phase = str(s.get("phase") or "")
+        if phase and phase != last_phase:
+            _emit_phase(phase, s.get("progress"))
+            last_phase = phase
+
+    out = {**s, "timed_out": False, "waited_s": round(time.time() - started, 2)}
+    return out
+
+
 def result(job_id: str) -> dict:
     job = refresh_status(load_job(job_id))
     out = job.get("output") or {}
@@ -3025,6 +3101,19 @@ def _main(argv: list[str]) -> int:
         p = sub.add_parser(name)
         p.add_argument("job_id")
         p.add_argument("--json", action="store_true")
+    wt = sub.add_parser(
+        "wait",
+        help="Block until the job finishes (or --timeout), streaming new job.log lines",
+    )
+    wt.add_argument("job_id")
+    wt.add_argument(
+        "--timeout",
+        type=float,
+        default=float(os.environ.get("VIDEO_JOB_WAIT_S", "180")),
+        help="Seconds to wait (default 180, env VIDEO_JOB_WAIT_S)",
+    )
+    wt.add_argument("--poll", type=float, default=2.0, help="Status poll interval seconds (default 2)")
+    wt.add_argument("--json", action="store_true", help="NDJSON phase/log events, then a final status object")
     rs = sub.add_parser("resume", help="Carry on a failed or cancelled job from its first missing output")
     rs.add_argument("job_id")
     rs.add_argument("--max-usd", type=float, default=None, help="Raise (or set) the job's spend cap")
@@ -3101,8 +3190,31 @@ def _main(argv: list[str]) -> int:
                    args.json, f"submitted {job['id']}  est ${job['estimate_usd']:.2f}  "
                               f"(poll: uv run tools/video_job.py status {job['id']})")
             return 0
-        if progress_json and args.cmd in ("status", "result", "list", "cancel", "presets", "catalog", "prune"):
+        if progress_json and args.cmd in ("status", "result", "list", "cancel", "presets", "catalog", "prune", "wait"):
             emit_cost_event(0.0, f"{args.cmd}: no generation")
+        if args.cmd == "wait":
+            s = wait(
+                args.job_id,
+                timeout_s=args.timeout,
+                poll_s=args.poll,
+                stream=not args.json,
+                as_json=args.json,
+            )
+            # Final object: full status for agents; human summary otherwise.
+            if args.json:
+                print(json.dumps(s, indent=2, ensure_ascii=False))
+            else:
+                note = _human_status(s)
+                if s.get("timed_out"):
+                    note += f"\n  timed out after {s.get('waited_s')}s (still {s.get('phase')})"
+                else:
+                    note += f"\n  waited {s.get('waited_s')}s"
+                print(note)
+            if s.get("timed_out"):
+                return 2
+            if s.get("phase") == "done":
+                return 0
+            return 2  # failed / cancelled
         if args.cmd == "resume":
             j = resume(args.job_id, max_usd=args.max_usd)
             if progress_json:

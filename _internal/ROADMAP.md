@@ -127,7 +127,7 @@ Roughly in priority order within each group. Each item is sized to one session o
 
 ### Agents
 
-- [ ] **`video_job.py wait`:** block for a few minutes streaming stage lines, for agents with a per-call time limit.
+- [x] **`video_job.py wait`:** block for a few minutes streaming stage lines (`--timeout` / `VIDEO_JOB_WAIT_S`), for agents with a per-call time limit.
 - [ ] **Release-notes jobs.** A `ds-release-notes` path in `video_job.py`: scenes as "screen, action, target,
   narration" over the template's screen kits. Build it once a few hand-made release briefs show which scenes recur.
 - [ ] **Other coding agents (#240).** Cursor migration is in (`migrate_to_cursor.py`). Still open: run one brief through Claude Code and Codex and write down what differs.

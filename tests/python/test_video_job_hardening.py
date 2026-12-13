@@ -580,5 +580,58 @@ class TestSmallSeams(Isolated):
         self.assertFalse(vj.pid_alive(child))
 
 
+class TestWait(Isolated):
+    def test_wait_returns_immediately_when_done(self):
+        job = vj.submit(spec(), max_usd=5, start_worker=False)
+        run(job, FakeTools())
+        s = vj.wait(job["id"], timeout_s=5, poll_s=0.2, stream=False)
+        self.assertFalse(s["timed_out"])
+        self.assertEqual(s["phase"], "done")
+        self.assertTrue(s["done"])
+        self.assertLess(s["waited_s"], 2)
+
+    def test_wait_times_out_while_queued(self):
+        job = vj.submit(spec(), max_usd=5, start_worker=False)
+        s = vj.wait(job["id"], timeout_s=0.6, poll_s=0.2, stream=False)
+        self.assertTrue(s["timed_out"])
+        self.assertEqual(s["phase"], "queued")
+        self.assertFalse(s["done"])
+
+    def test_wait_cli_exits_zero_when_already_done(self):
+        job = vj.submit(spec(), max_usd=5, start_worker=False)
+        run(job, FakeTools())
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            rc = vj._main(["wait", job["id"], "--timeout", "5", "--poll", "0.2", "--json"])
+        self.assertEqual(rc, 0)
+        text = buf.getvalue()
+        self.assertIn('"phase": "done"', text)
+        self.assertIn('"timed_out": false', text)
+
+    def test_wait_streams_phase_change(self):
+        job = vj.submit(spec(), max_usd=5, start_worker=False)
+        log = vj.job_dir(job["id"]) / "job.log"
+
+        def finish_soon():
+            time.sleep(0.4)
+            j = vj.load_job(job["id"])
+            j["phase"] = "done"
+            j["progress"] = 100
+            j["output"] = {"mp4": "out.mp4"}
+            vj.save_job(j)
+            with open(log, "a", encoding="utf-8") as f:
+                f.write("phase=done progress=100\n")
+
+        import threading
+
+        threading.Thread(target=finish_soon, daemon=True).start()
+        buf = io.StringIO()
+        with redirect_stdout(buf):
+            s = vj.wait(job["id"], timeout_s=5, poll_s=0.15, stream=True, as_json=False)
+        self.assertEqual(s["phase"], "done")
+        self.assertFalse(s["timed_out"])
+        self.assertIn("→", buf.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()

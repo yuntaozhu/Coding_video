@@ -37,6 +37,7 @@ uv run tools/video_job.py estimate --spec spec.json --json          # pure funct
 uv run tools/video_job.py estimate --brief "..." --format 16:9 --duration 30
 uv run tools/video_job.py submit   --spec spec.json --max-usd 1.00 --json
 uv run tools/video_job.py status   JOB_ID --json
+uv run tools/video_job.py wait     JOB_ID [--timeout 180] [--json]  # block a few minutes; stream stage lines
 uv run tools/video_job.py result   JOB_ID --json                    # exit 2 until done
 uv run tools/video_job.py list     --json
 uv run tools/video_job.py cancel   JOB_ID                           # stops the worker and the tool it runs
@@ -46,8 +47,12 @@ uv run tools/video_job.py presets  --json                           # prices, fo
 uv run tools/video_job.py spec     --brief "..."                    # run the expander only
 ```
 
+`wait` is for agents with a short per-call time limit: it polls `status`, prints new `job.log` lines
+(or NDJSON `phase` / `log` events under `--json`), and returns when the job is terminal or `--timeout`
+hits (default 180s, `VIDEO_JOB_WAIT_S`). Exit 0 only when `phase=done`; timeout / failed / cancelled → 2.
+
 Exit codes: 0 ok, 1 bad request (`bad_request`, `not_found`, `job_unreadable`, `internal`), 2 refused or
-not ready (`budget_exceeded`, `no_expander`, job not done, or a usage error), 3 another job holds the lock
+not ready (`budget_exceeded`, `no_expander`, job not done, wait timed out, or a usage error), 3 another job holds the lock
 (`lock_held`). Errors under `--json` are a JSON object with `error` and `error_code`, never a traceback.
 
 ### Resume
