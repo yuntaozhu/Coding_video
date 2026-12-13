@@ -46,4 +46,21 @@ CHECKLIST before you stop:
 Do not ask questions. If anything is ambiguous, pick the most obvious interpretation and proceed.
 ```
 
+## Overlay motion tokens (scope: animation slots only)
+
+Do not use `linear` except ambient drift. Prefer ≥3 different eases per slot.
+
+| Token | Typical ease | Use |
+|-------|--------------|-----|
+| reveal | power3.out / Remotion `Easing.out(Easing.cubic)` | content pop, word reveal |
+| settle | expo.out / `Easing.out(Easing.exp)` | big fly-in lands flat |
+| exit | power2.in / `Easing.in(Easing.poly(4))` | leave into a cut |
+| snap | power4.out | short snappy entrance |
+| glide | power2.inOut | cursor / push-zoom |
+| ambient | sine.inOut or none | slow push-in `1→1.014` on hold |
+
+Durations: micro 0.15–0.20s · snap 0.30–0.50s · reveal 0.50–0.80s · settle 1.30–1.90s · exit 0.25–0.38s.  
+Stagger: chars 0.04–0.08s · words 0.12–0.18s. Exit completes ~0.05s before the window ends.  
+Shared Remotion defaults: `.claude/skills/remotion/motion-craft.md`.
+
 After all slots finish: point EDL overlays at each `render.mp4`, composite with PTS shift (`setpts=PTS-STARTPTS+offset/TB`), burn captions **last**, then `vibe_edit self-eval` / video-use self-eval and `qc.py --fix`.

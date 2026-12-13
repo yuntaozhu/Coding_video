@@ -27,16 +27,28 @@ cd ../video-use && uv sync
 ## Production loop
 
 1. Drop raw takes in a footage folder (or `projects/<name>/raw/`).
-2. Read `.agents/skills/video-use/SKILL.md` and run helpers under `helpers/`.
-3. Expect outputs under `<videos_dir>/edit/` (e.g. `final.mp4`).
-4. Self-eval the **composited** master (cut frames + waveform), not only the sources. Cap ~3 fix passes:
+2. Optional toolkit inventory (ffprobe + sparse frames):  
+   `uv run tools/vibe_edit.py inventory --project projects/<name>`
+3. Read `.agents/skills/video-use/SKILL.md` and run helpers under `helpers/` (sibling venv):
+
+```bash
+# from the video-use repo (paths relative to that checkout)
+.venv/Scripts/python helpers/transcribe_batch.py <videos_dir>
+.venv/Scripts/python helpers/pack_transcripts.py --edit-dir <videos_dir>/edit
+# decision points only — never a full-frame scan loop:
+.venv/Scripts/python helpers/timeline_view.py <video> <start> <end>
+```
+
+Primary reading view is `edit/takes_packed.md` (~phrase lines), not raw JSON and not every frame.
+4. Expect outputs under `<videos_dir>/edit/` (e.g. `final.mp4`).
+5. Self-eval the **composited** master (cut frames + waveform), not only the sources. Cap ~3 fix passes:
 
 ```bash
 uv run tools/vibe_edit.py self-eval --video <edit>/final.mp4 --project projects/<name>
 ```
 
-5. Copy master into `projects/<name>/out/` when this toolkit owns publish.
-6. `uv run tools/qc.py --render projects/<name>/out/final.mp4 --fix` (see `docs/qc.md` § Footage edit self-eval).
+6. Copy master into `projects/<name>/out/` when this toolkit owns publish.
+7. `uv run tools/qc.py --render projects/<name>/out/final.mp4 --fix` (see `docs/qc.md` § Footage edit self-eval).
 
 ## Related (same lane)
 

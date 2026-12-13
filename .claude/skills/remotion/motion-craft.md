@@ -193,6 +193,8 @@ alongside the Remotion defaults above. Source: [vibe-editing MOTION.md](https://
 6. **Motion bridges hard cuts** (whip / blur trail or shared held background), or kinetic UI cuts feel cheap.
 7. Use **≥3 different eases per scene**; never `linear` except ambient drift. Exit completes ~0.05 s before the window ends.
 
+Overlay slot token table (reveal / settle / exit / snap / glide / ambient + durations):  
+`.cursor/skills/vibe-editing-bridge/animation-slot-brief.md`.  
 Faithful product mocks from real source: `docs/ui-spec-from-code.md`. Reel fold-back: `docs/vibe-editing.md`.
 
 ## Reviewing a scene against this

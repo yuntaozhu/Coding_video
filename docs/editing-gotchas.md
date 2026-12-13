@@ -26,6 +26,12 @@ Battle scars adapted from [davidcervinka/vibe-editing](https://github.com/davidc
 - **Dissolves fight kinetic UI.** Hard cuts read cleaner on typing / dashboard motion.
 - **Do not span a source's internal cuts.** Map with a contact sheet; extend in/out so each beat contains its payoff.
 
+## Reading footage (do not dump every frame)
+
+- Start with `uv run tools/vibe_edit.py inventory --project …` (durations + a few sample JPGs).
+- Talking-head: sibling `pack_transcripts.py` → `takes_packed.md`; use `timeline_view.py` only at decision points (`video-use-bridge`).
+- Contact sheet for fast-intercut sources: `ffmpeg -vf "fps=2,scale=240:-1,tile=8x7"` (see ffmpeg skill).
+
 ## Process
 
 - **Self-check the render, not the sources.** Sample cut-boundary frames + waveform from the final file (`vibe_edit self-eval`).

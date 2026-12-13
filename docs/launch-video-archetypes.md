@@ -41,12 +41,25 @@ Structural specs adapted from [davidcervinka/vibe-editing](https://github.com/da
 
 For B, the viewer must feel **context preserved** across cuts (same thread, data from step 1 in step 2, persistent cursor). Otherwise it reads as three shorts stuck together.
 
-## Tone (for copy / captions)
+## Tone (calm-declarative)
 
-- State the news; do not sell it. Prefer verbs like ships, runs, syncs, exports.
-- Avoid vague headline verbs; name the concrete action instead.
-- Many launch clips carry **no VO**; the post copy is the VO and captions carry the picture.
+- State the news; do not sell it. Prefer verbs that name the action: is, ships, runs, returns, opens, scans, syncs, connects, reads, writes, exports, imports, generates, schedules, watches, lets, gives, supports, includes, costs, takes N minutes.
+- Concrete beats abstract. If a line could be true of any vendor, rewrite it.
+- Numbers in the body, not the headline (unless the number is the news).
+- Almost no emoji and no hashtags in the lead.
+- Strike hype adjectives in the lead. Keep only load-bearing ones (new, public, generally available).
+- Brand the product, not the maker. Many launch clips carry **no VO**; the post copy is the VO and captions carry the picture.
 - One news per launch video. Static end cards: calm wordmark, no flourish.
+
+## Opener formulas
+
+1. `Introducing <Name>: <what it is in one clause>.` (brand-new products)
+2. `New in <Product>: <feature>. <one sentence of user value>.` (workhorse)
+3. `<Product> is now <available / GA / on plan X>. <what that means>.` (rollout)
+4. `Live from <event>: <launch>.` (Archetype E)
+5. Event teaser (C): date + place + register only
+
+Lead length about 100–250 characters; it must stand alone if the video does not autoplay.
 
 ## Toolkit routes
 

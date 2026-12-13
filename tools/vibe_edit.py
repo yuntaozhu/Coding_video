@@ -598,6 +598,139 @@ def _overlay_window(ov: dict[str, Any]) -> tuple[float, float]:
     raise SystemExit(f"overlay needs start/end or start_in_output+duration: {ov!r}")
 
 
+def cmd_inventory(args: argparse.Namespace) -> int:
+    """ffprobe every source under raw/ (or --dir); sample frames; write artifacts/inventory.md."""
+    _which_ffmpeg()
+    project = Path(args.project)
+    if not project.is_absolute():
+        project = (Path.cwd() / project).resolve()
+    src_dir = Path(args.dir) if args.dir else project / "raw"
+    if not src_dir.is_absolute():
+        src_dir = project / src_dir
+    if not src_dir.is_dir():
+        raise SystemExit(f"inventory source dir missing: {src_dir}")
+
+    exts = {".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v"}
+    files = sorted(p for p in src_dir.rglob("*") if p.suffix.lower() in exts and p.is_file())
+    if not files:
+        raise SystemExit(f"no video files under {src_dir}")
+
+    frames_dir = project / "artifacts" / "inventory" / "frames"
+    frames_dir.mkdir(parents=True, exist_ok=True)
+    rows: list[dict[str, Any]] = []
+
+    for path in files:
+        try:
+            rel = path.relative_to(project).as_posix()
+        except ValueError:
+            rel = path.as_posix()
+        probe = _run(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-select_streams",
+                "v:0",
+                "-show_entries",
+                "stream=width,height,r_frame_rate,codec_name,color_transfer,pix_fmt:format=duration,size",
+                "-of",
+                "json",
+                str(path),
+            ],
+            check=False,
+        )
+        meta: dict[str, Any] = {}
+        try:
+            meta = json.loads(probe.stdout or "{}")
+        except json.JSONDecodeError:
+            meta = {}
+        stream = (meta.get("streams") or [{}])[0]
+        fmt = meta.get("format") or {}
+        dur = float(fmt.get("duration") or 0)
+        w = int(stream.get("width") or 0)
+        h = int(stream.get("height") or 0)
+        fps = str(stream.get("r_frame_rate") or "")
+        transfer = str(stream.get("color_transfer") or "unknown")
+        codec = str(stream.get("codec_name") or "")
+        size_mb = round(int(fmt.get("size") or path.stat().st_size) / (1024 * 1024), 2)
+
+        # Sample 3 frames: 10%, 50%, 90%
+        samples: list[str] = []
+        for frac, tag in ((0.1, "a"), (0.5, "b"), (0.9, "c")):
+            t = max(0.0, dur * frac) if dur > 0 else 0.0
+            stem = path.stem.replace(" ", "_")[:40]
+            jpg = frames_dir / f"{stem}_{tag}.jpg"
+            _run(
+                [
+                    "ffmpeg",
+                    "-y",
+                    "-v",
+                    "error",
+                    "-ss",
+                    f"{t:.3f}",
+                    "-i",
+                    str(path),
+                    "-frames:v",
+                    "1",
+                    "-q:v",
+                    "4",
+                    "-vf",
+                    "scale=320:-2",
+                    str(jpg),
+                ],
+                check=False,
+            )
+            if jpg.is_file():
+                samples.append(jpg.relative_to(project).as_posix())
+
+        rows.append(
+            {
+                "path": rel,
+                "duration_sec": round(dur, 3),
+                "width": w,
+                "height": h,
+                "fps": fps,
+                "codec": codec,
+                "color_transfer": transfer,
+                "size_mb": size_mb,
+                "samples": samples,
+            }
+        )
+
+    lines = [
+        f"# Footage inventory",
+        "",
+        f"Project: `{project.name}`",
+        f"Source dir: `{src_dir.as_posix()}`",
+        f"Clips: {len(rows)}",
+        "",
+        "| Clip | Dur | Size | Res | fps | transfer | Samples |",
+        "|------|-----|------|-----|-----|----------|---------|",
+    ]
+    for r in rows:
+        samp = " ".join(f"`{s}`" for s in r["samples"][:3]) or "-"
+        lines.append(
+            f"| `{r['path']}` | {r['duration_sec']}s | {r['size_mb']} MB | "
+            f"{r['width']}x{r['height']} | {r['fps']} | {r['color_transfer']} | {samp} |"
+        )
+    lines += [
+        "",
+        "## Next",
+        "",
+        "1. Open sample JPGs at decision points only (do not dump every frame).",
+        "2. For talking-head: sibling `video-use` → `pack_transcripts.py` → `takes_packed.md`.",
+        "3. Propose a plain-English plan; after confirm, write `artifacts/edl.json`.",
+        "4. `uv run tools/vibe_edit.py render-edl --project … --scene-plan`",
+        "",
+    ]
+    out_md = project / "artifacts" / "inventory.md"
+    out_md.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    out_json = project / "artifacts" / "inventory.json"
+    out_json.write_text(json.dumps({"clips": rows}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"wrote {out_md} ({len(rows)} clips)")
+    return 0
+
+
 def cmd_composite(args: argparse.Namespace) -> int:
     """PTS-shift overlays onto a base picture (captions are a separate last pass)."""
     _which_ffmpeg()
@@ -1217,6 +1350,11 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--project", help="project root for artifacts/")
     s.add_argument("--every", type=float, default=1.0, help="seconds between samples")
     s.set_defaults(func=cmd_self_eval)
+
+    inv = sub.add_parser("inventory", help="ffprobe raw/ + sample frames → artifacts/inventory.md")
+    inv.add_argument("--project", required=True)
+    inv.add_argument("--dir", help="source folder (default: <project>/raw)")
+    inv.set_defaults(func=cmd_inventory)
 
     r = sub.add_parser("render-edl", help="Render artifacts/edl.json → edit/final.mp4")
     r.add_argument("--project", required=True)

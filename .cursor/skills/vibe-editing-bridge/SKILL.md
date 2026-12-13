@@ -20,7 +20,13 @@ Upstream method: https://github.com/davidcervinka/vibe-editing (MIT). Do **not**
 ## Production loop
 
 1. Drop sources in `projects/<name>/raw/` (leave them untouched).
-2. Inventory with ffprobe + frame samples; ask aspect / music vs VO / structure.
+2. Inventory:
+
+```bash
+uv run tools/vibe_edit.py inventory --project projects/<name>
+```
+
+Ask aspect / music vs VO / structure. For talking-head takes, also use `video-use-bridge` packed transcripts.
 3. Write plain-English plan; **wait for confirm**; then `artifacts/edl.json`.
 4. Scaffold if gated:
 

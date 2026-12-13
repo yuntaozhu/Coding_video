@@ -56,6 +56,8 @@ Method from [davidcervinka/vibe-editing](https://github.com/davidcervinka/vibe-e
 | Grade + HDR in extract | `lib/production/footage_grade.py` + `vibe_edit extract --grade/--hdr` | Landed |
 | Footage-reel compose gate | `pipeline_gate` validates EDL + self-eval; music-led VO `none` | Landed |
 | EDL overlays + captions-last | `vibe_edit composite` / `burn-captions`; render-edl order | Landed |
+| Inventory + read-model wiring | `vibe_edit inventory`; video-use-bridge pack/timeline paths | Landed |
+| Tone + overlay motion tokens | `launch-video-archetypes.md`; `animation-slot-brief.md` tokens | Landed |
 
 Synced from upstream **v0.32.0** (2026-12-11): `release_short.py`, cut-down burned subtitles,
 Ideogram 4.6 + `--edit`, fireside/drawing_room lecture sets, Modal `requires_proxy_auth`,

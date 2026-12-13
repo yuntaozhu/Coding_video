@@ -26,7 +26,13 @@ uv run tools/init_pipeline.py --project projects/<name> --def footage-reel
 
 ## Agent loop
 
-1. **Inventory.** `ffprobe` every file under `raw/` (or the drop folder); sample frames (`ffmpeg -ss … -frames:v 1`). Talking-head: prefer video-use / Scribe for word boundaries.
+1. **Inventory.**
+
+```bash
+uv run tools/vibe_edit.py inventory --project projects/<name>
+```
+
+Writes `artifacts/inventory.md` + sample JPGs under `artifacts/inventory/frames/`. Talking-head: prefer video-use / Scribe for word boundaries (see `video-use-bridge`).
 2. **Propose.** aspect, music vs VO, structure in plain English; write `artifacts/edl.json` only after confirm.
 3. **Cut.** every beat to the same WxH@fps (default 1920x1080@30) via `vibe_edit extract` / `quad` / `endcard`.
 4. **Assemble.** lossless `concat`, then `mux` (music + optional VO duck + loudnorm).
