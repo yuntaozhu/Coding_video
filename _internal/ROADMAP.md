@@ -34,7 +34,7 @@ anything2explainer (per-shot contracts) — methods only; trees stay outside the
 | Per-shot beat folders | `artifacts/beats/<id>/contract.json` via `--beats` | Landed |
 | Manim / teaching / LTX segment / cartoon defs | `pipeline_defs/` + bridges | Landed (earlier); catalog now lists them on the front door |
 
-Still open (not this tranche): music snap-to-beat, translate finished film, chaptered long-form template, richer Remotion DirectProbe / Manim bbox exporters beyond `layout_boxes.json`.
+Still open (not this tranche): translate finished film, chaptered long-form template, richer Remotion DirectProbe / Manim bbox exporters beyond `layout_boxes.json`. Music snap-to-beat step 1 landed (`tools/snap_cuts_to_beats.py`); BPM-on-bars and music repaint remain open.
 
 ### 2026-12 vibe-editing → Lane 3 (landed)
 
@@ -117,13 +117,12 @@ Roughly in priority order within each group. Each item is sized to one session o
 
 ### Sound
 
-- [ ] **Music that follows the picture.** Today music only matches the video's length. Cheapest first:
-  1. Snap flexible frames (act cuts, line entrances, never narration) to the chosen take's beats, within 0.3 s.
-  2. Pick the BPM so act cuts land on bar lines. Measure first how well ACE-Step keeps the BPM asked for.
-  3. Repaint a short window round each act cut so the music turns when the picture does (needs the repaint task
-     on the self-hosted endpoint first; upstream ACE-Step 1.5 has it).
-
-  Judge each by ear with `audition.py`. Pilot: a project with no voice and clear act turns.
+- [x] **Music that follows the picture (step 1).** `tools/snap_cuts_to_beats.py` + `lib/production/music_beats.py`:
+  snap flexible scene_plan / EDL cuts to onsets within ±0.3 s; lock narration anchors; report
+  `artifacts/beat_snap.json`; `--apply` rewrites scene_plan. Judge by ear with `audition.py`.
+- [ ] **Music that follows the picture (steps 2–3).** Pick BPM so act cuts land on bar lines (measure ACE-Step
+  BPM fidelity first). Repaint a short window round each act cut on the self-hosted endpoint (upstream ACE-Step
+  1.5 has repaint). Pilot: a project with no voice and clear act turns.
 
 ### Agents
 

@@ -85,6 +85,16 @@ No libass: burn-captions falls back to PIL PNG overlays (dark text + white outli
 
 `extract` / `render-edl` default to `--grade auto` (subtle ±8% cleanup from signalstats) and `--hdr auto` (PQ/HLG → Rec.709 via zscale+tonemap when FFmpeg has those filters). Creative looks (`warm_cinematic`) are opt-in. Per-beat override: `"grade": "none"` on a timeline clip. Talking-head segments that keep source audio: `--keep-audio` (30 ms edge afades).
 
+## Music snap (optional)
+
+After a bed exists, snap flexible EDL / scene_plan cuts to onsets (±0.3s):
+
+```bash
+uv run tools/snap_cuts_to_beats.py --music public/audio/bed.mp3 --project projects/<name> [--apply]
+```
+
+See `docs/music-and-sound.md`. Judge by ear with `audition.py`.
+
 ## Compose gate (footage-reel)
 
 For `render_runtime: ffmpeg` with `artifacts/edl.json` (or def `footage-reel`):

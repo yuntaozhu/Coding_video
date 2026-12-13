@@ -12,6 +12,28 @@ still sound like an existing song, so listen before publishing.
 ACE Music's own app and MCP server are not an alternative: on the Free plan its MCP offers only the ACE Music v1
 models (not ACE-Step 1.5), with no downloads and no commercial use (checked 2026-11-26).
 
+### Snap picture cuts to music beats
+
+Cheapest step of "music that follows the picture" (ROADMAP): move flexible act cuts to the
+nearest onset within ±0.3s. Narration-anchored boundaries stay locked.
+
+```bash
+# Report only
+uv run tools/snap_cuts_to_beats.py --music public/audio/bed.mp3 --cuts 3,8,14.5
+# From a gated project (scene_plan preferred, else edl)
+uv run tools/snap_cuts_to_beats.py --music public/audio/bed.mp3 --project projects/<name>
+# Write snapped scene_plan
+uv run tools/snap_cuts_to_beats.py --music public/audio/bed.mp3 --project projects/<name> --apply
+```
+
+Report lands in `artifacts/beat_snap.json`. Then audition takes against the picture:
+
+```bash
+uv run tools/audition.py --video out/picture.mp4 --music public/audio/bed*.mp3 --cuts 3,8,14.5
+```
+
+Still open later: choose BPM so cuts land on bars; repaint music around act turns on the self-hosted endpoint.
+
 ### Optional hosted music (only if the user asks)
 
 Default remains ACE-Step via `music_gen.py`. [ElevenLabs Music](https://elevenlabs.io/) (`music_v1`) appears in

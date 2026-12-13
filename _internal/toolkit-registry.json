@@ -1117,6 +1117,16 @@
       "created": "2026-12-13",
       "updated": "2026-12-13"
     },
+    "snap_cuts_to_beats": {
+      "path": "tools/snap_cuts_to_beats.py",
+      "description": "Snap flexible scene_plan/EDL cut times to music onsets within ±0.3s; lock narration anchors; write artifacts/beat_snap.json",
+      "usage": "uv run tools/snap_cuts_to_beats.py --music bed.mp3 --project projects/my-video [--apply]",
+      "status": "beta",
+      "category": "audio",
+      "requires": "ffmpeg; numpy",
+      "created": "2026-12-13",
+      "updated": "2026-12-13"
+    },
     "asset_manifest_check": {
       "path": "tools/asset_manifest_check.py",
       "description": "Validate asset provenance and approval declarations, local file status, and report unverified license claims from artifacts/asset_manifest.json",
