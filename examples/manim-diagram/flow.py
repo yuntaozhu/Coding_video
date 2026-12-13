@@ -70,4 +70,10 @@ class Flow(ToolkitScene):
         self.play(FadeIn(number), FadeIn(label), run_time=0.3)
         self.at(V.cue("ninety", lead=0.5))
         self.play(ms.animate.set_value(90), run_time=0.7, rate_func=rush_from)
+        # Geometry handoff: manim_render writes <clip>.layout.json when these land.
+        self.record_box(browser, "browser", role="chart")
+        self.record_box(api, "api", role="chart")
+        self.record_box(db, "database", role="chart")
+        self.record_box(cache, "cache", role="chart")
+        self.record_box(number, "latency", role="text")
         self.at(V.end + 0.6)

@@ -1318,8 +1318,8 @@
     },
     "layout_boxes_export": {
       "path": "tools/layout_boxes_export.py",
-      "description": "Write or normalize artifacts/layout_boxes.json for geometry_probe (stub from scene_plan, from-json, manim-note). Bridge until live Remotion DirectProbe / Manim bbox exporters land",
-      "usage": "uv run tools/layout_boxes_export.py stub --project projects/my-video",
+      "description": "Write artifacts/layout_boxes.json for geometry_probe: remotion (Playwright qc_layout), from-qc-json, from-manim (record_box), stub, from-json",
+      "usage": "uv run tools/layout_boxes_export.py remotion --project projects/my-video --probe",
       "status": "beta",
       "category": "qc",
       "created": "2026-12-13",

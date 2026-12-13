@@ -104,7 +104,12 @@ def output_plan(out: Path, alpha: bool) -> dict:
         raise SystemExit(f"--alpha writes .webm (for Remotion) or .mov (ProRes 4444), not {suffix or 'no extension'}")
     if not alpha and suffix != ".mp4":
         raise SystemExit(f"an opaque clip is an .mp4, not {suffix or 'no extension'} (add --alpha for a transparent one)")
-    return {"clip": out, "events": out.with_suffix(".events.json"), "kind": suffix.lstrip(".")}
+    return {
+        "clip": out,
+        "events": out.with_suffix(".events.json"),
+        "layout": out.with_suffix(".layout.json"),
+        "kind": suffix.lstrip("."),
+    }
 
 
 def manim_command(manim: str, scene_file: Path, scene: str, size: tuple[int, int], fps: int, alpha: bool, media: Path) -> list[str]:
@@ -131,8 +136,10 @@ def render(args) -> int:
     with tempfile.TemporaryDirectory(prefix="manim-") as tmp:
         media = Path(tmp)
         events_tmp = media / "events.json"
+        layout_tmp = media / "layout.json"
         env = {**os.environ, "PYTHONWARNINGS": "ignore", "MANIM_TOOLKIT_ROOT": str(ROOT),
                "MANIM_TOOLKIT_SIZE": f"{args.size[0]}x{args.size[1]}", "MANIM_TOOLKIT_EVENTS": str(events_tmp),
+               "MANIM_TOOLKIT_LAYOUT": str(layout_tmp),
                "PYTHONPATH": os.pathsep.join([str(LIB), str(scene_file.parent), os.environ.get("PYTHONPATH", "")]).rstrip(os.pathsep)}
         if args.brand:
             env["MANIM_TOOLKIT_BRAND"] = args.brand
@@ -160,18 +167,25 @@ def render(args) -> int:
         if events_tmp.exists():
             shutil.move(str(events_tmp), plan["events"])
             events = plan["events"]
+        layout = None
+        if layout_tmp.exists():
+            shutil.move(str(layout_tmp), plan["layout"])
+            layout = plan["layout"]
 
     probe = _run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", plan["clip"]])
     seconds = float(probe.stdout.strip() or 0)
     result = {"clip": str(plan["clip"]), "seconds": round(seconds, 3), "frames": round(seconds * args.fps),
               "size": f"{args.size[0]}x{args.size[1]}", "fps": args.fps, "alpha": args.alpha,
-              "events": str(events) if events else None}
+              "events": str(events) if events else None,
+              "layout": str(layout) if layout else None}
     if args.json:
         print(json.dumps(result, indent=1))
     else:
         print(f"{plan['clip']}  {seconds:.2f} s, {result['size']} at {args.fps} fps" + (", transparent" if args.alpha else ""))
         if events:
             print(f"{events}  when each audible thing happens")
+        if layout:
+            print(f"{layout}  recorded layout boxes (layout_boxes_export from-manim)")
     return 0
 
 

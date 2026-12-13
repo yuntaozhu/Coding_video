@@ -144,6 +144,14 @@ tablet mockup the same way). It's reported separately, as info, without the over
 it on purpose: the video can't fix the product's colours, but it's worth knowing where the UI is hard to read.
 `data-qc-ignore` skips an element. About 10s to bundle, then ~0.15s a sample.
 
+For compose-gate geometry (`artifacts/layout_boxes.json` → `geometry_probe`), reuse the same Playwright measure:
+
+```bash
+uv run tools/layout_boxes_export.py remotion --project projects/<name> --probe
+```
+
+Manim scenes use `self.record_box(...)` then `from-manim` on `<clip>.layout.json` (see `docs/manim.md`).
+
 ## Sound effects on generated movement
 
 A sound laid over a generated clip (a sneeze over an LTX face, a thud when a jacket lands) is placed at a frame by

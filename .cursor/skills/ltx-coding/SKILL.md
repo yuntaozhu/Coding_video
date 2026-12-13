@@ -21,7 +21,7 @@ Read **`docs/ltx-coding.md`** and **`docs/ltx-coding-plan.md`** first. Domain op
 10. Structure control: `ltx_layout_export` → `--guide-keyframe` (default) or `--layout-video` (IC-LoRA).
 11. Put titles/captions/charts in Remotion or FFmpeg — never ask LTX for readable UI text.
 12. `mode: a2v` + `provider: runapi` + `audio_url` for audio-driven clips (`examples/ltx-storyboard/a2v.example.json`).
-13. Geometry: `layout_boxes_export` → `geometry_probe` before compose on `code_motion` scenes.
+13. Geometry: `layout_boxes_export remotion` or `from-manim` → `geometry_probe` before compose on `code_motion` scenes.
 
 ## Spend / deliverable discipline
 

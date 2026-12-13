@@ -30,11 +30,12 @@ anything2explainer (per-shot contracts) — methods only; trees stay outside the
 | Pipeline def ↔ skill sync | `lib/production/pipeline_catalog.py` + doctor `toolkit:pipeline_catalog` | Landed |
 | Sentence timing anchors | `lib/production/timing_anchors.py`, `tools/sync_timing_anchors.py`, `public/audio/timestamps.json` | Landed; compose prefers anchors when present |
 | Geometry report | `lib/production/geometry_report.py`, `tools/geometry_probe.py` | Landed; blocks `code_motion` overlap/overflow when report exists |
+| Live bbox exporters | `layout_boxes_export remotion` / `from-qc-json` / `from-manim`; Manim `record_box`; `lib/production/layout_boxes_io.py` | Landed |
 | Repair / job gate | `validate_render_review` prior_render + geometry check_id; `video_job` fails gated projects without `scene_plan` | Landed |
 | Per-shot beat folders | `artifacts/beats/<id>/contract.json` via `--beats` | Landed |
 | Manim / teaching / LTX segment / cartoon defs | `pipeline_defs/` + bridges | Landed (earlier); catalog now lists them on the front door |
 
-Still open (not this tranche): chaptered long-form template; live Remotion DirectProbe / Manim get_bounding_box hooks (handoff shape exists via `layout_boxes_export`). Landed this fork: music 1–3; translate film; LTX discipline + RunAPI/A2V storyboard + layout_boxes export scaffold.
+Still open (not this tranche): chaptered long-form template. Landed this fork: music 1–3; translate film; LTX discipline + RunAPI/A2V storyboard; Remotion `layout_boxes_export remotion` / `from-qc-json` + Manim `record_box` → `from-manim`.
 
 ### 2026-12 vibe-editing → Lane 3 (landed)
 

@@ -20,13 +20,15 @@ uv run tools/manim_render.py render scene.py Fix --size 1080x1920 --out out/fix-
 
 `render` always renders at 30 fps and the size asked for, writes an `.mp4`, or with `--alpha` a `.webm` for
 Remotion (or a `.mov` as ProRes 4444), and puts `<clip>.events.json` beside it when the scene noted any events.
+When the scene called `self.record_box(...)`, it also writes `<clip>.layout.json` for
+`layout_boxes_export from-manim` → `geometry_probe`.
 
 A scene file starts with `from toolkit_manim import *` (`lib/manim`, put on the path by the tool). That gives
 Manim itself and:
 
 | Name | What it is for |
 |------|----------------|
-| `ToolkitScene`, `ToolkitScene3D`, `ToolkitMovingCameraScene` | `self.at(seconds)` waits for a narration cue and fails the render when the scene is already past it. `self.ev("key")` records an event time for sound. |
+| `ToolkitScene`, `ToolkitScene3D`, `ToolkitMovingCameraScene` | `self.at(seconds)` waits for a narration cue and fails the render when the scene is already past it. `self.ev("key")` records an event time for sound. `self.record_box(mobject, id, role=…)` records a bbox for geometry (written on tear_down when `MANIM_TOOLKIT_LAYOUT` is set). |
 | `Voice()` | Word timings from `--captions`: `V.cue("the cache", nth=2, lead=0.35)` in seconds, `V.end` |
 | `Brand()` | `--brand NAME` selects colours and marks. `B.c("primary")` gives a colour. `B.mark()` returns the SVG path for `SVGMobject(str(B.mark()))`. |
 | `Loop` | `self.run(build)` plays `build(phase)` for phase 0 to 1, for a background that loops without a jump |

@@ -115,13 +115,21 @@ uv run tools/ltx_job.py run examples/ltx-storyboard/a2v.example.json --out-dir o
 ## Layout boxes handoff (geometry)
 
 `tools/layout_boxes_export.py` writes `artifacts/layout_boxes.json` for `geometry_probe`.
-Remotion DirectProbe / Manim live exporters can dump into the same shape; until then use stubs
-or measured JSON.
 
 ```bash
-uv run tools/layout_boxes_export.py stub --project projects/<name>
+# Live Remotion measure (Playwright qc_layout → normalized boxes)
+uv run tools/layout_boxes_export.py remotion --project projects/<name> --probe
+
+# Or convert a saved qc_layout dump / hand-measured JSON
+uv run tools/layout_boxes_export.py from-qc-json --project projects/<name> --input artifacts/qc_layout.json --probe
 uv run tools/layout_boxes_export.py from-json --project projects/<name> --input measured.json --probe
+
+# Manim: record_box in ToolkitScene → <clip>.layout.json → project layout
+uv run tools/layout_boxes_export.py from-manim --project projects/<name> --input out/flow.layout.json --merge --probe
 uv run tools/layout_boxes_export.py manim-note
+
+# Stub placeholders from scene_plan (fill before compose)
+uv run tools/layout_boxes_export.py stub --project projects/<name>
 ```
 
 

@@ -37,12 +37,62 @@ class _Toolkit:
         """Note that `what` happens now (or `after` seconds from now), for placing sound from the scene."""
         self.__dict__.setdefault("_events", []).append({"at": round(self.renderer.time + after, 4), "what": what})
 
+    def record_box(self, mobject, box_id: str, role: str = "other"):
+        """Record a Mobject bounding box for layout_boxes_export / geometry_probe.
+
+        Call after the mobject has landed. Writes on tear_down when
+        MANIM_TOOLKIT_LAYOUT is set (manim_render sets it beside the clip).
+        """
+        bb = mobject.get_bounding_box()
+        xmin, ymin = float(bb[0][0]), float(bb[0][1])
+        xmax, ymax = float(bb[2][0]), float(bb[2][1])
+        self.__dict__.setdefault("_layout_boxes", []).append(
+            {
+                "id": box_id,
+                "role": role,
+                "xmin": xmin,
+                "ymin": ymin,
+                "xmax": xmax,
+                "ymax": ymax,
+                "at": round(float(self.renderer.time), 4),
+            }
+        )
+
     def tear_down(self):
         events = self.__dict__.get("_events")
         if events:
             path = Path(os.environ.get("MANIM_TOOLKIT_EVENTS") or f"events/{type(self).__name__}.json")
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(events, indent=1) + "\n")
+        boxes = self.__dict__.get("_layout_boxes")
+        layout_env = os.environ.get("MANIM_TOOLKIT_LAYOUT")
+        if boxes and layout_env:
+            # Import without requiring the toolkit root on PYTHONPATH during Manim runs.
+            try:
+                from layout import layout_payload  # type: ignore  # sibling when on path
+            except ImportError:
+                try:
+                    from lib.manim.layout import layout_payload
+                except ImportError:
+                    layout_payload = None
+            path = Path(layout_env)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if layout_payload:
+                payload = layout_payload(
+                    boxes,
+                    scene_id=type(self).__name__,
+                    frame_width=float(config.frame_width),
+                    frame_height=float(config.frame_height),
+                )
+            else:
+                payload = {
+                    "version": "1.0",
+                    "raw": boxes,
+                    "frame_width": float(config.frame_width),
+                    "frame_height": float(config.frame_height),
+                    "scene_id": type(self).__name__,
+                }
+            path.write_text(json.dumps(payload, indent=2) + "\n")
         super().tear_down()
 
 
