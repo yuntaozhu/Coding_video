@@ -98,6 +98,34 @@ class Order(unittest.TestCase):
         credits = rs.credits_md("1.2", people, None)
         self.assertIn("- **Pat Guest** (@pat): cut.py burns subtitles; cut.py sets a mark (#4, #5, #6).", credits)
 
+    def test_reporters_from_body_mentions_and_fixes(self):
+        found = rs.parse_reporter_mentions(
+            "FIX: crash on empty.\n\nFixes #42\nReported by @sam-ops\nThanks @sam-ops"
+        )
+        self.assertEqual(found["issues"], [42])
+        self.assertEqual(found["handles"], ["sam-ops"])
+        items = [
+            item(
+                "FIX: crash on empty",
+                author="Ann Team",
+                body="Fixes #42\nReported by @sam-ops",
+                pr=9,
+            )
+        ]
+        reporters = rs.collect_reporters(
+            items,
+            team={"ann team", "ann"},
+            pr_bodies={9: "Proposed by @lee"},
+            issue_authors={42: "zoe"},
+        )
+        logins = {r["login"] for r in reporters if r.get("login")}
+        self.assertIn("sam-ops", logins)
+        self.assertIn("lee", logins)
+        self.assertIn("zoe", logins)
+        credits = rs.credits_md("1.2", [], None, reporters=reporters)
+        self.assertIn("## Reporters and proposers", credits)
+        self.assertIn("@sam-ops", credits)
+
 
     def test_a_profile_with_no_public_name_is_credited_by_handle(self):
         people = rs.contributors([item("FIX: short takes your own MP3s", "yu guest", login="yu-ops", pr=3, no_name=True)])

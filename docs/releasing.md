@@ -50,8 +50,8 @@ With `gh` signed in it reads pull requests for GitHub names; without, it reads g
 **A person picks the headline.** The order is a first sort (a feature before a fix, a contributor's work before
 the team's). `--headline 312` drafts again with pull request 312 first.
 
-People who reported a bug or proposed the idea are not in the commits. Add them to the credits by hand from the
-changelog.
+People who reported a bug or proposed the idea are pulled from commit/PR bodies (`Fixes #N`, `reported by @name`)
+when present; add any remaining names by hand from the changelog.
 
 ### 2. Capture
 

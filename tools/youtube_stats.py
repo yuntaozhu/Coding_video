@@ -33,7 +33,8 @@ from typing import Optional
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-import youtube_upload as yu  # noqa: E402  (token paths, upload scopes, client secrets)
+# youtube_upload (and google libs) are imported lazily so `--studio-export` works
+# without `uv sync --extra youtube`.
 
 ANALYTICS_SCOPE = "https://www.googleapis.com/auth/yt-analytics.readonly"
 REPO = "digitalsamba/agent-video-toolkit"
@@ -53,6 +54,7 @@ SEARCH_TERMS = 10  # top search terms kept per video
 def load_credentials(account: str, *, interactive: bool, client_secrets: Optional[str] = None):
     """The cached token with whatever scopes it was granted. interactive=True runs a new consent for the upload
     scopes plus Analytics and saves it over the same file."""
+    import youtube_upload as yu  # noqa: WPS433
     from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
     from google_auth_oauthlib.flow import InstalledAppFlow
@@ -157,6 +159,8 @@ def _rows(resp: dict) -> list[dict]:
 
 
 def _reason(e) -> str:
+    import youtube_upload as yu  # noqa: WPS433
+
     return yu.extract_api_reason(e) or str(getattr(getattr(e, "resp", None), "status", e))
 
 
@@ -325,7 +329,35 @@ def main() -> int:
     p.add_argument("--auth", action="store_true", help="log in again asking for upload + Analytics scopes")
     p.add_argument("--client-secrets", help="OAuth client secrets JSON (default: YOUTUBE_CLIENT_SECRETS_FILE)")
     p.add_argument("--json", action="store_true", help="print the report as JSON")
+    p.add_argument(
+        "--studio-export",
+        metavar="FILE.csv",
+        help="Parse a YouTube Studio Advanced-mode CSV (impressions / CTR by traffic source). "
+        "No API call; use when Analytics refuses thumbnail metrics",
+    )
     a = p.parse_args()
+
+    if a.studio_export:
+        from pathlib import Path
+
+        root = Path(__file__).resolve().parent.parent
+        if str(root) not in sys.path:
+            sys.path.insert(0, str(root))
+        from lib.production.studio_export import format_studio_report, parse_studio_export
+
+        path = Path(a.studio_export)
+        if not path.is_file():
+            print(f"Error: studio export not found: {path}", file=sys.stderr)
+            return 2
+        try:
+            data = parse_studio_export(path)
+        except ValueError as e:
+            print(f"Error: {e}", file=sys.stderr)
+            return 2
+        print(json.dumps(data, indent=2) if a.json else format_studio_report(data))
+        return 0
+
+    import youtube_upload as yu  # noqa: WPS433
 
     try:
         creds = load_credentials(a.account, interactive=a.auth, client_secrets=a.client_secrets)

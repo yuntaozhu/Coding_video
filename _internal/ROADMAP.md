@@ -191,13 +191,11 @@ templates for two people. Not yet: motion capture clips as verbs.
 - [x] **A thumbnail judged among its search neighbours.** `tools/thumb_sheet.py` + `lib/production/thumb_sheet.py`:
   candidates at 320px on light/dark mock search pages beside `--neighbours` or `--query` (YouTube search.list),
   mean luminance vs page ground with sink warnings. `/thumbnail` proposes on the sheet after Ideogram.
-- [ ] **`/thumbnail` builds on a frame of the render.** The command now proposes the result as the picture; the
-  path from a chosen frame to the finished thumbnail (the phrase set over it, the real tool logo laid on from a
-  file) is still by hand. Also `youtube_stats.py --studio-export file.csv`, to read impressions and
-  click-through by traffic source from a Studio export, since the API refuses them.
-- [ ] **`release_short.py` reads reporters.** People who reported a bug or proposed an idea are not in the
-  commits; today they are added to the credits by hand. Read `Fixes #N` and `reported by @name` from commit
-  bodies and pull requests.
+- [x] **`/thumbnail` builds on a frame of the render.** `tools/thumbnail_compose.py` extract/compose: frame from
+  the master, hook phrase, optional real `--logo`, 1280×720 out. `/thumbnail` prefers this over a pure Ideogram
+  card. Also `youtube_stats.py --studio-export file.csv` for impressions/CTR by traffic source from a Studio CSV.
+- [x] **`release_short.py` reads reporters.** Commit/PR bodies scanned for `Fixes #N` and `reported by @name`
+  (and close variants); issue openers resolved with `gh` when available; `reporters` in `release.json` and credits.
 - [ ] Qwen3-TTS as the default voiceover provider instead of ElevenLabs.
 - [ ] Publish destinations beyond YouTube (LinkedIn, X, an R2 CDN).
 - [ ] Multi-format output (WebM, GIF).

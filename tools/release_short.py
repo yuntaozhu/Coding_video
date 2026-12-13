@@ -24,6 +24,8 @@ How it reads a repository:
 
 - An item is a commit's first line. A leading `TYPE:` (FEAT, FIX, CHANGE, DOCS...) is its type; `feat(scope):`
   is read the same way. Merge commits are left out.
+- Commit bodies and pull request bodies are scanned for `Fixes #N` / `reported by @name` (and close variants).
+  Issue openers are resolved with `gh` when available; reporters land in `release.json` and credits.
 - With the GitHub CLI (`gh`) signed in, each commit is matched to its merged pull request, which gives the
   author's GitHub name and the pull request number. Without it (`--no-github`, or no `gh`), authors are the
   names in the commits and there are no avatars.
@@ -62,6 +64,10 @@ TYPE_WEIGHT = {"FEAT": 30, "FEATURE": 30, "CHANGE": 20, "PERF": 15, "FIX": 15, "
 COMMAND_RE = re.compile(r"(?<![\w/.-])([\w./-]+\.(?:py|mjs|js|sh))((?:\s+--?[\w-]+(?:[ =](?!--)(?=\S*[.\d<])[\w./:<>-]+)?)*)")
 FLAG_RE = re.compile(r"\((--[\w-]+(?:[ =][^)]*)?)\)")
 BOT_RE = re.compile(r"\[bot\]$|^dependabot|^github-actions|^renovate", re.I)
+FIXES_RE = re.compile(r"(?i)\b(?:fixes|fix|closes|resolves)\s+#(\d+)\b")
+REPORTED_RE = re.compile(
+    r"(?i)\b(?:reported by|thanks(?:\s+to)?|proposed by|suggested by|credit(?:s|ed)?(?:\s+to)?)\s+@([A-Za-z0-9_-]+)"
+)
 
 
 def run(cmd: list[str], cwd: Path) -> str:
@@ -73,15 +79,115 @@ def run(cmd: list[str], cwd: Path) -> str:
 
 
 def commits(repo: Path, start: str, end: str) -> list[dict]:
-    raw = run(["git", "log", "--no-merges", "--format=%H%x1f%an%x1f%s%x1e", f"{start}..{end}"], repo)
+    # %b body may contain newlines; records still split on RS (\x1e).
+    raw = run(
+        ["git", "log", "--no-merges", "--format=%H%x1f%an%x1f%s%x1f%b%x1e", f"{start}..{end}"],
+        repo,
+    )
     out = []
     for rec in raw.split("\x1e"):
         rec = rec.strip("\n")
         if not rec:
             continue
-        sha, author, subject = rec.split("\x1f")
-        out.append({"sha": sha, "author": author, "subject": subject.strip()})
+        parts = rec.split("\x1f", 3)
+        if len(parts) < 3:
+            continue
+        sha, author, subject = parts[0], parts[1], parts[2]
+        body = parts[3].strip() if len(parts) > 3 else ""
+        out.append({"sha": sha, "author": author, "subject": subject.strip(), "body": body})
     return out
+
+
+def parse_reporter_mentions(text: str) -> dict:
+    """Handles and issue numbers credited outside the commit author."""
+    handles: list[str] = []
+    issues: list[int] = []
+    for m in REPORTED_RE.finditer(text or ""):
+        login = m.group(1)
+        if login.lower() not in {h.lower() for h in handles} and not is_bot(login):
+            handles.append(login)
+    for m in FIXES_RE.finditer(text or ""):
+        n = int(m.group(1))
+        if n not in issues:
+            issues.append(n)
+    return {"handles": handles, "issues": issues}
+
+
+def resolve_issue_reporters(repo: Path, slug: str, issue_numbers: list[int]) -> dict[int, str]:
+    """issue number → opener login via gh (empty when unavailable)."""
+    out: dict[int, str] = {}
+    if not slug or not shutil.which("gh") or not issue_numbers:
+        return out
+    for n in issue_numbers:
+        try:
+            raw = run(
+                ["gh", "issue", "view", str(n), "--repo", slug, "--json", "author", "--jq", ".author.login"],
+                repo,
+            ).strip()
+            if raw and not is_bot(raw):
+                out[n] = raw
+        except RuntimeError:
+            continue
+    return out
+
+
+def collect_reporters(
+    items: list[dict],
+    *,
+    team: set[str],
+    pr_bodies: dict[int, str] | None = None,
+    issue_authors: dict[int, str] | None = None,
+) -> list[dict]:
+    """People who reported or proposed work, not necessarily with a commit in range."""
+    issue_authors = issue_authors or {}
+    pr_bodies = pr_bodies or {}
+    by_login: dict[str, dict] = {}
+
+    def add(login: str, *, via: str, ref: str) -> None:
+        key = login.lstrip("@")
+        if not key or is_bot(key) or key.lower() in team:
+            return
+        # skip people who already have commits in range (they are contributors)
+        committers = {who(it).lower() for it in items} | {it["author"].lower() for it in items}
+        if key.lower() in committers:
+            return
+        row = by_login.setdefault(
+            key.lower(),
+            {"login": key, "name": key, "via": [], "issues": [], "prs": []},
+        )
+        if via not in row["via"]:
+            row["via"].append(via)
+        if ref.startswith("#") and ref[1:].isdigit():
+            n = int(ref[1:])
+            if "issue" in via and n not in row["issues"]:
+                row["issues"].append(n)
+            if "pr" in via and n not in row["prs"]:
+                row["prs"].append(n)
+
+    for it in items:
+        blob = "\n".join(filter(None, [it.get("subject"), it.get("body"), pr_bodies.get(it.get("pr") or -1)]))
+        found = parse_reporter_mentions(blob)
+        for h in found["handles"]:
+            add(h, via="mentioned", ref=it["sha"][:7])
+        for n in found["issues"]:
+            login = issue_authors.get(n)
+            if login:
+                add(login, via="issue", ref=f"#{n}")
+            # keep unresolved issue numbers on a placeholder row keyed by issue
+            elif f"issue:{n}" not in by_login:
+                by_login[f"issue:{n}"] = {
+                    "login": "",
+                    "name": f"reporter of #{n}",
+                    "via": ["issue"],
+                    "issues": [n],
+                    "prs": [],
+                }
+    # named reporters first, unresolved issues after
+    named = [v for k, v in by_login.items() if not k.startswith("issue:")]
+    unnamed = [v for k, v in by_login.items() if k.startswith("issue:")]
+    named.sort(key=lambda r: r["login"].lower())
+    unnamed.sort(key=lambda r: r["issues"][0] if r["issues"] else 0)
+    return named + unnamed
 
 
 def parse_subject(subject: str) -> tuple[str, str]:
@@ -141,7 +247,7 @@ query($q: String!, $after: String) {
   search(query: $q, type: ISSUE, first: 40, after: $after) {
     pageInfo { hasNextPage endCursor }
     nodes { ... on PullRequest {
-      number title
+      number title body
       author { login ... on User { name } }
       mergeCommit { oid }
       commits(first: 100) { nodes { commit { oid messageHeadline author { user { login } } } } }
@@ -166,14 +272,16 @@ def merged_prs(repo: Path, slug: str, start: str) -> list[dict]:
     return out
 
 
-def attach_prs(items: list[dict], prs: list[dict]) -> None:
+def attach_prs(items: list[dict], prs: list[dict]) -> dict[int, str]:
     """Give each commit its pull request and its author's GitHub name: by hash, then by first line (a squash or
-    a rebase changes the hash and keeps the words)."""
+    a rebase changes the hash and keeps the words). Returns PR number → body text."""
     by_sha, by_subject = {}, {}
+    bodies: dict[int, str] = {}
     for pr in prs:
         login = (pr.get("author") or {}).get("login") or ""
         name = (pr.get("author") or {}).get("name") or ""
         ref = {"number": pr["number"], "title": pr["title"], "login": login, "name": name}
+        bodies[pr["number"]] = pr.get("body") or ""
         if pr.get("mergeCommit"):
             by_sha.setdefault(pr["mergeCommit"]["oid"], ref)
         for node in (pr.get("commits") or {}).get("nodes") or []:
@@ -197,6 +305,7 @@ def attach_prs(items: list[dict], prs: list[dict]) -> None:
             it["login"] = ref["login"]
             if ref["name"]:
                 it["name"] = ref["name"]
+    return bodies
 
 
 def who(it: dict) -> str:
@@ -344,22 +453,44 @@ def script_md(version: str, ordered: list[dict], people: list[dict], slug: str |
     return "\n".join(out), words
 
 
-def credits_md(version: str, people: list[dict], slug: str | None) -> str:
+def credits_md(
+    version: str,
+    people: list[dict],
+    slug: str | None,
+    reporters: list[dict] | None = None,
+) -> str:
     out = [f"# Credits: {version}", "", "## For the video's description", ""]
-    if not people:
+    if not people and not reporters:
         return "\n".join(out + ["Nobody outside the team has a commit in this range.", ""])
-    out.append("Thank you to the people who made this release:")
-    for p in people:
-        prs = ", ".join(f"#{n}" for n in p["prs"])
-        handle = f" (@{p['login']})" if p["login"] else ""
-        out.append(f"{p['name']}{handle}: {'; '.join(p['made'])}" + (f" ({prs})" if prs else ""))
+    if people:
+        out.append("Thank you to the people who made this release:")
+        for p in people:
+            prs = ", ".join(f"#{n}" for n in p["prs"])
+            handle = f" (@{p['login']})" if p["login"] else ""
+            out.append(f"{p['name']}{handle}: {'; '.join(p['made'])}" + (f" ({prs})" if prs else ""))
+    if reporters:
+        out += ["", "Thank you to everyone who reported a problem or proposed an idea:"]
+        for r in reporters:
+            handle = f"@{r['login']}" if r.get("login") else r.get("name") or "someone"
+            bits = []
+            if r.get("issues"):
+                bits.append("issues " + ", ".join(f"#{n}" for n in r["issues"]))
+            if r.get("via"):
+                bits.append("via " + ", ".join(r["via"]))
+            out.append(f"{handle}" + (f" ({'; '.join(bits)})" if bits else ""))
     out += ["", "## For the release notes", "", "## Contributors", ""]
     for p in people:
         prs = ", ".join(f"#{n}" for n in p["prs"])
         handle = f"@{p['login']}" if p["login"] else p["name"]
         label = f"**{p['name']}** ({handle})" if p["login"] and p["name"] != p["login"] else f"**{handle}**"
         out.append(f"- {label}: {'; '.join(p['made'])}" + (f" ({prs})" if prs else "") + ".")
-    out += ["", "People who reported a problem or proposed the idea are not in the commits: add them by hand.", ""]
+    if reporters:
+        out += ["", "## Reporters and proposers", ""]
+        for r in reporters:
+            handle = f"@{r['login']}" if r.get("login") else r.get("name") or "someone"
+            issues = ", ".join(f"#{n}" for n in r.get("issues") or [])
+            out.append(f"- **{handle}**" + (f": {issues}." if issues else "."))
+    out.append("")
     return "\n".join(out)
 
 
@@ -391,9 +522,27 @@ def highlights_md(version: str, ordered: list[dict], people: list[dict], short_u
             label = f"**{p['name']}** ({handle})" if p["login"] and p["name"] != p["login"] else f"**{handle}**"
             out.append(f"- {label}: {'; '.join(p['made'])}" + (f" ({prs})" if prs else "") + ".")
         out.append("")
-    out += ["<!-- People who reported a problem or proposed an idea are not in the commits: add them by hand. -->", "",
-            "## All commits", ""]
+    out += ["", "## All commits", ""]
     return "\n".join(out)
+
+
+def highlights_with_reporters(
+    version: str,
+    ordered: list[dict],
+    people: list[dict],
+    short_url: str | None,
+    reporters: list[dict],
+) -> str:
+    text = highlights_md(version, ordered, people, short_url)
+    if not reporters:
+        return text
+    block = ["## Reporters and proposers", ""]
+    for r in reporters:
+        handle = f"@{r['login']}" if r.get("login") else r.get("name") or "someone"
+        issues = ", ".join(f"#{n}" for n in r.get("issues") or [])
+        block.append(f"- **{handle}**" + (f": {issues}." if issues else "."))
+    block.append("")
+    return text.replace("## All commits", "\n".join(block) + "## All commits")
 
 
 def lint(texts: dict[str, str]) -> list[str]:
@@ -437,9 +586,10 @@ def main() -> int:
 
     slug = repo_slug(repo)
     github = False
+    pr_bodies: dict[int, str] = {}
     if not args.no_github and slug and shutil.which("gh"):
         try:
-            attach_prs(items, merged_prs(repo, slug, args.start))
+            pr_bodies = attach_prs(items, merged_prs(repo, slug, args.start))
             github = True
         except (RuntimeError, json.JSONDecodeError) as e:
             print(f"GitHub not read ({e}); going on with git alone", file=sys.stderr)
@@ -460,6 +610,18 @@ def main() -> int:
         print("Error: the range has only docs, chores and bot commits: nothing to show", file=sys.stderr)
         return 1
     people = contributors(items)
+    # Reporters: @mentions + Fixes #N (issue opener via gh when available)
+    issue_nums: list[int] = []
+    for it in items:
+        blob = "\n".join(
+            filter(None, [it.get("subject"), it.get("body"), pr_bodies.get(it.get("pr") or -1)])
+        )
+        issue_nums.extend(parse_reporter_mentions(blob)["issues"])
+    issue_nums = list(dict.fromkeys(issue_nums))
+    issue_authors = resolve_issue_reporters(repo, slug or "", issue_nums) if github else {}
+    reporters = collect_reporters(
+        items, team=team, pr_bodies=pr_bodies, issue_authors=issue_authors
+    )
     version = args.version or (args.end if re.match(r"^v?\d", args.end) else "this release")
 
     out_dir = Path(args.out).resolve() if args.out else None
@@ -467,6 +629,9 @@ def main() -> int:
         for p in people:
             if p["login"]:
                 p["avatar"] = fetch_avatar(p["login"], out_dir / "avatars")
+        for r in reporters:
+            if r.get("login"):
+                r["avatar"] = fetch_avatar(r["login"], out_dir / "avatars")
 
     capture = []
     for it in ordered[:1 + MORE_ITEMS]:
@@ -484,12 +649,14 @@ def main() -> int:
         "github": github, "team": sorted(team), "teamGuessed": guessed,
         "headline": public(ordered[0]), "more": [public(it) for it in ordered[1:1 + MORE_ITEMS]],
         "candidates": [public(it) for it in ordered[:8]],
-        "contributors": people, "capture": capture,
+        "contributors": people,
+        "reporters": reporters,
+        "capture": capture,
         "items": [public(it) for it in items],
     }
     script, words = script_md(version, ordered, people, slug)
-    credits = credits_md(version, people, slug)
-    highlights = highlights_md(version, ordered, people, args.short_url)
+    credits = credits_md(version, people, slug, reporters=reporters)
+    highlights = highlights_with_reporters(version, ordered, people, args.short_url, reporters)
     hits = lint({"SCRIPT.md": script.split("## Headline candidates")[0], "credits.md": credits})
 
     if out_dir:
@@ -512,6 +679,12 @@ def main() -> int:
     log("\nContributors to thank:" if people else "\nNo outside contributors in this range.")
     for p in people:
         log(f"  {p['name']}" + (f" (@{p['login']})" if p["login"] else "") + f": {'; '.join(p['made'])}")
+    if reporters:
+        log("\nReporters / proposers:")
+        for r in reporters:
+            who_r = f"@{r['login']}" if r.get("login") else r.get("name")
+            issues = ", ".join(f"#{n}" for n in r.get("issues") or [])
+            log(f"  {who_r}" + (f" ({issues})" if issues else ""))
     if capture:
         log("\nCommands to run and capture:")
         for c in capture:

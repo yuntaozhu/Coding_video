@@ -66,12 +66,20 @@ next to the title, which YouTube shows anyway.
 Then choose the picture, which matters more than the phrase (`docs/thumbnails.md`):
 
 - **Show the result:** a frame of the finished video, the real screen, the image the tool made. On a search
-  page of tutorials nobody shows a card of type alone. With a render in `out/`, take frames from it
-  (`uv run tools/contact_sheet.py out/video.mp4`) and propose one as the picture, with the phrase set over or
-  beside it: `ideogram4.py --edit frame.png --prompt "Add the words ..."`, or the frame as the subject of a
-  caption.
-- **Name the tool** the title names: its real logo laid on afterwards (Ideogram invents a lookalike), or its
-  name as the phrase.
+  page of tutorials nobody shows a card of type alone. Prefer composing from the render (no Ideogram card):
+  ```bash
+  uv run tools/thumbnail_compose.py extract --video projects/NAME/out/video.mp4 \
+    --at 12 --at 45 --at 90 --dir projects/NAME/thumbnail/frames
+  # pick a frame, then:
+  uv run tools/thumbnail_compose.py compose \
+    --frame projects/NAME/thumbnail/frames/frame-01-45.0s.png \
+    --phrase "WHAT IT COSTS" \
+    --logo brands/BRAND/assets/mark.png \
+    --out projects/NAME/out/thumbnail.png
+  ```
+  Or `contact_sheet.py` to browse, then `ideogram4.py --edit frame.png` when the phrase needs generated art.
+- **Name the tool** the title names: its real logo via `--logo` on `thumbnail_compose` (Ideogram invents a
+  lookalike), or its name as the phrase.
 - **Differ from the last one.** Look at the previous thumbnails of the series (`projects/*/out/thumbnail.*`):
   keep one constant (a character, a layout) and change the picture and the ground, so two episodes side by
   side are not taken for one video.

@@ -48,10 +48,11 @@ not a measurement of what they click.
 
 1. **Show the result.** A frame of the finished video, the real screen, the picture the tool made. A card of type
    is the one thing nobody else on the page is showing, and in the one study above that measured text, thumbnails with
-   more of it had fewer views (a correlation, not a cause).
+   more of it had fewer views (a correlation, not a cause). Compose from the master with
+   `uv run tools/thumbnail_compose.py extract|compose` (phrase + optional `--logo`), then judge with `thumb_sheet.py`.
 2. **Name the tool in the picture** when the title names it: its logo, large, or its name as the two words. A
    viewer who searched for a tool is checking that this video is about it. Ideogram cannot draw a real logo, so
-   lay the real one on afterwards (an SVG or PNG from the tool's own press kit, under its terms).
+   lay the real one on afterwards (`thumbnail_compose --logo`, or an SVG/PNG from the tool's press kit).
 3. **Let the title carry the search and the thumbnail carry the outcome:** a number, a cost, a time, the thing
    made. Never the title again.
 4. **Give a series one constant and change the rest.** One recurring figure or frame (a character, a layout) so a
@@ -69,7 +70,8 @@ not a measurement of what they click.
 
 - The YouTube Analytics API has refused thumbnail impressions and click-through when asked
   (`youtube_stats.py` reports it when it does). Get them from Studio: Analytics, Advanced mode, Content, with
-  impressions and click-through rate by traffic source, exported.
+  impressions and click-through rate by traffic source, exported. Then:
+  `uv run tools/youtube_stats.py --studio-export path/to/export.csv` (add `--json` for the rows).
 - Telling a 4% rate from a 6% rate takes about 1,900 impressions for each variant (at the usual 5% significance and 80% power). A video with a few hundred
   impressions cannot settle anything alone.
 - Run Test & compare on the two or three videos with the most impressions, with two variants that differ a lot (a
