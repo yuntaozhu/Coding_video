@@ -95,6 +95,25 @@ The `--sync` flag enables word-level time remapping, essential when TTS voice pa
 
 **How it works:** Scribe transcribes original → TTS generates new audio with timestamps → segment mapping (15 words/segment) → FFmpeg variable speed per segment.
 
+## Translate a finished film
+
+For a Remotion (or other) project that already has `public/audio/scenes/*.txt`, build a locale pack,
+edit the target language text, re-voice with the same clone, then activate and re-time:
+
+```bash
+uv run tools/translate_film.py init --project projects/<name> --lang zh --from-lang en
+# Edit public/audio/locales/zh/scenes/*.txt (agent or human; no machine-translation API)
+uv run tools/translate_film.py check --project projects/<name> --lang zh
+uv run tools/translate_film.py voice --project projects/<name> --lang zh --voice-id YOUR_CLONE
+uv run tools/translate_film.py activate --project projects/<name> --lang zh
+uv run tools/sync_timing.py --project projects/<name> --apply
+# Re-caption from the new audio, re-render, then qc.py --render --fix
+```
+
+Status lives in `artifacts/translate_pack.json`. Activating archives the source language under
+`public/audio/locales/<from-lang>/` first. Synthetic UI films should also point rebuilt screens at the
+app's own locale files for the target language (the pack carries that reminder).
+
 ## NotebookLM Branding
 
 Post-processes NotebookLM videos with custom branding. Solves the problem where redubbed TTS audio extends beyond the safe visual trim point.

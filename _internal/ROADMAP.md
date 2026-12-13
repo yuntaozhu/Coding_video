@@ -34,7 +34,7 @@ anything2explainer (per-shot contracts) — methods only; trees stay outside the
 | Per-shot beat folders | `artifacts/beats/<id>/contract.json` via `--beats` | Landed |
 | Manim / teaching / LTX segment / cartoon defs | `pipeline_defs/` + bridges | Landed (earlier); catalog now lists them on the front door |
 
-Still open (not this tranche): translate finished film, chaptered long-form template, richer Remotion DirectProbe / Manim bbox exporters beyond `layout_boxes.json`. Music steps 1–3 landed (`snap_cuts_to_beats` + `music_gen --repaint`); redeploy Modal/RunPod music_gen before calling repaint on a live endpoint.
+Still open (not this tranche): chaptered long-form template, richer Remotion DirectProbe / Manim bbox exporters beyond `layout_boxes.json`. Landed this fork: music steps 1–3; translate finished film (`tools/translate_film.py` locale pack → voice → activate → sync).
 
 ### 2026-12 vibe-editing → Lane 3 (landed)
 
@@ -107,9 +107,10 @@ Roughly in priority order within each group. Each item is sized to one session o
 - [ ] **Chaptered long-form template.** 10 to 30 minute videos rendered chapter by chapter with a cache, one
   ducked music bed, -14 LUFS, chapters and an `.srt`. Likely on concept-explainer-short's 16:9 path. #127 had the
   right design.
-- [ ] **Translate a finished video.** Translate each scene's `.txt`, re-voice with the same clone, re-caption and
-  re-time. Synthetic UI videos can also switch the rebuilt screens to the app's own locale files, which a screen
-  recording can't do.
+- [x] **Translate a finished video.** `tools/translate_film.py` + `lib/production/translate_pack.py`: locale pack
+  from `public/audio/scenes/*.txt`, edit target `.txt`, `voice` via `voiceover.py` (same clone), `activate` into
+  the active scenes dir, then `sync_timing` / captions / re-render. Pack reminds synthetic UI films to switch
+  rebuilt screens to the app's locale files. No machine-translation API; agents or humans write the target text.
 - [ ] **Data segments for recurring reviews.** One JSON per metric, refreshed by a script, shown at a quarterly
   zoom (townhalls) and a monthly one (KPI reviews). Only lines with numbers are re-voiced, and a data check fails
   the render when a number no longer matches the narration.

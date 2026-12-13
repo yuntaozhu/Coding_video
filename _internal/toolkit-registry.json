@@ -1108,6 +1108,22 @@
       "created": "2026-12-12",
       "updated": "2026-12-12"
     },
+    "translate_film": {
+      "path": "tools/translate_film.py",
+      "description": "Locale pack for a finished film: copy scene .txt into public/audio/locales/<lang>, check translations, re-voice with voiceover.py, activate into public/audio/scenes, then sync_timing / captions",
+      "usage": "uv run tools/translate_film.py init --project projects/my-video --lang zh",
+      "status": "beta",
+      "category": "utility",
+      "options": {
+        "init": "Create source+target locale copies from public/audio/scenes",
+        "status": "Show per-scene pending/translated/voiced/active",
+        "check": "Fail while target text still matches source",
+        "voice": "Run voiceover.py --scene-dir on the locale folder (same clone)",
+        "activate": "Copy locale scenes into the active scenes dir"
+      },
+      "created": "2026-12-13",
+      "updated": "2026-12-13"
+    },
     "vibe_edit": {
       "path": "tools/vibe_edit.py",
       "description": "Footage-first reel helpers: inventory, silence-probe, source-sheet, extract (grade/HDR), quad, concat, endcard, composite, mux, burn-captions, self-eval, render-edl",
