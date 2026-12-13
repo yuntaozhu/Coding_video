@@ -41,14 +41,34 @@ Read these from `.claude/skills/` (not copied into `.cursor/`):
 
 Ask once if Studio refine is wanted when the brief is a brand remake or marketing cut.
 
-### Lane 1 extras (recent)
+### Lane 1 extras (pipeline_defs)
 
-| Brief | Path |
-|-------|------|
-| Remotion promo with NL / Studio iteration | `remotion-bridge` + `openmontage-patterns/remotion-iteration-protocol.md`; tag `visual_mode` |
-| Faceless documentary stills | `documentary-bridge` + `documentary_pack.py` |
-| Whiteboard / kinetic diagram | `whiteboard-bridge` |
-| Stage gates and final render review | `openmontage-patterns` + `pipeline_gate.py` + `.claude/skills/video-design/render-review.md` |
+Say which def you scaffolded. Doctor fails if this table drifts from `pipeline_defs/*.yaml`.
+
+| Def | Next command | Bridge |
+|-----|--------------|--------|
+| `teacher-explainer` | `uv run tools/init_pipeline.py --project projects/<name> --def teacher-explainer` | `openmontage-patterns` |
+| `clean-explainer` | `uv run tools/init_pipeline.py --project projects/<name> --def clean-explainer` | `openmontage-patterns` |
+| `screen-demo` | `uv run tools/init_pipeline.py --project projects/<name> --def screen-demo` | `remotion-bridge` |
+| `hybrid` | `uv run tools/init_pipeline.py --project projects/<name> --def hybrid` | `openmontage-patterns` |
+| `documentary-stills` | `uv run tools/documentary_pack.py topics --project projects/<name> --apply` | `documentary-bridge` |
+| `whiteboard-explainer` | `uv run tools/init_pipeline.py --project projects/<name> --def whiteboard-explainer` | `whiteboard-bridge` |
+| `story-film` | `uv run tools/dramatron_scaffold.py init --project projects/<name> --logline "…"` | `dramatron-bridge` |
+| `teaching-explainer` | `uv run tools/teaching_scaffold.py from-vo --project projects/<name>` | `teaching-video-bridge` |
+| `kids-cartoon-short` | `uv run tools/cartoon_run.py --project projects/<name>` | `cartoon-story-craft` |
+| `ltx-segment-film` | `uv run tools/ltx_to_scene_plan.py --storyboard <board> --project projects/<name> --force` | `ltx-coding` |
+
+Also: Remotion Studio short loop (`remotion-bridge` + `openmontage-patterns/remotion-iteration-protocol.md`); tag `visual_mode`. Gates: `pipeline_gate.py` + render-review. Shared contract I/O: `lib/production/scene_plan_io.py`. Timing: `uv run tools/sync_timing_anchors.py --project … [--beats]`. Layout: `uv run tools/geometry_probe.py --project …`.
+
+### Upstream toolkit tools (v0.32+, keep on this fork)
+
+| Need | Tool / doc |
+|------|------------|
+| Release announcement Short from commits | `uv run tools/release_short.py --from vPREV --out projects/<name>` · `docs/releasing.md` · howto `credits` scene |
+| Cut-down with burned subs that follow cuts | `uv run tools/cutdown.py … --subtitles video.srt` · optional `--logo` |
+| Thumbnail evidence + Ideogram 4.6 / edit | `docs/thumbnails.md` · `/thumbnail` · `ideogram4.py --model 4.6` / `--edit` |
+| Schedule an uploaded private video | `youtube_upload.py --video-id ID --publish-at TIME` |
+| Modal GPU after v0.32 | `MODAL_PROXY_TOKEN_ID` + `MODAL_PROXY_TOKEN_SECRET` in `.env`; redeploy (`docs/modal-setup.md`) |
 
 ## Toolkit stack (always available)
 
@@ -63,13 +83,14 @@ Ask once if Studio refine is wanted when the brief is a brand remake or marketin
 
 1. Name the **lane** and word budget (`docs/timing.md`, ~2.4 words/s) before writing scenes.
 2. Design: `.claude/skills/video-design/` and `motion-craft.md`.
-3. Remotion: Studio short loop (one motion tweak per turn); `scene_plan` with `shot_intent` + `visual_mode`.
-4. Preview (Remotion Studio, OpenMotion Studio, or HyperFrames preview).
-5. Voice and music through toolkit tools; duck music under speech.
-6. `uv run tools/copy_lint.py` on on-screen text and narration.
-7. `uv run tools/pipeline_gate.py --project projects/<name> --stage compose` when story/session.
-8. `uv run tools/qc.py --project projects/<name>` then render, then `qc.py --render <mp4> --fix`.
-9. For gated projects, use `.claude/skills/video-design/render-review.md` on the final loudnorm master and sheet. Record timecoded findings only after real inspection, fix and recheck them, then record the exact render hash and pass `pipeline_gate --stage complete`. Never create an empty review before watching.
+3. Remotion: Studio short loop (one motion tweak per turn); `scene_plan` with `shot_intent` + `visual_mode` (writers go through `scene_plan_io`).
+4. After VO: `uv run tools/sync_timing_anchors.py --project projects/<name> --beats` so sentence anchors + beat contracts exist.
+5. Preview (Remotion Studio, OpenMotion Studio, or HyperFrames preview). Read `artifacts/geometry_report.json` before screenshot loops.
+6. Voice and music through toolkit tools; duck music under speech.
+7. `uv run tools/copy_lint.py` on on-screen text and narration.
+8. `uv run tools/geometry_probe.py --project projects/<name>` then `pipeline_gate.py --stage compose` when story/session.
+9. `uv run tools/qc.py --project projects/<name>` then render, then `qc.py --render <mp4> --fix`.
+10. For gated projects, use `.claude/skills/video-design/render-review.md` on the final loudnorm master and sheet. Findings marked `fixed` need a new render hash (set `prior_render.sha256` to the old one). Pass `pipeline_gate --stage complete`. Never create an empty review before watching.
 
 ## Neighbouring open source
 

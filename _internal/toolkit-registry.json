@@ -1086,7 +1086,26 @@
       "category": "project",
       "requires": "ffprobe for VO durations",
       "created": "2026-12-02",
-      "updated": "2026-12-02"
+      "updated": "2026-12-12"
+    },
+    "sync_timing_anchors": {
+      "path": "tools/sync_timing_anchors.py",
+      "description": "Refresh public/audio/timestamps.json and scene_plan sentence anchors from measured VO; optional artifacts/beats/<id> contracts",
+      "usage": "uv run tools/sync_timing_anchors.py --project projects/my-video [--beats]",
+      "status": "beta",
+      "category": "project",
+      "requires": "artifacts/scene_plan.json; ffprobe for VO durations",
+      "created": "2026-12-12",
+      "updated": "2026-12-12"
+    },
+    "geometry_probe": {
+      "path": "tools/geometry_probe.py",
+      "description": "Build artifacts/geometry_report.json from layout boxes + LTX/Blender/Manim/cartoon hits; blocks code_motion overlap/overflow at compose when present",
+      "usage": "uv run tools/geometry_probe.py --project projects/my-video [--layout artifacts/layout_boxes.json] [--check-compose]",
+      "status": "beta",
+      "category": "qc",
+      "created": "2026-12-12",
+      "updated": "2026-12-12"
     },
     "asset_manifest_check": {
       "path": "tools/asset_manifest_check.py",

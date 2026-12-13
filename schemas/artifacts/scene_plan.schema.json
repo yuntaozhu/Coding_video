@@ -61,7 +61,7 @@
           },
           "look": {
             "type": "string",
-            "description": "Optional picture stack. remotion_3d = Three/R3F; babylon_3d = Babylon.js; offline_clip = Blender/Manim clips. sim_bake needs artifacts/sim.json or an image sequence before compose.",
+            "description": "Optional picture stack. remotion_3d = Three/R3F; babylon_3d = Babylon.js; offline_clip = Blender/Manim clips; manim / hyperframes when those engines own the frame. sim_bake needs artifacts/sim.json or an image sequence before compose.",
             "enum": [
               "remotion_2d",
               "remotion_3d",
@@ -69,8 +69,51 @@
               "pixi_2d",
               "sim_bake",
               "offline_clip",
-              "shader_bg"
+              "shader_bg",
+              "manim",
+              "hyperframes"
             ]
+          },
+          "engine": {
+            "type": "string",
+            "description": "Per-shot engine when mixed; must be compatible with locked render_runtime.",
+            "enum": [
+              "remotion",
+              "manim",
+              "hyperframes",
+              "blender",
+              "ltx",
+              "ffmpeg",
+              "openmotion"
+            ]
+          },
+          "recipe_id": {
+            "type": "string",
+            "description": "Optional shotcraft / motion recipe id"
+          },
+          "cache_key": {
+            "type": "string",
+            "description": "Hash of per-shot sources for skip-if-unchanged renders"
+          },
+          "anchors": {
+            "type": "array",
+            "description": "Sentence-level TTS timing anchors (EcoVid-style symbolic binding)",
+            "items": {
+              "type": "object",
+              "required": ["id"],
+              "properties": {
+                "id": { "type": "string" },
+                "text": { "type": "string" },
+                "t_start": { "type": "number" },
+                "t_end": { "type": "number" },
+                "t_start_abs": { "type": "number" },
+                "t_end_abs": { "type": "number" },
+                "fact_id": {
+                  "type": "string",
+                  "description": "Optional facts.json claim id for teaching def"
+                }
+              }
+            }
           },
           "narrative_role": { "type": "string" },
           "information_role": { "type": "string" },

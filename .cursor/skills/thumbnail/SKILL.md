@@ -1,6 +1,6 @@
 ---
 name: "thumbnail"
-description: "Cursor wrapper for Claude Code `/thumbnail` in `agent-video-toolkit`. Use when the user wants: Generate a 1280x720 YouTube thumbnail for a project - hook phrase + brand colours as an Ideogram 4 JSON caption, text checked, written to out/thumbnail.png for /publish"
+description: "Cursor wrapper for Claude Code `/thumbnail` in `agent-video-toolkit`. Prefer a frame of the render as the picture, hook phrase + brand colours, Ideogram 4/4.6 JSON caption or --edit; see docs/thumbnails.md."
 ---
 
 # /thumbnail for Cursor
@@ -9,16 +9,13 @@ This skill is the Cursor entrypoint equivalent of the Claude Code slash command 
 
 ## Source of Truth
 
-Before acting, read the original workflow document:
+Before acting, read:
 
-`.claude/commands/thumbnail.md`
+1. `docs/thumbnails.md` (evidence order: show the result, name the tool, differ from the last one)
+2. `.claude/commands/thumbnail.md`
+3. `.claude/skills/ideogram4/` (`--model 4.6`, `--edit` Precise Edit)
 
-Also use these files when relevant:
-
-1. `CLAUDE.md`
-2. `_internal/toolkit-registry.json`
-3. `docs/cursor.md`
-4. `.claude/skills/*` (domain skills stay in place; do not copy them)
+Also use when relevant: `CLAUDE.md`, `_internal/toolkit-registry.json`, `docs/cursor.md`.
 
 ## Operating Rules
 

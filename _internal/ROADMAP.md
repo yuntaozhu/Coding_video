@@ -18,6 +18,31 @@ templates, components, their status) in [`toolkit-registry.json`](toolkit-regist
 
 ---
 
+## 2026-12 module collaboration (landed)
+
+Cross-lane contract bus after many bridge additions. Inspired by EcoVid (symbolic TTS
+anchors + geometry feedback), VibeVideoBench (repair must re-deliver), and paper-videos /
+anything2explainer (per-shot contracts) — methods only; trees stay outside the monorepo.
+
+| Piece | Where | State |
+|-------|-------|-------|
+| Single `scene_plan` write path | `lib/production/scene_plan_io.py` | Landed; Dramatron / teaching / LTX / cartoon / `motion_to_scene_plan` call it |
+| Pipeline def ↔ skill sync | `lib/production/pipeline_catalog.py` + doctor `toolkit:pipeline_catalog` | Landed |
+| Sentence timing anchors | `lib/production/timing_anchors.py`, `tools/sync_timing_anchors.py`, `public/audio/timestamps.json` | Landed; compose prefers anchors when present |
+| Geometry report | `lib/production/geometry_report.py`, `tools/geometry_probe.py` | Landed; blocks `code_motion` overlap/overflow when report exists |
+| Repair / job gate | `validate_render_review` prior_render + geometry check_id; `video_job` fails gated projects without `scene_plan` | Landed |
+| Per-shot beat folders | `artifacts/beats/<id>/contract.json` via `--beats` | Landed |
+| Manim / teaching / LTX segment / cartoon defs | `pipeline_defs/` + bridges | Landed (earlier); catalog now lists them on the front door |
+
+Still open (not this tranche): music snap-to-beat, translate finished film, chaptered long-form template, richer Remotion DirectProbe / Manim bbox exporters beyond `layout_boxes.json`.
+
+Synced from upstream **v0.32.0** (2026-12-11): `release_short.py`, cut-down burned subtitles,
+Ideogram 4.6 + `--edit`, fireside/drawing_room lecture sets, Modal `requires_proxy_auth`,
+howto credits / heard / watch, `docs/thumbnails.md` / `docs/releasing.md`. Fork Cursor gates and
+`scene_plan_io` kept on top.
+
+---
+
 ## In flight
 
 | What | Where | State |

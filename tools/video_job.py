@@ -1967,8 +1967,9 @@ def step_qc(job: dict, render: Path) -> tuple[Path, dict]:
 def _maybe_pipeline_gate(job: dict, render: Path) -> dict | None:
     """Run OpenMontage-adapted pipeline_gate when the job project is gated.
 
-    Skips quietly when pipeline.yaml or scene_plan are absent (typical brief→job
-    templates). On gated projects: ensure a contact sheet, then --stage complete.
+    Skips quietly when pipeline.yaml is absent (typical brief→job templates).
+    When pipeline.yaml exists, scene_plan.json is required — missing plan fails
+    with the scaffold / export commands rather than skipping the gate.
     """
     proj = Path(job.get("project_dir") or "")
     if not proj.is_dir():
@@ -1976,7 +1977,17 @@ def _maybe_pipeline_gate(job: dict, render: Path) -> dict | None:
     if not (proj / "pipeline.yaml").is_file():
         return None
     if not (proj / "artifacts" / "scene_plan.json").is_file():
-        return None
+        hint = (
+            "missing artifacts/scene_plan.json on a gated project — run one of: "
+            "uv run tools/init_pipeline.py --project <path> --def <def>; "
+            "uv run tools/motion_to_scene_plan.py --project <path> --apply; "
+            "uv run tools/ltx_to_scene_plan.py --storyboard <board> --project <path> --force; "
+            "uv run tools/cartoon_export_scene_plan.py --project <path> --force; "
+            "uv run tools/teaching_scaffold.py from-vo --project <path>; "
+            "or dramatron_scaffold export --scene-plan"
+        )
+        add_event(job, "pipeline_gate", hint, ok=False)
+        return {"ok": False, "errors": [hint], "skipped": False}
 
     sheet = render.with_name(render.stem + ".sheet.png")
     if not sheet.exists() or sheet.stat().st_mtime + 1 < render.stat().st_mtime:

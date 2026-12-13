@@ -1113,8 +1113,17 @@ def apply_vo_sync(project: Path, *, default_dur_s: float = 8.0) -> dict[str, Any
 
     if scenes:
         plan["scenes"] = scenes
-        plan_path.parent.mkdir(parents=True, exist_ok=True)
-        plan_path.write_text(json.dumps(plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        from lib.production.scene_plan_io import write_scene_plan
+        from lib.production.timing_anchors import sync_project_timestamps
+        from lib.production.scene_plan_io import apply_anchors_to_plan
+
+        write_scene_plan(project, plan, path=plan_path)
+        try:
+            synced_ts = sync_project_timestamps(project, plan)
+            plan = apply_anchors_to_plan(plan, synced_ts.get("anchors_by_scene") or {})
+            write_scene_plan(project, plan, path=plan_path)
+        except Exception:  # noqa: BLE001 — VO sync still succeeds without anchors
+            pass
 
     if updated_shots and shots:
         save_shot_list(project, shots)
@@ -1837,8 +1846,8 @@ def export_shot_artifacts(
         written.append(motion)
 
     if write_scene_plan:
-        plan_path = project / "artifacts" / "scene_plan.json"
-        plan_path.parent.mkdir(parents=True, exist_ok=True)
+        from lib.production.scene_plan_io import write_scene_plan as _write_scene_plan
+
         # Prefer on-disk shot_list when present so directing edits survive re-export
         try:
             shots_for_plan = load_shot_list(project)
@@ -1851,10 +1860,7 @@ def export_shot_artifacts(
             runtime=runtime,
             default_dur_s=default_dur_s,
         )
-        plan_path.write_text(
-            json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
-            encoding="utf-8",
-        )
+        plan_path = _write_scene_plan(project, payload)
         written.append(plan_path)
 
     return written

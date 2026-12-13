@@ -1,0 +1,26 @@
+{
+  "version": "1.0",
+  "id": "s02_multishot_demo",
+  "shot_intent": "a brick fish sign wobbles",
+  "visual_mode": "hybrid",
+  "engine": "ltx",
+  "look": "offline_clip",
+  "recipe_id": null,
+  "cache_key": null,
+  "anchors": [
+    {
+      "id": "s02_multishot_demo_a1",
+      "text": "s02_multishot_demo",
+      "t_start": 0.0,
+      "t_end": 5.042,
+      "t_start_abs": 5.042,
+      "t_end_abs": 10.084
+    }
+  ],
+  "sources": [],
+  "start_sec": 5.042,
+  "end_sec": 10.084,
+  "duration_sec": 5.042,
+  "qc": {},
+  "succ_rendered": false
+}

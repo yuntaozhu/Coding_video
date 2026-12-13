@@ -16,7 +16,8 @@ From Remotion + coding-agent practice (promo one-shots, Ceccarelli-style session
 ## Agent checklist (per scene)
 
 ```text
-[ ] shot_intent + visual_mode set in artifacts/scene_plan.json
+[ ] shot_intent + visual_mode set in artifacts/scene_plan.json (via scene_plan_io)
+[ ] Read artifacts/geometry_report.json text residuals before asking for screenshots
 [ ] Studio preview at in/mid/out frames
 [ ] One motion tweak if off
 [ ] copy_lint on new on-screen words
@@ -26,6 +27,8 @@ From Remotion + coding-agent practice (promo one-shots, Ceccarelli-style session
 ## After the cut
 
 ```bash
+uv run tools/sync_timing_anchors.py --project projects/<name> --beats
+uv run tools/geometry_probe.py --project projects/<name>
 uv run tools/pipeline_gate.py --project projects/<name> --stage compose
 uv run tools/contact_sheet.py projects/<name>/out/storyfilm.mp4
 uv run tools/qc.py --render projects/<name>/out/storyfilm.mp4 --fix

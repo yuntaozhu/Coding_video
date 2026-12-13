@@ -278,10 +278,9 @@ def main() -> int:
     print(f"# scenes={len(plan['scenes'])}", file=sys.stderr)
 
     if args.apply:
-        dest = project / "artifacts"
-        dest.mkdir(parents=True, exist_ok=True)
-        path = dest / "scene_plan.json"
-        path.write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        from lib.production.scene_plan_io import write_scene_plan
+
+        path = write_scene_plan(project, plan)
         print(f"wrote {path}", file=sys.stderr)
     return 0
 

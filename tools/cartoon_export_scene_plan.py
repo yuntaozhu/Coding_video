@@ -18,6 +18,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from lib.cartoon.to_scene_plan import timeline_to_scene_plan
+from lib.production.scene_plan_io import write_scene_plan
 from lib.production.validate_artifacts import validate_scene_plan
 
 
@@ -48,8 +49,7 @@ def main() -> int:
                 print(f"  - {e}")
         return 0 if not errors else 1
 
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    write_scene_plan(project, plan, path=out)
 
     summary = {
         "ok": not errors,

@@ -29,6 +29,11 @@ from lib.production.delivery_promise import (  # noqa: E402
 from lib.production.playbook import load_playbook  # noqa: E402
 from lib.production.slideshow_risk import score_slideshow_risk  # noqa: E402
 from frame_purity import picture_roots, scan_project  # noqa: E402
+from lib.production.geometry_report import (  # noqa: E402
+    compose_blocking_errors,
+    load_report as load_geometry_report,
+)
+from lib.production.timing_anchors import validate_anchor_coverage  # noqa: E402
 from lib.production.validate_artifacts import (  # noqa: E402
     sha256_file,
     sim_bake_present,
@@ -429,18 +434,45 @@ def check_project(project: Path, stage: str) -> tuple[list[str], list[str], dict
                 "schema_errors": schema_errors,
             }
 
-            # VO sync
+            # VO sync — sentence anchors replace whole-span ±1.5s when present
             vo_cfg = ((project_json.get("audio") or {}).get("voiceover") or {})
             vo_deferred = str(vo_cfg.get("status") or "").lower() == "deferred"
             vo = _vo_duration(project)
             span = _scene_span(scenes)
-            if vo is not None and span > 0:
+            anchored = any(
+                isinstance(s, dict) and s.get("anchors") for s in scenes
+            )
+            if anchored:
+                anchor_errors = validate_anchor_coverage(plan)
+                report["checks"]["vo_anchors"] = {
+                    "ok": not anchor_errors,
+                    "errors": anchor_errors,
+                }
+                for ae in anchor_errors:
+                    errors.append(f"vo_anchor: {ae}")
+                # Still record span drift as warning only when anchors drive timing
+                if vo is not None and span > 0:
+                    drift = abs(span - vo)
+                    report["checks"]["vo_sync"] = {
+                        "vo_sec": round(vo, 3),
+                        "scene_span_sec": round(span, 3),
+                        "drift_sec": round(drift, 3),
+                        "deferred": vo_deferred,
+                        "mode": "anchors",
+                    }
+                    if drift > VO_TOLERANCE_SEC:
+                        warnings.append(
+                            f"VO/scene drift {drift:.1f}s (anchors present; "
+                            f"span check is advisory)"
+                        )
+            elif vo is not None and span > 0:
                 drift = abs(span - vo)
                 report["checks"]["vo_sync"] = {
                     "vo_sec": round(vo, 3),
                     "scene_span_sec": round(span, 3),
                     "drift_sec": round(drift, 3),
                     "deferred": vo_deferred,
+                    "mode": "span",
                 }
                 if drift > VO_TOLERANCE_SEC:
                     msg = (
@@ -461,6 +493,21 @@ def check_project(project: Path, stage: str) -> tuple[list[str], list[str], dict
                     warnings.append("could not measure VO duration under public/audio")
             if vo_deferred and stage in ("qc", "complete") and not any("deferred" in e for e in errors):
                 errors.append("audio.voiceover.status is still 'deferred' in project.json")
+
+            # Geometry residuals (EcoVid-style text report; optional until present)
+            geom = load_geometry_report(project)
+            if geom is not None:
+                geom_errors = compose_blocking_errors(geom, plan)
+                report["checks"]["geometry"] = {
+                    "path": str(project / "artifacts" / "geometry_report.json"),
+                    "summary": geom.get("summary"),
+                    "blocking": geom_errors,
+                    "ok": not geom_errors,
+                }
+                for ge in geom_errors:
+                    errors.append(ge)
+            else:
+                report["checks"]["geometry"] = {"ok": True, "skipped": True}
 
             # slideshow risk
             renderer_family = (

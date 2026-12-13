@@ -1,0 +1,26 @@
+{
+  "version": "1.0",
+  "id": "s01_map_i2v",
+  "shot_intent": "two small hands press the map open as soft golden light blooms at the seam",
+  "visual_mode": "generated_plate",
+  "engine": "ltx",
+  "look": "offline_clip",
+  "recipe_id": null,
+  "cache_key": null,
+  "anchors": [
+    {
+      "id": "s01_map_i2v_a1",
+      "text": "s01_map_i2v",
+      "t_start": 0.0,
+      "t_end": 5.042,
+      "t_start_abs": 0.0,
+      "t_end_abs": 5.042
+    }
+  ],
+  "sources": [],
+  "start_sec": 0.0,
+  "end_sec": 5.042,
+  "duration_sec": 5.042,
+  "qc": {},
+  "succ_rendered": false
+}

@@ -72,7 +72,8 @@ def build_teaching_scene_plan(
                 "duration_sec": dur,
                 "shot_intent": sec.get("title") or sec["id"],
                 "visual_mode": "code_motion",
-                "look": "offline_clip",
+                "look": "manim",
+                "engine": "manim",
                 "narrative_role": "explain",
                 "on_screen": sec.get("title") or "",
                 "vo": f"public/audio/scenes/{sec['id']}.mp3",
@@ -82,6 +83,7 @@ def build_teaching_scene_plan(
                     "engine_hint": "manim",
                     "title": sec.get("title") or "",
                 },
+                "anchors": [],
             }
         )
         t += dur

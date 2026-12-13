@@ -58,16 +58,33 @@ Remotion Lane 1 loop: `remotion-iteration-protocol.md` + kickstart inventory und
 
 ## Pipeline defs
 
-`pipeline_defs/` — `teacher-explainer`, `clean-explainer`, `screen-demo`, `hybrid`,
-`documentary-stills`, `whiteboard-explainer`.
+`pipeline_defs/` (keep in sync with `lib/production/pipeline_catalog.py` and
+`ai-coding-video`): `teacher-explainer`, `clean-explainer`, `screen-demo`,
+`hybrid`, `documentary-stills`, `whiteboard-explainer`, `story-film`,
+`teaching-explainer`, `kids-cartoon-short`, `ltx-segment-film`.
+
+| Def | Next command | Bridge |
+|-----|--------------|--------|
+| `teacher-explainer` | `uv run tools/init_pipeline.py --project projects/<name> --def teacher-explainer` | this skill |
+| `clean-explainer` | `uv run tools/init_pipeline.py --project projects/<name> --def clean-explainer` | this skill |
+| `screen-demo` | `uv run tools/init_pipeline.py --project projects/<name> --def screen-demo` | `remotion-bridge` |
+| `hybrid` | `uv run tools/init_pipeline.py --project projects/<name> --def hybrid` | this skill |
+| `documentary-stills` | `uv run tools/documentary_pack.py topics --project projects/<name> --apply` | `documentary-bridge` |
+| `whiteboard-explainer` | `uv run tools/init_pipeline.py --project projects/<name> --def whiteboard-explainer` | `whiteboard-bridge` |
+| `story-film` | `uv run tools/dramatron_scaffold.py init --project projects/<name> --logline "…"` | `dramatron-bridge` |
+| `teaching-explainer` | `uv run tools/teaching_scaffold.py from-vo --project projects/<name>` | `teaching-video-bridge` |
+| `kids-cartoon-short` | `uv run tools/cartoon_run.py --project projects/<name>` | `cartoon-story-craft` |
+| `ltx-segment-film` | `uv run tools/ltx_to_scene_plan.py --storyboard <board> --project projects/<name> --force` | `ltx-coding` |
 
 Reference-driven routes: `video-reference-analyst.md` +
 `docs/reference-cases/youtube-documentary-and-whiteboard.md`.
 
-Optional MOTION → plan:
+Optional MOTION → plan / timing anchors / geometry:
 
 ```bash
 uv run tools/motion_to_scene_plan.py --project projects/<name> --apply
+uv run tools/sync_timing_anchors.py --project projects/<name> --beats
+uv run tools/geometry_probe.py --project projects/<name>
 ```
 
 Documentary packs (YouTube autopilot route):
@@ -90,9 +107,13 @@ uv run tools/init_pipeline.py --project projects/<name> --def whiteboard-explain
 uv run templates/whiteboard-explainer/build.py --project projects/<name>
 ```
 
+Story / teaching checkpoints (same stage names): script lock → measured VO /
+anchors → per-shot sources under `artifacts/beats/<id>/` → geometry + QC.
+
 Long films: `chunking-protocol.md` (≤120s parts) + `tools/chunk_concat.py`.
 
-Complete gate also writes `artifacts/render_report.json`.
+Complete gate also writes `artifacts/render_report.json`. Findings marked
+`fixed` must re-deliver a new render hash (`prior_render.sha256` ≠ current).
 
 ## New project scaffold
 

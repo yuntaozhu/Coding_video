@@ -16,13 +16,27 @@ Claude Code has deep knowledge in:
 | **playwright-recording** | Browser automation: record demos as video |
 | **video-design** | Visual design for video: colour by act, one data accent, type steps, a contact-sheet critique; takes direction from any design skill ([design sources](../README.md#design-sources)) |
 | **qwen-edit** | AI image editing: prompting patterns and best practices |
-| **ideogram4** | AI image generation with legible text in the image: title cards, thumbnails, exact brand colors |
+| **ideogram4** | AI image generation with legible text: title cards, thumbnails; `--model 4.6` and `--edit` for Precise Edit (v0.32) |
 | **acestep** | AI music generation: prompts, lyrics, scene presets, video integration |
 | **ltx2** | AI video generation: text-to-video, image-to-video; storyboard lint/cache (`docs/ltx-coding.md`) |
 | **parody-short** | Comedy shorts about a group's own life or a shared topic, in a borrowed genre: in-jokes from the group's own chat and docs, costumed and animated photos or an invented cast, sound placed on the movement, vertical cuts |
-| **blender** *(optional)* | 3D from a JSON shot spec: a rigged cartoon cast acting on cue, a scene that turns out to be on a laptop, an app on a phone or a 3D model on a studio stage; every camera checked before the render; as a film or as clips in any video. Needs [Blender](blender.md) and renders in minutes with a GPU. Characters fitted from a generated 3D model are experimental |
+| **blender** *(optional)* | 3D from a JSON shot spec: fitted cast, desk/kitchen/pub/studio, fireside & drawing_room (experimental, v0.32), every camera checked before render; film or clips. Needs [Blender](blender.md) |
 | **moviepy** | Python video composition: overlay text on LTX-2/SadTalker output, build.py-style projects |
 | **runpod** | Cloud GPU: setup, Docker images, endpoint management, costs |
+
+Cursor bridge skills (Generate lane extras; see `docs/cursor-ecosystem.md`):
+
+| Bridge | Role |
+|--------|------|
+| **openmontage-patterns** | Stage gates, `pipeline_gate`, playbooks, all `pipeline_defs` |
+| **dramatron-bridge** / **directing-bridge** / **director-lens-bridge** / **screenwriting-bridge** | Story-film hierarchy → MOTION / scene_plan |
+| **teaching-video-bridge** | Manim + VO teaching-explainer |
+| **cartoon-story-craft** | Kids cartoon short (timeline / cues; film regen gated) |
+| **ltx-coding** | LTX storyboard contract → scene_plan |
+| **documentary-bridge** / **whiteboard-bridge** | Faceless stills / kinetic whiteboard |
+| **remotion-bridge** / **hyperframes-bridge** / **shotcraft-bridge** | Code motion / HTML motion / product promo recipes |
+
+Shared production runtime (`lib/production/`): `scene_plan_io` (single write path), `timing_anchors` + `tools/sync_timing_anchors.py`, `geometry_report` + `tools/geometry_probe.py`, `pipeline_catalog` (doctor sync).
 
 > The always-current catalog of skills, commands, tools, and templates lives in [`_internal/toolkit-registry.json`](../_internal/toolkit-registry.json).
 
@@ -42,9 +56,11 @@ Claude Code has deep knowledge in:
 | `/generate-voiceover` | Generate AI voiceover from a script |
 | `/redub` | Redub existing video with a different voice |
 | `/voice-clone` | Record, test, and save a cloned voice to a brand |
-| `/thumbnail` | Generate a YouTube thumbnail with Ideogram 4 (hook phrase + brand colours) |
-| `/publish` | Publish a finished video to YouTube (metadata auto-filled from `project.json`) |
+| `/thumbnail` | Thumbnail from a frame/result + hook phrase; evidence notes in `docs/thumbnails.md` |
+| `/publish` | Publish to YouTube (metadata from `project.json`); schedule with `youtube_upload.py --video-id --publish-at` |
 | `/versions` | Check dependency versions and toolkit updates |
+
+Upstream v0.32 tools (always via `uv run tools/...`): `release_short.py` (commit range → Short draft + credits + highlights), `cutdown.py --subtitles` / `cutdown_subtitles.py` (captions that follow cuts), `ideogram4.py --edit` / `--model 4.6`. Modal endpoints need `MODAL_PROXY_TOKEN_*` (`docs/modal-setup.md`).
 
 > **Note:** After creating or modifying commands/skills, restart Claude Code to load changes.
 

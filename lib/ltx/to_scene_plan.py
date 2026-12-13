@@ -70,9 +70,11 @@ def storyboard_to_scene_plan(
                 "shot_intent": _intent(shot),
                 "visual_mode": _visual_mode(shot),
                 "look": shot.get("look") or "offline_clip",
+                "engine": "ltx",
                 "start_sec": start,
                 "end_sec": end,
                 "duration_sec": dur,
+                "anchors": [],
                 "ltx": {
                     "mode": shot.get("mode"),
                     "stage": stage,

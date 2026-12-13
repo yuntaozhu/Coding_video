@@ -25,6 +25,10 @@ Say which lane you chose before writing scenes.
 Finish every lane with `uv run tools/qc.py --render <mp4> [--fix]`. Voice, brands and
 `copy_lint` stay in this toolkit unless the user asks otherwise.
 
+Upstream v0.32 additions that stay in this hub (not a fifth lane): `release_short.py` +
+howto credits, `cutdown.py --subtitles`, Ideogram `--edit` / `--model 4.6`,
+`docs/thumbnails.md`, Modal proxy tokens. See `.cursor/skills/ai-coding-video`.
+
 ## How Cursor should choose
 
 1. Map the brief to one of the four lanes above (`ai-coding-video` skill).
@@ -101,11 +105,15 @@ may keep `MOTION.md` beside `PLAN.md`; OpenMotion and agents share that file.
 | Source | In this toolkit |
 |--------|-----------------|
 | [OpenMontage](https://github.com/OpenMontageInc/OpenMontage) | `lib/production/` + `tools/pipeline_gate.py`; skill `openmontage-patterns`; optional local `_vendor/OpenMontage` (gitignored, non-commercial) |
+| Shared scene contract | `lib/production/scene_plan_io.py` (all writers); `pipeline_catalog.py` (doctor sync of `pipeline_defs` ↔ front skills) |
+| Sentence TTS anchors | `tools/sync_timing_anchors.py` → `public/audio/timestamps.json` + scene `anchors` |
+| Geometry residuals | `tools/geometry_probe.py` → `artifacts/geometry_report.json` (text residuals before screenshot loops) |
+| Per-shot contracts | `artifacts/beats/<id>/contract.json` (`--beats`); skip when `cache_key` unchanged |
 | YouTube documentary route | `documentary-bridge` + `documentary_pack.py` + `templates/documentary-stills` ([case](reference-cases/youtube-documentary-and-whiteboard.md)) |
 | YouTube whiteboard route | `whiteboard-bridge` + `templates/whiteboard-explainer` |
 | Remotion + coding agents | `remotion-bridge` + `remotion-iteration-protocol.md` + `visual_mode` ([case](reference-cases/remotion-agent-medium.md)) |
 | video-use reading model | Word-level transcript + sparse filmstrips, not every frame |
-| reelbench / Superpowers review | Render → critique → fix → re-render before ship |
+| reelbench / Superpowers review | Render → critique → fix → re-render before ship (`prior_render.sha256` must change for `fixed`) |
 
 Do not set `phase: complete` until `uv run tools/pipeline_gate.py --project projects/<name> --stage complete` passes.
 

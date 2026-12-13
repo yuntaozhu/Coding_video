@@ -20,6 +20,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SIBLING_ROOT = ROOT.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 
 def _npx() -> str:
@@ -309,6 +311,33 @@ def checks() -> list[dict]:
         ok=(ROOT / "tools" / "pipeline_gate.py").is_file()
         and (ROOT / "lib" / "production" / "slideshow_risk.py").is_file(),
         detail="OpenMontage-adapted gates (lib/production + tools/pipeline_gate.py)",
+        lane="1",
+        required=True,
+    )
+    # pipeline_defs ↔ front-door skills stay in sync (module collaboration)
+    try:
+        from lib.production.pipeline_catalog import catalog_report
+
+        _cat = catalog_report(ROOT)
+        _cat_ok = bool(_cat.get("ok"))
+        _cat_detail = (
+            "pipeline_defs match PIPELINE_ROUTES + ai-coding-video/openmontage skills"
+            if _cat_ok
+            else (
+                f"missing_routes={_cat.get('missing_routes')} "
+                f"extra_routes={_cat.get('extra_routes')} "
+                f"skill_gaps={_cat.get('skill_gaps')}"
+            )
+        )
+    except Exception as exc:  # noqa: BLE001
+        _cat_ok = False
+        _cat_detail = f"pipeline_catalog import failed: {exc}"
+    add(
+        "toolkit:pipeline_catalog",
+        ok=_cat_ok
+        and (ROOT / "lib" / "production" / "scene_plan_io.py").is_file()
+        and (ROOT / "tools" / "geometry_probe.py").is_file(),
+        detail=_cat_detail,
         lane="1",
         required=True,
     )

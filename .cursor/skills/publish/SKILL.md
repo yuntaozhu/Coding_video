@@ -27,6 +27,8 @@ Also use these files when relevant:
 3. Read domain skills from `.claude/skills/` when they help the task.
 4. If the user request maps directly to this command, follow the original command flow in Cursor Agent mode.
 5. Run Python tools from the toolkit root with `uv run tools/...`.
+6. Shorts: `cutdown.py` first; burn cut-following subs with `--subtitles` (and optional `--logo`). Schedule a private upload with `youtube_upload.py --video-id … --publish-at …` (`docs/youtube-upload.md`).
+7. Toolkit release Shorts: `release_short.py` + `docs/releasing.md` (howto `credits` scene).
 
 ## Related Toolkit Skills
 

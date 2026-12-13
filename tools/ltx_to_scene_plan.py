@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT))
 
 from lib.ltx.storyboard import load_storyboard, validate_storyboard  # noqa: E402
 from lib.ltx.to_scene_plan import storyboard_to_scene_plan  # noqa: E402
+from lib.production.scene_plan_io import write_scene_plan  # noqa: E402
 from lib.production.validate_artifacts import validate_scene_plan  # noqa: E402
 
 
@@ -64,8 +65,8 @@ def main() -> int:
         print(f"keep {out} (use --force to overwrite)", file=sys.stderr)
         return 1 if errors else 0
 
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    project_for_write = out.parent.parent if out.name == "scene_plan.json" else out.parent
+    write_scene_plan(project_for_write, plan, path=out)
 
     summary = {
         "ok": not errors,

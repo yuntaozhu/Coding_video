@@ -1,0 +1,35 @@
+{
+  "version": "1.0",
+  "scenes": {
+    "s01_map_i2v": {
+      "audio": null,
+      "duration_sec": 5.042,
+      "t0": 0.0,
+      "anchors": [
+        {
+          "id": "s01_map_i2v_a1",
+          "text": "s01_map_i2v",
+          "t_start": 0.0,
+          "t_end": 5.042,
+          "t_start_abs": 0.0,
+          "t_end_abs": 5.042
+        }
+      ]
+    },
+    "s02_multishot_demo": {
+      "audio": null,
+      "duration_sec": 5.042,
+      "t0": 5.042,
+      "anchors": [
+        {
+          "id": "s02_multishot_demo_a1",
+          "text": "s02_multishot_demo",
+          "t_start": 0.0,
+          "t_end": 5.042,
+          "t_start_abs": 5.042,
+          "t_end_abs": 10.084
+        }
+      ]
+    }
+  }
+}

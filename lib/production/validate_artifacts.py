@@ -32,6 +32,20 @@ LOOKS = frozenset(
         "sim_bake",
         "offline_clip",
         "shader_bg",
+        "manim",
+        "hyperframes",
+    }
+)
+
+SCENE_ENGINES = frozenset(
+    {
+        "remotion",
+        "manim",
+        "hyperframes",
+        "blender",
+        "ltx",
+        "ffmpeg",
+        "openmotion",
     }
 )
 
@@ -84,6 +98,26 @@ def validate_scene_plan(plan: dict[str, Any]) -> list[str]:
         if look is not None and look != "":
             if str(look) not in LOOKS:
                 errors.append(f"{prefix}: look {look!r} not in {sorted(LOOKS)}")
+        engine = scene.get("engine")
+        if engine is not None and engine != "":
+            if str(engine) not in SCENE_ENGINES:
+                errors.append(f"{prefix}: engine {engine!r} not in {sorted(SCENE_ENGINES)}")
+        anchors = scene.get("anchors")
+        if anchors is not None and not isinstance(anchors, list):
+            errors.append(f"{prefix}: anchors must be an array")
+        elif isinstance(anchors, list):
+            for j, a in enumerate(anchors):
+                if not isinstance(a, dict):
+                    errors.append(f"{prefix}.anchors[{j}]: must be an object")
+                    continue
+                if not a.get("id"):
+                    errors.append(f"{prefix}.anchors[{j}]: missing id")
+                for key in ("t_start", "t_end"):
+                    if key in a:
+                        try:
+                            float(a[key])
+                        except (TypeError, ValueError):
+                            errors.append(f"{prefix}.anchors[{j}].{key} must be a number")
         has_span = ("start_sec" in scene and "end_sec" in scene) or "duration_sec" in scene
         if not has_span and not scene.get("exclude_from_vo_sync"):
             errors.append(f"{prefix}: need start_sec/end_sec or duration_sec")
@@ -329,6 +363,7 @@ def validate_render_review(
         errors.append("findings must be an array (use [] when the review found no issues)")
     else:
         resolutions = {"fixed", "accepted", "not_a_defect"}
+        fixed_ids: list[str] = []
         for index, finding in enumerate(findings):
             prefix = f"findings[{index}]"
             if not isinstance(finding, dict):
@@ -341,5 +376,53 @@ def validate_render_review(
                 errors.append(
                     f"{prefix}.resolution must be one of {sorted(resolutions)}"
                 )
+            # Prefer machine check_id for repair loop; fall back to finding id.
+            check_id = finding.get("check_id")
+            if check_id is not None and (
+                not isinstance(check_id, str) or not check_id.strip()
+            ):
+                errors.append(f"{prefix}.check_id must be a non-empty string when set")
+            if finding.get("resolution") == "fixed":
+                fixed_ids.append(str(check_id or finding.get("id") or ""))
+
+        # VibeVideoBench-style: "fixed" requires the review to bind a new render.
+        # If prior_render.sha256 is recorded and equals current, the film was not redelivered.
+        prior = review.get("prior_render")
+        if fixed_ids and isinstance(prior, dict):
+            prior_hash = prior.get("sha256")
+            current = None
+            render_record = review.get("render")
+            if isinstance(render_record, dict):
+                current = render_record.get("sha256")
+            if (
+                isinstance(prior_hash, str)
+                and isinstance(current, str)
+                and prior_hash.lower() == current.lower()
+            ):
+                errors.append(
+                    "findings marked fixed but prior_render.sha256 equals render.sha256 — "
+                    "re-render after the fix, then update the review"
+                )
+
+        # Geometry / VO check_ids marked fixed must not still fail in geometry_report
+        geom_path = project / "artifacts" / "geometry_report.json"
+        if fixed_ids and geom_path.is_file():
+            try:
+                geom = json.loads(geom_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError):
+                geom = None
+            if isinstance(geom, dict):
+                open_errors = {
+                    str(r.get("check_id"))
+                    for r in (geom.get("residuals") or [])
+                    if isinstance(r, dict)
+                    and r.get("severity") == "error"
+                    and r.get("check_id")
+                }
+                still_open = [cid for cid in fixed_ids if cid in open_errors]
+                for cid in still_open:
+                    errors.append(
+                        f"finding check_id {cid!r} marked fixed but still open in geometry_report"
+                    )
 
     return errors

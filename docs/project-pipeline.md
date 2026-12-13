@@ -114,12 +114,15 @@ Compose fails when:
 3. Slideshow risk verdict is `fail`
 4. Delivery promise motion ratio not met
 5. Brand directory missing (unless brand is `video-toolkit` with palette in `design.md`)
-6. Scene span vs measured VO drifts by more than 1.5s
+6. Scene span vs measured VO drifts by more than 1.5s — **or**, when scenes carry `anchors`, a sentence anchor falls outside its scene span (anchors win; span drift becomes a warning)
 7. Remotion picture source (`remotion/src`, `src`, or `lib`) calls `Date.now()`, `performance.now()`, `Math.random()`, `useFrame(`, or `random(null)` (`tools/frame_purity.py`)
 8. A scene tagged `look: sim_bake` has neither `artifacts/sim.json` nor an image sequence in `artifacts/sim_frames/` or `public/sim/`
 9. A required asset manifest has missing or empty local files, stale file status, incomplete provenance, rejected/pending approval, or an invalid approval record
+10. `artifacts/geometry_report.json` exists and lists open overlap / overflow / occlusion / camera_block residuals on `code_motion` scenes (`uv run tools/geometry_probe.py`)
 
-Complete additionally requires a final contact sheet newer than the render, a loudnorm master, and `artifacts/render_review.json` whose path and SHA-256 match the selected render.
+Complete additionally requires a final contact sheet newer than the render, a loudnorm master, and `artifacts/render_review.json` whose path and SHA-256 match the selected render. Findings marked `fixed` must not share `prior_render.sha256` with the current render, and must not still fail in `geometry_report`.
+
+Shared writers: every lane writes `scene_plan` through `lib/production/scene_plan_io.py`. Refresh sentence timing with `uv run tools/sync_timing_anchors.py --project projects/<name> [--beats]` (writes `public/audio/timestamps.json` and optional `artifacts/beats/<id>/contract.json`).
 
 ## Runtime lock
 
@@ -164,6 +167,10 @@ Record the review in `artifacts/render_review.json`:
 ```json
 {
   "version": "1.0",
+  "prior_render": {
+    "path": "out/storyfilm.loudnorm.mp4",
+    "sha256": "<SHA-256 before the fix>"
+  },
   "render": {
     "path": "out/storyfilm.loudnorm.mp4",
     "sha256": "<SHA-256 of this exact file>"
@@ -173,6 +180,7 @@ Record the review in `artifacts/render_review.json`:
   "findings": [
     {
       "id": "opening-title",
+      "check_id": "geom:s1:overlap:title:body",
       "timecode": "00:00:03.200",
       "issue": "The opening title held after the narration moved on.",
       "resolution": "fixed",
@@ -182,7 +190,7 @@ Record the review in `artifacts/render_review.json`:
 }
 ```
 
-Each finding needs an `id`, `timecode`, `issue`, `resolution`, and evidence describing what the reviewer observed. Use a timecode or range for a moment, or `whole-video` for a global issue. Use `fixed` when the final render contains the correction, `accepted` with a reason when a known issue is intentionally kept, or `not_a_defect` when review confirms the concern is intentional. Use `"findings": []` only when the actual review found no issues. The SHA-256 binds this record to the exact render selected by the gate; any later render or loudness change makes the review stale.
+Each finding needs an `id`, `timecode`, `issue`, `resolution`, and evidence describing what the reviewer observed. Prefer `check_id` from `geometry_report`, `copy_lint`, or VO sync when the defect is machine-checkable. Use a timecode or range for a moment, or `whole-video` for a global issue. Use `fixed` only after a **new** render (record the previous hash under `prior_render`); `accepted` with a reason when a known issue is intentionally kept; or `not_a_defect` when review confirms the concern is intentional. Use `"findings": []` only when the actual review found no issues. The SHA-256 binds this record to the exact render selected by the gate; any later render or loudness change makes the review stale.
 
 The complete gate checks this record alongside the contact sheet and loudnorm master. If a render changes after review, review that new render, update the hash and record, then rerun the gate:
 

@@ -51,6 +51,8 @@ def cmd_from_vo(args: argparse.Namespace) -> int:
     project.mkdir(parents=True, exist_ok=True)
     (project / "artifacts").mkdir(parents=True, exist_ok=True)
 
+    from lib.production.scene_plan_io import write_scene_plan
+
     plan = build_teaching_scene_plan(
         sections,
         playbook=args.playbook,
@@ -67,7 +69,35 @@ def cmd_from_vo(args: argparse.Namespace) -> int:
                     plan[key] = old[key]
         except json.JSONDecodeError:
             pass
-    plan_path.write_text(json.dumps(plan, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    # Attach facts.json claim ids onto anchors when present (teaching review).
+    facts_path = project / "facts.json"
+    if facts_path.is_file():
+        try:
+            facts = json.loads(facts_path.read_text(encoding="utf-8"))
+            claims = facts.get("claims") or facts.get("facts") or []
+            if isinstance(claims, list):
+                for i, scene in enumerate(plan.get("scenes") or []):
+                    if not isinstance(scene, dict):
+                        continue
+                    claim = claims[i] if i < len(claims) else None
+                    fact_id = None
+                    if isinstance(claim, dict):
+                        fact_id = claim.get("id") or claim.get("fact_id")
+                    elif isinstance(claim, str):
+                        fact_id = f"fact{i + 1}"
+                    if fact_id:
+                        scene["anchors"] = [
+                            {
+                                "id": f"{scene.get('id')}_a1",
+                                "text": scene.get("shot_intent") or "",
+                                "t_start": 0.0,
+                                "t_end": float(scene.get("duration_sec") or 0),
+                                "fact_id": str(fact_id),
+                            }
+                        ]
+        except (OSError, json.JSONDecodeError, TypeError, ValueError):
+            pass
+    plan_path = write_scene_plan(project, plan)
     print(f"Wrote {plan_path} ({len(plan['scenes'])} scenes)")
 
     motion = export_teaching_motion(project, sections, default_dur_s=args.default_dur)
