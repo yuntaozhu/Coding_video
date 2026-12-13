@@ -102,10 +102,9 @@ Roughly in priority order within each group. Each item is sized to one session o
   a release: a real use in a video (the next sprint review), Linux and Windows installs, formulas (LaTeX), a
   real voice in the diagram example, a clip through `BlenderClip` and on the lecture board, background and 3D
   examples.
-- [ ] **Tutorial template and batch production.** One task per video, steps called out on screen, the same intro
-  and outro, synthetic UI from the screen kits. A batch is one spec per tutorial and an upload queue that spreads
-  it over days (the YouTube quota is about 6 uploads a day). The `howto` template shipped in v0.30.0; the batch
-  and the upload queue are open.
+- [x] **Tutorial template and batch production.** `templates/howto` (v0.30.0) plus `tools/tutorial_batch.py`
+  (one tutorial per project) and `tools/upload_queue.py` (spread `youtube_upload` with `--publish-at` at
+  ~6 inserts/day). Example: `examples/tutorial-batch/README.md`.
 - [x] **Chaptered long-form template.** `templates/youtube-longform` (16:9 Python/moviepy): chapter field in
   `scenes.json`, chapter-by-chapter cache, one ducked music bed, two-pass loudnorm -14 LUFS, `captions.srt` +
   YouTube description. Pipeline def `chaptered-longform`; skill `.claude/skills/youtube-longform`. Cleaned from

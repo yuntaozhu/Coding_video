@@ -293,6 +293,9 @@ YouTube's rules (first at 0:00, three or more, 10 s each). Re-runs reuse the sav
 `docs/youtube-upload.md` for the one-time Google Cloud Console walkthrough and
 `YOUTUBE_CLIENT_SECRETS_FILE` in `.env`. Key realities:
 - Default quota is 10,000 units/day; `videos.insert` costs ~1,600 units → **~6 uploads/day**.
+- For a howto / tutorial batch, use `tools/tutorial_batch.py` + `tools/upload_queue.py` to assign
+  `--publish-at` across days (`--per-day 6`) so you do not burn the whole quota in one afternoon.
+  Example walkthrough: `examples/tutorial-batch/README.md`.
 - **Unaudited API projects *may* have public uploads force-locked to private**: but this
   mainly affects uploads to *other* people's channels. First-party uploads (your own project +
   channel + account) generally publish public/scheduled fine without the audit. The tool reports

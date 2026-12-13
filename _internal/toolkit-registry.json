@@ -1549,6 +1549,26 @@
       "created": "2026-06-09",
       "updated": "2026-11-14"
     },
+    "upload_queue": {
+      "path": "tools/upload_queue.py",
+      "description": "Queue finished MP4s for YouTube: plan publish_at across days (~6 videos.insert/day), run-next wraps youtube_upload, mark outcomes; from-batch reads tutorial_batch.json",
+      "usage": "uv run tools/upload_queue.py plan --queue artifacts/upload_queue.json --start 2026-12-15 --per-day 6",
+      "status": "beta",
+      "category": "publishing",
+      "created": "2026-12-13",
+      "updated": "2026-12-13",
+      "documentation": "examples/tutorial-batch/README.md"
+    },
+    "tutorial_batch": {
+      "path": "tools/tutorial_batch.py",
+      "description": "Howto-style tutorial batch manifest (one project per tutorial); set-video after render, enqueue into upload_queue",
+      "usage": "uv run tools/tutorial_batch.py init --batch artifacts/tutorial_batch.json --template howto",
+      "status": "beta",
+      "category": "publishing",
+      "created": "2026-12-13",
+      "updated": "2026-12-13",
+      "documentation": "examples/tutorial-batch/README.md"
+    },
     "publish_kit": {
       "path": "tools/publish_kit.py",
       "description": "Subtitles and chapters for YouTube from a finished render: the render's audio transcribed once and aligned to the scene scripts gives one whole-video SRT and a chapter at each scene's cut, under YouTube's chapter rules",
