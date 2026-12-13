@@ -1119,8 +1119,8 @@
     },
     "snap_cuts_to_beats": {
       "path": "tools/snap_cuts_to_beats.py",
-      "description": "Snap flexible scene_plan/EDL cut times to music onsets within ±0.3s; lock narration anchors; write artifacts/beat_snap.json",
-      "usage": "uv run tools/snap_cuts_to_beats.py --music bed.mp3 --project projects/my-video [--apply]",
+      "description": "Snap flexible cuts to music onsets and/or bar lines; fit BPM for music_gen; check requested BPM fidelity; lock narration anchors",
+      "usage": "uv run tools/snap_cuts_to_beats.py --music bed.mp3 --project projects/my-video [--mode onset|bar|both] [--fit-bpm] [--requested-bpm 128] [--apply]",
       "status": "beta",
       "category": "audio",
       "requires": "ffmpeg; numpy",

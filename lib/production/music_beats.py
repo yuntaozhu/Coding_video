@@ -204,3 +204,208 @@ def boundaries_from_edl(edl: dict[str, Any]) -> list[float]:
         if i < len(beats) - 1:
             cuts.append(round(t, 4))
     return cuts
+
+
+def estimate_bpm(onsets: list[float], *, min_bpm: float = 60.0, max_bpm: float = 180.0) -> dict[str, Any]:
+    """Estimate tempo from inter-onset intervals (IOI), folding double/half tempos."""
+    if len(onsets) < 4:
+        return {"bpm": None, "beat_sec": None, "confidence": 0.0, "ioi_count": 0}
+    raw = np.diff(np.asarray(onsets, dtype=float))
+    # Keep a wide raw band, then fold into [min_bpm, max_bpm]
+    raw = raw[(raw > 0.05) & (raw < 2.0)]
+    if len(raw) < 3:
+        return {"bpm": None, "beat_sec": None, "confidence": 0.0, "ioi_count": int(len(raw))}
+    lo, hi = 60.0 / max_bpm, 60.0 / min_bpm
+    folded: list[float] = []
+    for d in raw:
+        x = float(d)
+        while x < lo:
+            x *= 2.0
+        while x > hi:
+            x *= 0.5
+        if lo <= x <= hi:
+            folded.append(x)
+    if len(folded) < 3:
+        return {"bpm": None, "beat_sec": None, "confidence": 0.0, "ioi_count": len(folded)}
+    beat_sec = float(np.median(folded))
+    bpm = 60.0 / beat_sec if beat_sec > 0 else None
+    if bpm is None:
+        return {"bpm": None, "beat_sec": None, "confidence": 0.0, "ioi_count": len(folded)}
+    close = sum(1 for x in folded if abs(x - beat_sec) / beat_sec <= 0.08)
+    conf = close / len(folded)
+    return {
+        "bpm": round(bpm, 2),
+        "beat_sec": round(beat_sec, 4),
+        "confidence": round(conf, 3),
+        "ioi_count": len(folded),
+    }
+
+
+def bar_grid(
+    bpm: float,
+    *,
+    phase: float = 0.0,
+    duration: float,
+    beats_per_bar: int = 4,
+    bar_lines_only: bool = True,
+) -> list[float]:
+    """Return bar (or beat) grid times for [0, duration]."""
+    if bpm <= 0 or duration <= 0:
+        return []
+    beat_sec = 60.0 / bpm
+    step = beat_sec * (beats_per_bar if bar_lines_only else 1)
+    # phase is downbeat offset in seconds (first bar line)
+    t0 = phase % step
+    times: list[float] = []
+    t = t0
+    # include 0-adjacent bars covering the span
+    while t > 0:
+        t -= step
+    while t <= duration + 1e-6:
+        if t >= -1e-6:
+            times.append(round(max(0.0, t), 4))
+        t += step
+    return times
+
+
+def fit_bpm_to_cuts(
+    cuts: list[float],
+    *,
+    bpm_min: float = 70.0,
+    bpm_max: float = 140.0,
+    bpm_step: float = 1.0,
+    beats_per_bar: int = 4,
+    seed_bpm: float | None = None,
+) -> dict[str, Any]:
+    """Search BPM + downbeat phase so cuts land near bar lines.
+
+    Phase is searched over one bar in small steps. Returns best bpm/phase and MAE.
+    """
+    flexible = [float(c) for c in cuts]
+    if not flexible:
+        return {"bpm": None, "phase": 0.0, "mae": None, "hits": 0}
+    duration = max(flexible) + 4.0
+    candidates: list[float] = list(
+        np.arange(bpm_min, bpm_max + bpm_step * 0.5, bpm_step, dtype=float)
+    )
+    if seed_bpm is not None:
+        # Prefer neighbourhood of measured tempo
+        local = [
+            seed_bpm + d
+            for d in (-4, -2, -1, 0, 1, 2, 4)
+            if bpm_min <= seed_bpm + d <= bpm_max
+        ]
+        for b in local:
+            if all(abs(b - c) > 1e-6 for c in candidates):
+                candidates.append(float(b))
+
+    best: dict[str, Any] | None = None
+    for bpm in candidates:
+        beat_sec = 60.0 / bpm
+        bar_sec = beat_sec * beats_per_bar
+        # phase samples: 0 .. bar_sec
+        n_phase = max(8, int(round(bar_sec / 0.05)))
+        for pi in range(n_phase):
+            phase = (pi / n_phase) * bar_sec
+            grid = bar_grid(bpm, phase=phase, duration=duration, beats_per_bar=beats_per_bar)
+            if not grid:
+                continue
+            errs = []
+            for c in flexible:
+                g = min(grid, key=lambda x: abs(x - c))
+                errs.append(abs(g - c))
+            mae = float(np.mean(errs))
+            hits = sum(1 for e in errs if e <= 0.3)
+            row = {
+                "bpm": round(float(bpm), 2),
+                "phase": round(phase, 4),
+                "mae": round(mae, 4),
+                "hits_within_0_3": hits,
+                "cut_count": len(flexible),
+            }
+            if best is None or mae < best["mae"] - 1e-9 or (
+                abs(mae - best["mae"]) < 1e-9 and hits > best["hits_within_0_3"]
+            ):
+                best = row
+    return best or {"bpm": None, "phase": 0.0, "mae": None, "hits": 0}
+
+
+def snap_times_to_grid(
+    times: list[float],
+    grid: list[float],
+    *,
+    tolerance: float = 0.3,
+    locked: set[int] | None = None,
+) -> list[dict[str, Any]]:
+    """Snap each time to the nearest grid line within tolerance."""
+    locked = locked or set()
+    rows: list[dict[str, Any]] = []
+    for i, t in enumerate(times):
+        if i in locked:
+            rows.append(
+                {
+                    "index": i,
+                    "original": round(t, 4),
+                    "snapped": round(t, 4),
+                    "delta": 0.0,
+                    "snapped_bool": False,
+                    "locked": True,
+                    "grid": "bar",
+                }
+            )
+            continue
+        if not grid:
+            rows.append(
+                {
+                    "index": i,
+                    "original": round(t, 4),
+                    "snapped": round(t, 4),
+                    "delta": 0.0,
+                    "snapped_bool": False,
+                    "locked": False,
+                    "grid": "bar",
+                }
+            )
+            continue
+        best = min(grid, key=lambda g: abs(g - t))
+        delta = best - t
+        ok = abs(delta) <= tolerance + 1e-9
+        rows.append(
+            {
+                "index": i,
+                "original": round(t, 4),
+                "snapped": round(best if ok else t, 4),
+                "delta": round(delta if ok else 0.0, 4),
+                "snapped_bool": ok and abs(delta) > 1e-4,
+                "locked": False,
+                "grid": "bar",
+            }
+        )
+    return rows
+
+
+def bpm_fidelity(requested: float, measured: float | None) -> dict[str, Any]:
+    """Compare music_gen --bpm to onset-estimated BPM (ACE-Step fidelity check)."""
+    base = {"requested_bpm": requested, "measured_bpm": measured}
+    if measured is None or requested <= 0:
+        return {
+            **base,
+            "ok": False,
+            "matched_bpm": None,
+            "delta_bpm": None,
+            "rel_error": None,
+            "within_5pct": False,
+        }
+    # Allow half/double tempo confusion
+    cands = [measured, measured * 2, measured * 0.5]
+    best = min(cands, key=lambda m: abs(m - requested))
+    delta = best - requested
+    rel = abs(delta) / requested
+    return {
+        **base,
+        "ok": rel <= 0.05,
+        "matched_bpm": round(best, 2),
+        "delta_bpm": round(delta, 2),
+        "rel_error": round(rel, 4),
+        "within_5pct": rel <= 0.05,
+    }

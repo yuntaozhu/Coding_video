@@ -14,25 +14,36 @@ models (not ACE-Step 1.5), with no downloads and no commercial use (checked 2026
 
 ### Snap picture cuts to music beats
 
-Cheapest step of "music that follows the picture" (ROADMAP): move flexible act cuts to the
-nearest onset within ±0.3s. Narration-anchored boundaries stay locked.
+"Music that follows the picture" (ROADMAP) steps 1–2:
+
+1. Move flexible act cuts to the nearest **onset** within ±0.3s.
+2. **Fit BPM + downbeat phase** so cuts land on **bar lines**; optional `--mode bar` snap.
+   Also compare `music_gen --bpm` to measured tempo with `--requested-bpm` (ACE-Step fidelity).
+
+Narration-anchored boundaries stay locked.
 
 ```bash
-# Report only
+# Onset snap (step 1)
 uv run tools/snap_cuts_to_beats.py --music public/audio/bed.mp3 --cuts 3,8,14.5
-# From a gated project (scene_plan preferred, else edl)
-uv run tools/snap_cuts_to_beats.py --music public/audio/bed.mp3 --project projects/<name>
-# Write snapped scene_plan
 uv run tools/snap_cuts_to_beats.py --music public/audio/bed.mp3 --project projects/<name> --apply
+
+# Fit BPM for music_gen, then snap to bars (step 2)
+uv run tools/snap_cuts_to_beats.py --music public/audio/bed.mp3 --project projects/<name> \
+  --mode bar --fit-bpm
+# Use fit_bpm.bpm from artifacts/beat_snap.json as: music_gen.py --bpm …
+
+# Fidelity: did ACE-Step keep the BPM you asked for?
+uv run tools/snap_cuts_to_beats.py --music public/audio/bed.mp3 --cuts 3,8 \
+  --requested-bpm 128 --mode onset
 ```
 
-Report lands in `artifacts/beat_snap.json`. Then audition takes against the picture:
+Report: `artifacts/beat_snap.json`. Audition takes against the picture:
 
 ```bash
 uv run tools/audition.py --video out/picture.mp4 --music public/audio/bed*.mp3 --cuts 3,8,14.5
 ```
 
-Still open later: choose BPM so cuts land on bars; repaint music around act turns on the self-hosted endpoint.
+Still open: repaint a short window around each act cut on the self-hosted ACE-Step endpoint.
 
 ### Optional hosted music (only if the user asks)
 
