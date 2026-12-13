@@ -1,0 +1,29 @@
+{
+  "version": "1.0",
+  "release": "651",
+  "brand": "digital-samba",
+  "title": "Sample brief (not a real release)",
+  "kits": ["room", "dash", "ac"],
+  "scenes": [
+    {
+      "id": "01",
+      "kit": "room",
+      "screen": "room.settings.captions",
+      "action": "click",
+      "target": "Language",
+      "narration": "Pick the caption language before you join.",
+      "phrases": ["01a_language"],
+      "notes": "Strings from react-frontend CaptionsTab"
+    },
+    {
+      "id": "02",
+      "kit": "ac",
+      "screen": "ac.recordings.hide_tiles",
+      "action": "toggle",
+      "target": "Hide tiles for",
+      "narration": "Hide participant tiles when only the shared screen matters.",
+      "phrases": ["02a_hide"],
+      "notes": ""
+    }
+  ]
+}

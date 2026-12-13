@@ -98,10 +98,10 @@ Roughly in priority order within each group. Each item is sized to one session o
   A first set of tests ran on 2026-11-23 (a narrated diagram on cue, a transparent clip in Remotion, idents from
   an SVG with sound, a vertical code listing with a mascot, looping backgrounds, 3D geometry): what worked and what
   bit is in `docs/manim.md`. Built from it: `tools/manim_render.py` (doctor, render), `lib/manim` and two examples.
-  Skill for writing scenes: `.claude/skills/manim` + `.cursor/skills/manim-bridge` (landed). Still open before
-  a release: a real use in a video (the next sprint review), Linux and Windows installs, formulas (LaTeX), a
-  real voice in the diagram example, a clip through `BlenderClip` and on the lecture board, background and 3D
-  examples.
+  Skill for writing scenes: `.claude/skills/manim` + `.cursor/skills/manim-bridge` (landed). Background and 3D
+  examples: `examples/manim-background`, `examples/manim-3d`. Still open before a release: a real use in a video
+  (the next sprint review), Linux/Windows install proof beyond `doctor`, formulas (LaTeX), a real voice in the
+  diagram example, a clip through `BlenderClip` and on the lecture board.
 - [x] **Tutorial template and batch production.** `templates/howto` (v0.30.0) plus `tools/tutorial_batch.py`
   (one tutorial per project) and `tools/upload_queue.py` (spread `youtube_upload` with `--publish-at` at
   ~6 inserts/day). Example: `examples/tutorial-batch/README.md`.
@@ -132,8 +132,9 @@ Roughly in priority order within each group. Each item is sized to one session o
 ### Agents
 
 - [x] **`video_job.py wait`:** block for a few minutes streaming stage lines (`--timeout` / `VIDEO_JOB_WAIT_S`), for agents with a per-call time limit.
-- [ ] **Release-notes jobs.** A `ds-release-notes` path in `video_job.py`: scenes as "screen, action, target,
-  narration" over the template's screen kits. Build it once a few hand-made release briefs show which scenes recur.
+- [ ] **Release-notes jobs.** Brief contract landed: `tools/release_notes_brief.py` + `lib/production/release_notes_brief.py`
+  (screen / action / target / narration; example `examples/release-notes-brief`). Still open: a `video_job.py`
+  path that builds Remotion scenes over the kits once a few hand-made releases show which beats recur.
 - [ ] **Other coding agents (#240).** Cursor migration is in (`migrate_to_cursor.py`). Still open: run one brief through Claude Code and Codex and write down what differs.
 
 ### 3D with Blender (optional)
@@ -201,7 +202,8 @@ templates for two people. Not yet: motion capture clips as verbs.
 - [ ] Multi-format output (WebM, GIF).
 - [ ] Monthly engineering-review template: in the tree, not ready to publish.
 - [ ] An end-to-end test of project resumption and filesystem reconciliation.
-- [ ] Skills for video accessibility and video timing.
+- [x] Skills for video accessibility and video timing. `.claude/skills/video-timing` + `video-accessibility`
+  (Cursor wrappers under `.cursor/skills/`); point at `docs/timing.md`, captions, `qc.py --layout`, thumb tools.
 - [ ] Push the Qwen3-TTS v0.2 image to RunPod (built; waiting on a registry token).
 
 ---

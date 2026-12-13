@@ -63,8 +63,9 @@ and checked through the existing lecture workflow).
   (they are in a separate `ffmpeg-full` formula now). `tools/notebooklm_brand.py` uses `drawtext` and stops
   working; `tools/soulx.py` falls back to unlabelled output. A `doctor` should check for the filters a tool needs
   and say so, and the setup notes should warn before the install.
-- **Linux and Windows were not tried.** The project publishes a Docker image (`manimcommunity/manim`). On Windows
-  the wheels exist, so `uv` may be enough.
+- **Linux and Windows.** Docker image: `manimcommunity/manim`. On Windows, wheels exist: try
+  `uv tool install manim` (or the install guide); `doctor` prints the OS-specific hint. Linux: distro packages or
+  the Docker image. Confirm with `uv run tools/manim_render.py doctor` on the machine before promising a render.
 - **Formulas need LaTeX.** `MathTex` and `Tex` call `latex` and `dvisvgm`; without them the render stops with
   `FileNotFoundError: 'latex'`. `Text` (drawn by Pango from system fonts) needs neither, and every test above
   used only `Text`. A diagram, a code listing or an ident does not need LaTeX. A maths explainer does.
@@ -308,5 +309,6 @@ second listing. The background is `code.background` and can be transformed too, 
   are that shape, built after the tests.
 - **First uses:** a diagram scene in a sprint review (a backend change that a screen recording can't show), a code
   change, a 2D ident for a brand without Blender.
-- **Open:** Linux and Windows installs, bundled fonts, formulas with LaTeX, a clip through `BlenderClip`, a real
-  voice, and whether a scene is better written by hand each time (a skill) or filled from a spec (a tool).
+- **Open:** install proof on more hosts, bundled fonts, formulas with LaTeX, a clip through `BlenderClip`, a real
+  voice on the diagram example. Background / 3D example scenes are in `examples/manim-background` and
+  `examples/manim-3d`. A skill for writing scenes exists; a fill-from-spec tool is still undecided.

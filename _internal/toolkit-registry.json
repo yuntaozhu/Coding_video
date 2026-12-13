@@ -58,6 +58,23 @@
       "created": "2026-11-04",
       "updated": "2026-11-04"
     },
+    "video-timing": {
+      "path": ".claude/skills/video-timing/",
+      "description": "Narration pace, word budgets, cue sync, TTS drift, audio-anchored timelines; points at docs/timing.md",
+      "status": "beta",
+      "cursorBridge": ".cursor/skills/video-timing/",
+      "documentation": "docs/timing.md",
+      "created": "2026-12-13",
+      "updated": "2026-12-13"
+    },
+    "video-accessibility": {
+      "path": ".claude/skills/video-accessibility/",
+      "description": "Captions, contrast, layout QC, Shorts cover frame, thumb sink checks",
+      "status": "beta",
+      "cursorBridge": ".cursor/skills/video-accessibility/",
+      "created": "2026-12-13",
+      "updated": "2026-12-13"
+    },
     "cartoon-story-craft": {
       "path": ".agents/skills/cartoon-story-craft/",
       "description": "Kids/gag cartoon production pack: spine, bible, x-sheet, layering, gates, kids-cartoon-short pipeline def, remotion-anim helpers; doctor via cartoon_anim_doctor.py. Film regen gated.",
@@ -1947,6 +1964,16 @@
       },
       "created": "2026-12-11",
       "updated": "2026-12-11"
+    },
+    "release_notes_brief": {
+      "path": "tools/release_notes_brief.py",
+      "description": "Init/validate a ds-release-notes scene brief: screen, action, target, narration over room/dash/ac kits (precursor to a video_job path)",
+      "usage": "uv run tools/release_notes_brief.py check --brief examples/release-notes-brief/brief.json",
+      "status": "beta",
+      "category": "production",
+      "created": "2026-12-13",
+      "updated": "2026-12-13",
+      "documentation": "examples/release-notes-brief/README.md"
     }
   },
   "optionalComponents": {

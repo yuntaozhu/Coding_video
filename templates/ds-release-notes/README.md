@@ -42,6 +42,13 @@ In `Release.tsx`, play the clips with `BlenderClip` inside `<Navy>` (from `Cards
 
 ## Making the next release
 
+Optional: lock the beat list first as a brief (`screen` / `action` / `target` / `narration`):
+
+```bash
+uv run tools/release_notes_brief.py init --out artifacts/release_N_brief.json --release N --sample
+uv run tools/release_notes_brief.py check --brief artifacts/release_N_brief.json
+```
+
 Copy the template to `projects/release-<number>` (or let `/video` do it), set `RELEASE_NUMBER` and
 `RELEASE_MONTH` in `src/config.ts` and the `ITEMS` list in `src/scenes/Cards.tsx`, then:
 
