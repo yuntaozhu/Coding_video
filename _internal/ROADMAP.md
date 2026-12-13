@@ -98,9 +98,10 @@ Roughly in priority order within each group. Each item is sized to one session o
   A first set of tests ran on 2026-11-23 (a narrated diagram on cue, a transparent clip in Remotion, idents from
   an SVG with sound, a vertical code listing with a mascot, looping backgrounds, 3D geometry): what worked and what
   bit is in `docs/manim.md`. Built from it: `tools/manim_render.py` (doctor, render), `lib/manim` and two examples.
-  Still open before a release: a real use in a video (the next sprint review), Linux and Windows installs,
-  formulas (LaTeX), a real voice in the diagram example, a clip through `BlenderClip` and on the lecture board,
-  background and 3D examples, and a skill for writing scenes.
+  Skill for writing scenes: `.claude/skills/manim` + `.cursor/skills/manim-bridge` (landed). Still open before
+  a release: a real use in a video (the next sprint review), Linux and Windows installs, formulas (LaTeX), a
+  real voice in the diagram example, a clip through `BlenderClip` and on the lecture board, background and 3D
+  examples.
 - [ ] **Tutorial template and batch production.** One task per video, steps called out on screen, the same intro
   and outro, synthetic UI from the screen kits. A batch is one spec per tutorial and an upload queue that spreads
   it over days (the YouTube quota is about 6 uploads a day). The `howto` template shipped in v0.30.0; the batch

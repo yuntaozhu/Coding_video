@@ -12,7 +12,7 @@ Lane **1 — Generate** for **lesson / concept explainers** (not feature charact
 | Need | Skill / tool | Notes |
 |------|--------------|-------|
 | Script → slides → VO → captions → assemble | `video-production` | [video-production-skill](https://github.com/speechlab0210/video-production-skill) MIT; external TTS/services optional — **prefer toolkit `voiceover.py`** |
-| Agent writes Manim scenes | `manim` | [manim-skills](https://github.com/iart-ai/manim-skills) MIT |
+| Agent writes Manim scenes | `.claude/skills/manim` + `manim-bridge` | ToolkitScene, cues, Brand; optional CE pack `.agents/skills/manim` |
 | Toolkit Manim render | `tools/manim_render.py` + `docs/manim.md` | Local Manim Community |
 | Whiteboard explainer template | `whiteboard-bridge` | moviepy/PIL boards + optional Manim plates |
 | Topic → Manim app (optional) | Topic2Manim sibling | [topic2manim](https://github.com/mateolafalce/topic2manim) MIT; Flask + LLM keys; keep outside git tree |
@@ -40,7 +40,7 @@ Character films that already have cartoon cues get `artifacts/teaching/timeline.
 4. `uv run tools/teaching_scaffold.py from-vo --project projects/<name>`
    → `scene_plan.json`, `MOTION.md`, `public/audio/scenes/sN.txt`, `public/manim/teaching_stubs.py`
 5. `uv run tools/teaching_scaffold.py next --project projects/<name>` (or `dramatron_scaffold.py next --teaching`)
-6. Diagrams: edit Manim stubs / `manim` skill → `uv run tools/manim_render.py render … --out public/manim/…`
+6. Diagrams: edit Manim stubs / `.claude/skills/manim` → `uv run tools/manim_render.py render … --out public/manim/…`
 7. Voice: `copy_lint` + toolkit `voiceover.py --scene-dir public/audio/scenes`
 8. Captions / assemble via toolkit tools or Remotion; `qc.py --render --fix`
 9. Gates: `pipeline_gate` compose → complete

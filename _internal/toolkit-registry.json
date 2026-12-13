@@ -193,6 +193,16 @@
       "description": "3D scenes, character acting and product shots from a shot spec, as a film, as clips for any build, or as elements of a Remotion video: spec format, the cast schema (build, face, hair, clothes, accessories including a santa_hat sized from the head, seed, a character file per kit), reusable libraries under assets/blender (cast/actions/sets/cameras/props/sounds/lighting presets, listed by tools/blender_render.py library and adopted by name via preset/palette_preset/sounds_preset/look_preset), external asset library integration (MPFB2/HumGen/MetaHuman, Mixamo/Rokoko/Cascadeur, BlenderKit/Poly Haven/Megascans, Botaniq/KitBash3D/Traffiq via fitted-model/prop/macro), sets (desk_room, desk, lecture_hall with optional dressed hall, fireside experimental with christmas dressing / kindle / real fire clip / seated opening, kitchen with mug and Claude the CRT, living_room, pub, studio), shot types and camera moves, acting verbs, narration cues, check/contact-sheet loop, BlenderClip compositing, brief-to-beats shot grammar, Blender Python vs MCP, Blender 5 gotchas",
       "status": "beta",
       "created": "2026-11-11"
+    },
+    "manim": {
+      "path": ".claude/skills/manim/",
+      "description": "Write Manim Community scenes for the toolkit: ToolkitScene, Voice cues, Brand, manim_render, Remotion alpha WebM, layout boxes; diagrams, idents, teaching stubs",
+      "status": "beta",
+      "created": "2026-12-13",
+      "updated": "2026-12-13",
+      "docs": "docs/manim.md",
+      "cursorBridge": ".cursor/skills/manim-bridge/",
+      "tool": "tools/manim_render.py"
     }
   },
   "designSources": {

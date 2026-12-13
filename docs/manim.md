@@ -5,9 +5,9 @@ written as code: shapes, text, graphs, code listings and imported SVGs that are 
 another. It is the look of 3Blue1Brown's maths videos.
 
 **Optional and experimental.** Nothing in the toolkit depends on Manim. There is a render tool, a small helper
-library and three examples; there is no Manim template or skill. Most of this page is the notes from the first session
-of tests (2026-11-23, Manim 0.22.1, macOS, Apple M4), kept so the next session starts from what was found. The
-roadmap item is in `_internal/ROADMAP.md`.
+library, three examples, and a write-scenes skill (`.claude/skills/manim`, Cursor bridge `manim-bridge`).
+Most of this page is the notes from the first session of tests (2026-11-23, Manim 0.22.1, macOS, Apple M4),
+kept so the next session starts from what was found. The roadmap item is in `_internal/ROADMAP.md`.
 
 ## Using it
 
