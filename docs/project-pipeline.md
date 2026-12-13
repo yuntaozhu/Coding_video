@@ -123,6 +123,7 @@ Compose fails when:
 8. A scene tagged `look: sim_bake` has neither `artifacts/sim.json` nor an image sequence in `artifacts/sim_frames/` or `public/sim/`
 9. A required asset manifest has missing or empty local files, stale file status, incomplete provenance, rejected/pending approval, or an invalid approval record
 10. `artifacts/geometry_report.json` exists and lists open overlap / overflow / occlusion / camera_block residuals on `code_motion` scenes (`uv run tools/geometry_probe.py`)
+11. `artifacts/metrics/*.json` exist and a metric's `narration_files` no longer contain that number (`uv run tools/data_segments.py check --project …`)
 
 Complete additionally requires a final contact sheet newer than the render, a loudnorm master, and `artifacts/render_review.json` whose path and SHA-256 match the selected render. Findings marked `fixed` must not share `prior_render.sha256` with the current render, and must not still fail in `geometry_report`.
 

@@ -1569,6 +1569,16 @@
       "updated": "2026-12-13",
       "documentation": "examples/tutorial-batch/README.md"
     },
+    "data_segments": {
+      "path": "tools/data_segments.py",
+      "description": "Recurring review metrics: one JSON per KPI, refresh from script/JSON, narration number check, list-revoice, monthly/quarterly index; pipeline_gate fails on drift",
+      "usage": "uv run tools/data_segments.py check --project projects/kpi-review",
+      "status": "beta",
+      "category": "qc",
+      "created": "2026-12-13",
+      "updated": "2026-12-13",
+      "documentation": "examples/data-segments/README.md"
+    },
     "publish_kit": {
       "path": "tools/publish_kit.py",
       "description": "Subtitles and chapters for YouTube from a finished render: the render's audio transcribed once and aligned to the scene scripts gives one whole-video SRT and a chapter at each scene's cut, under YouTube's chapter rules",

@@ -113,9 +113,10 @@ Roughly in priority order within each group. Each item is sized to one session o
   from `public/audio/scenes/*.txt`, edit target `.txt`, `voice` via `voiceover.py` (same clone), `activate` into
   the active scenes dir, then `sync_timing` / captions / re-render. Pack reminds synthetic UI films to switch
   rebuilt screens to the app's locale files. No machine-translation API; agents or humans write the target text.
-- [ ] **Data segments for recurring reviews.** One JSON per metric, refreshed by a script, shown at a quarterly
-  zoom (townhalls) and a monthly one (KPI reviews). Only lines with numbers are re-voiced, and a data check fails
-  the render when a number no longer matches the narration.
+- [x] **Data segments for recurring reviews.** `tools/data_segments.py` + `lib/production/data_segments.py`:
+  one JSON per metric under `artifacts/metrics/`, `refresh` from script/JSON, `check` / `list-revoice` when
+  narration drifts, `index --zoom monthly|quarterly` for boards. `pipeline_gate` compose/qc/complete fails when
+  metrics exist and numbers no longer match listed narration files. Example: `examples/data-segments`.
 - [x] **`DataChart` CSV loading.** `tools/chart_csv.py` + `lib/production/chart_csv.py` convert CSV/JSON
   rows to Remotion `points` / `series` / `bars` JSON; `parseChartCsv` in `lib/components/chartCsv.ts`
   for in-memory strings (same columns as `data_video.py`).

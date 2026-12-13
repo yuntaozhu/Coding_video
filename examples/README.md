@@ -13,6 +13,8 @@ Curated showcase projects demonstrating toolkit capabilities.
 | quick-spot | moviepy + PIL | | 15s ad-style spot with audio-anchored timeline. Runs with zero external assets. | Beginner |
 | data-viz-chart | moviepy + matplotlib | | Animated time-series chart with deterministic title and source attribution. Runs with included data file. | Beginner |
 | data-chart-stars | Remotion (custom) + `DataChart` | [Digital Samba](https://digitalsamba.com) | 31s narrated chart video: star history drawn word by word with Lugh's voice, then monthly bars lit on cue. All assets committed. | Intermediate |
+| data-segments | `data_segments.py` (no film) | | Recurring KPI metrics JSON + narration number check + monthly/quarterly index. Run `check` / `refresh` per README. | Beginner |
+| tutorial-batch | `tutorial_batch` + `upload_queue` | | Howto batch manifest + YouTube insert queue (~6/day). Skeleton only. | Beginner |
 | blender-disk-panic | Blender shot spec | | 22.5s rigged character short from one JSON spec: 8 shots, 37 acting beats, cameras checked by geometry. Needs Blender; renders in about 15 minutes. | Intermediate |
 | blender-product-shot | Blender shot spec (studio set) | | 12s product stage with no character: a picture on a floating card and on a phone, and an imported 3D model, in `reveal`, `orbit` and `product` shots framed from each prop's size. Needs Blender; all assets committed. | Beginner |
 | blender-in-remotion | Remotion (custom) + Blender shot specs + `BlenderClip` | | 23.5s video with Blender elements: a `Terminal` scene cuts to itself on a 3D laptop and the camera pulls back, then a transparent character acts beside the beats it is acting. Needs Blender; specs and sound committed, clips built with `npm run blender`. | Advanced |

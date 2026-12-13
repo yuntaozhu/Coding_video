@@ -1,0 +1,18 @@
+{
+  "version": "1.0",
+  "id": "nps",
+  "label": "NPS",
+  "value": 72,
+  "unit": "",
+  "period": "monthly",
+  "checked": "2026-12-13",
+  "source": "internal dashboard sample",
+  "spoken": "72",
+  "narration_files": [
+    "public/audio/scenes/kpi.txt"
+  ],
+  "zoom": {
+    "monthly": true,
+    "quarterly": true
+  }
+}

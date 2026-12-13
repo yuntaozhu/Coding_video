@@ -34,6 +34,7 @@ from lib.production.geometry_report import (  # noqa: E402
     load_report as load_geometry_report,
 )
 from lib.production.timing_anchors import validate_anchor_coverage  # noqa: E402
+from lib.production.data_segments import check_all as check_data_segments  # noqa: E402
 from lib.production.validate_artifacts import (  # noqa: E402
     sha256_file,
     sim_bake_present,
@@ -711,6 +712,33 @@ def check_project(project: Path, stage: str) -> tuple[list[str], list[str], dict
                     "no style_playbook in scene_plan/project.json — "
                     "set e.g. teacher-explainer or clean-professional"
                 )
+
+    # Recurring review metrics: when artifacts/metrics/*.json exist, numbers
+    # must still appear in the listed narration files (howto facts.json pattern).
+    metrics_dir = project / "artifacts" / "metrics"
+    if stage in ("compose", "qc", "complete") and metrics_dir.is_dir():
+        metric_files = [
+            p for p in metrics_dir.glob("*.json") if not p.name.startswith("_")
+        ]
+        if metric_files:
+            ds = check_data_segments(project, metrics_dir)
+            report["checks"]["data_segments"] = {
+                "ok": ds["ok"],
+                "metrics": ds["metrics"],
+                "findings": ds["findings"],
+                "path": str(metrics_dir),
+            }
+            for finding in ds["findings"]:
+                msg = (
+                    f"data_segments [{finding.get('metric')}]: "
+                    f"{finding.get('message')}"
+                )
+                if finding.get("file"):
+                    msg += f" ({finding['file']})"
+                if finding.get("level") == "error":
+                    errors.append(msg)
+                else:
+                    warnings.append(msg)
 
     # Picture code must be a function of the frame. Stateful sims are baked.
     if stage in ("compose", "qc", "complete") and runtime == "remotion":
