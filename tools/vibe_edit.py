@@ -60,16 +60,29 @@ def _which_ffmpeg() -> str:
 
 
 def cmd_extract(args: argparse.Namespace) -> int:
+    from lib.production.footage_grade import build_extract_vf
+
     _which_ffmpeg()
     src, out = Path(args.src), Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     w, h, fps = args.width, args.height, args.fps
-    pad_color = args.pad_color
-    norm = (
-        f"scale={w}:{h}:force_original_aspect_ratio=decrease,"
-        f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color={pad_color},"
-        f"fps={fps},setsar=1,setpts=PTS-STARTPTS"
+    grade = getattr(args, "grade", "auto")
+    hdr = getattr(args, "hdr", "auto")
+    keep_audio = bool(getattr(args, "keep_audio", False))
+    vf, warn = build_extract_vf(
+        width=w,
+        height=h,
+        fps=fps,
+        pad_color=args.pad_color,
+        video=src,
+        start=float(args.start),
+        duration=float(args.dur),
+        grade=grade,
+        hdr=hdr,
     )
+    for wmsg in warn:
+        print(f"warning: {wmsg}", file=sys.stderr)
+
     cmd = [
         "ffmpeg",
         "-v",
@@ -82,8 +95,7 @@ def cmd_extract(args: argparse.Namespace) -> int:
         "-i",
         str(src),
         "-vf",
-        norm,
-        "-an",
+        vf,
         "-r",
         str(fps),
         "-pix_fmt",
@@ -92,10 +104,25 @@ def cmd_extract(args: argparse.Namespace) -> int:
         "libx264",
         "-crf",
         "18",
-        str(out),
     ]
+    if keep_audio:
+        # 30 ms edge fades kill pops at concat (video-use Hard Rule 3)
+        fade_d = 0.03
+        dur = float(args.dur)
+        out_st = max(0.0, dur - fade_d)
+        cmd += [
+            "-af",
+            f"afade=t=in:st=0:d={fade_d},afade=t=out:st={out_st:.3f}:d={fade_d}",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "192k",
+        ]
+    else:
+        cmd.append("-an")
+    cmd.append(str(out))
     _run(cmd)
-    print(f"wrote {out} ({_ffprobe_duration(out):.2f}s)")
+    print(f"wrote {out} ({_ffprobe_duration(out):.2f}s) grade={grade} hdr={hdr}")
     return 0
 
 
@@ -546,6 +573,334 @@ def _resolve_source(edl: dict[str, Any], key: str, project: Path) -> Path:
     return path
 
 
+def _ffmpeg_has_filter(name: str) -> bool:
+    try:
+        out = _run(["ffmpeg", "-hide_banner", "-filters"], check=False)
+        text = (out.stdout or "") + (out.stderr or "")
+        return name in text
+    except OSError:
+        return False
+
+
+def _overlay_window(ov: dict[str, Any]) -> tuple[float, float]:
+    """Return (start, end) seconds for an overlay entry."""
+    if "start_in_output" in ov:
+        start = float(ov["start_in_output"])
+        if "duration" in ov:
+            return start, start + float(ov["duration"])
+        if "end" in ov:
+            return start, float(ov["end"])
+    start = float(ov.get("start") or 0)
+    if "end" in ov:
+        return start, float(ov["end"])
+    if "duration" in ov:
+        return start, start + float(ov["duration"])
+    raise SystemExit(f"overlay needs start/end or start_in_output+duration: {ov!r}")
+
+
+def cmd_composite(args: argparse.Namespace) -> int:
+    """PTS-shift overlays onto a base picture (captions are a separate last pass)."""
+    _which_ffmpeg()
+    base, out = Path(args.video), Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    overlays_raw: list[dict[str, Any]] = []
+    if args.overlay_json:
+        overlays_raw = json.loads(Path(args.overlay_json).read_text(encoding="utf-8"))
+    elif args.overlays:
+        for item in args.overlays:
+            # file,start,end
+            parts = item.split(",")
+            if len(parts) != 3:
+                raise SystemExit(f"bad --overlays entry {item!r}; want file,start,end")
+            overlays_raw.append(
+                {"file": parts[0], "start": float(parts[1]), "end": float(parts[2])}
+            )
+    if not overlays_raw:
+        shutil.copy2(base, out)
+        print(f"wrote {out} (no overlays)")
+        return 0
+
+    project = Path(args.project) if args.project else base.parent.parent
+    if not project.is_absolute():
+        project = (Path.cwd() / project).resolve()
+
+    inputs: list[str] = ["-i", str(base)]
+    filter_parts: list[str] = []
+    for idx, ov in enumerate(overlays_raw, start=1):
+        path = Path(str(ov.get("file") or ""))
+        if not path.is_absolute():
+            path = project / path
+        if not path.is_file():
+            raise SystemExit(f"overlay missing: {path}")
+        inputs += ["-i", str(path)]
+        start, end = _overlay_window(ov)
+        filter_parts.append(f"[{idx}:v]setpts=PTS-STARTPTS+{start}/TB[a{idx}]")
+
+    current = "[0:v]"
+    for idx, ov in enumerate(overlays_raw, start=1):
+        start, end = _overlay_window(ov)
+        next_label = f"[v{idx}]"
+        filter_parts.append(
+            f"{current}[a{idx}]overlay=enable='between(t,{start:.3f},{end:.3f})'{next_label}"
+        )
+        current = next_label
+    filter_parts.append(f"{current}null[outv]")
+
+    has_audio = True
+    probe = _run(
+        [
+            "ffprobe",
+            "-v",
+            "error",
+            "-select_streams",
+            "a",
+            "-show_entries",
+            "stream=index",
+            "-of",
+            "csv=p=0",
+            str(base),
+        ],
+        check=False,
+    )
+    if not (probe.stdout or "").strip():
+        has_audio = False
+
+    cmd = [
+        "ffmpeg",
+        "-y",
+        "-v",
+        "error",
+        *inputs,
+        "-filter_complex",
+        ";".join(filter_parts),
+        "-map",
+        "[outv]",
+        "-c:v",
+        "libx264",
+        "-crf",
+        "18",
+        "-pix_fmt",
+        "yuv420p",
+        "-movflags",
+        "+faststart",
+    ]
+    if has_audio:
+        cmd += ["-map", "0:a", "-c:a", "copy"]
+    else:
+        cmd.append("-an")
+    cmd.append(str(out))
+    _run(cmd)
+    print(f"wrote {out} ({len(overlays_raw)} overlays)")
+    return 0
+
+
+def _parse_srt(path: Path) -> list[tuple[float, float, str]]:
+    """Minimal SRT → [(start, end, text), ...]."""
+    import re
+
+    text = path.read_text(encoding="utf-8", errors="ignore")
+    blocks = re.split(r"\n\s*\n", text.strip())
+    cues: list[tuple[float, float, str]] = []
+
+    def _ts(s: str) -> float:
+        s = s.strip().replace(",", ".")
+        parts = s.split(":")
+        if len(parts) != 3:
+            return 0.0
+        return int(parts[0]) * 3600 + int(parts[1]) * 60 + float(parts[2])
+
+    for block in blocks:
+        lines = [ln for ln in block.splitlines() if ln.strip()]
+        if len(lines) < 2:
+            continue
+        # skip index line if present
+        if "-->" not in lines[0] and len(lines) >= 3:
+            lines = lines[1:]
+        if "-->" not in lines[0]:
+            continue
+        left, right = lines[0].split("-->")
+        body = " ".join(lines[1:]).strip()
+        if body:
+            cues.append((_ts(left), _ts(right), body))
+    return cues
+
+
+def _burn_captions_pil(
+    video: Path,
+    out: Path,
+    cues: list[tuple[float, float, str]],
+    *,
+    width: int,
+    height: int,
+    font_path: str | None,
+) -> None:
+    from PIL import Image, ImageDraw, ImageFont
+
+    font_candidates = [
+        font_path,
+        r"C:\Windows\Fonts\arialbd.ttf",
+        r"C:\Windows\Fonts\segoeuib.ttf",
+        "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    ]
+    font_file = next((p for p in font_candidates if p and Path(p).is_file()), None)
+    if not font_file:
+        raise SystemExit("burn-captions PIL path needs --font (no bold system font found)")
+    font = ImageFont.truetype(font_file, max(28, height // 22))
+    tmp = Path(tempfile.mkdtemp(prefix="caps_"))
+    inputs: list[str] = ["-i", str(video)]
+    chain: list[str] = []
+    prev = "[0:v]"
+    for i, (start, end, text) in enumerate(cues):
+        img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(img)
+        bb = draw.textbbox((0, 0), text.upper(), font=font, stroke_width=6)
+        tw, th = bb[2] - bb[0], bb[3] - bb[1]
+        x = (width - tw) // 2 - bb[0]
+        y = height - max(64, height // 12) - th - bb[1]
+        draw.text(
+            (x, y),
+            text.upper(),
+            font=font,
+            fill=(23, 24, 31, 255),
+            stroke_width=6,
+            stroke_fill=(255, 255, 255, 255),
+        )
+        png = tmp / f"c{i:04d}.png"
+        img.save(png)
+        inputs += ["-i", str(png)]
+        out_lab = f"[v{i}]" if i < len(cues) - 1 else "[vout]"
+        chain.append(
+            f"{prev}[{i + 1}:v]overlay=0:0:enable='between(t,{start:.3f},{end:.3f})'{out_lab}"
+        )
+        prev = out_lab
+    _run(
+        [
+            "ffmpeg",
+            "-y",
+            "-v",
+            "error",
+            *inputs,
+            "-filter_complex",
+            ";".join(chain),
+            "-map",
+            "[vout]",
+            "-map",
+            "0:a?",
+            "-c:v",
+            "libx264",
+            "-crf",
+            "18",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "copy",
+            "-shortest",
+            str(out),
+        ]
+    )
+
+
+def cmd_burn_captions(args: argparse.Namespace) -> int:
+    """Burn captions LAST (after overlays). Prefer libass; else PIL PNG overlays."""
+    _which_ffmpeg()
+    video, subs, out = Path(args.video), Path(args.subs), Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    if not video.is_file():
+        raise SystemExit(f"missing video: {video}")
+    if not subs.is_file():
+        raise SystemExit(f"missing captions: {subs}")
+
+    use_libass = _ffmpeg_has_filter("subtitles") and not args.force_pil
+    if use_libass and subs.suffix.lower() in (".srt", ".ass", ".vtt"):
+        subs_esc = str(subs.resolve()).replace("\\", "/").replace(":", r"\:").replace("'", r"\'")
+        style = (
+            args.force_style
+            or "FontName=Arial,FontSize=22,PrimaryColour=&H00181617&,OutlineColour=&H00FFFFFF&,"
+            "BorderStyle=1,Outline=3,Shadow=0,Alignment=2,MarginV=48"
+        )
+        # Avoid commas in force_style breaking filtergraph: write ASS sidecar when needed
+        vf = f"subtitles='{subs_esc}'"
+        if args.force_style:
+            # User-provided style may contain commas — write a tiny ASS wrap instead if risky
+            if "," in style:
+                print(
+                    "warning: force_style has commas; using bare subtitles= "
+                    "(prefer a .ass file)",
+                    file=sys.stderr,
+                )
+            else:
+                vf = f"subtitles='{subs_esc}':force_style='{style}'"
+        cmd = [
+            "ffmpeg",
+            "-y",
+            "-v",
+            "error",
+            "-i",
+            str(video),
+            "-vf",
+            vf,
+            "-c:a",
+            "copy",
+            "-c:v",
+            "libx264",
+            "-crf",
+            "18",
+            "-pix_fmt",
+            "yuv420p",
+            str(out),
+        ]
+        try:
+            _run(cmd)
+            print(f"wrote {out} (libass subtitles)")
+            return 0
+        except subprocess.CalledProcessError as exc:
+            print(
+                f"warning: libass burn failed ({exc.stderr[-200:] if exc.stderr else exc}); "
+                "falling back to PIL",
+                file=sys.stderr,
+            )
+
+    # PIL fallback (dark text + white outline)
+    if subs.suffix.lower() == ".srt":
+        cues = _parse_srt(subs)
+    elif subs.suffix.lower() == ".json":
+        data = json.loads(subs.read_text(encoding="utf-8"))
+        words = data if isinstance(data, list) else data.get("words") or data.get("captions") or []
+        cues = []
+        chunk = max(1, int(args.chunk_words))
+        buf: list[dict[str, Any]] = []
+        for w in words:
+            if not isinstance(w, dict):
+                continue
+            text = str(w.get("text") or w.get("word") or "").strip()
+            if not text:
+                continue
+            buf.append(w)
+            if len(buf) >= chunk or text[-1:] in ".?!":
+                start = float(buf[0].get("start") or buf[0].get("start_sec") or 0)
+                end = float(buf[-1].get("end") or buf[-1].get("end_sec") or start + 1)
+                cues.append((start, end, " ".join(str(x.get("text") or x.get("word") or "") for x in buf)))
+                buf = []
+        if buf:
+            start = float(buf[0].get("start") or 0)
+            end = float(buf[-1].get("end") or start + 1)
+            cues.append((start, end, " ".join(str(x.get("text") or x.get("word") or "") for x in buf)))
+    else:
+        raise SystemExit("PIL captions need .srt or word-level .json")
+
+    if not cues:
+        shutil.copy2(video, out)
+        print(f"wrote {out} (no caption cues)")
+        return 0
+
+    w = int(args.width or DEFAULT_W)
+    h = int(args.height or DEFAULT_H)
+    _burn_captions_pil(video, out, cues, width=w, height=h, font_path=args.font)
+    print(f"wrote {out} (PIL captions, {len(cues)} cues)")
+    return 0
+
+
 def cmd_render_edl(args: argparse.Namespace) -> int:
     """Render a confirmed EDL into edit/ then optional mux."""
     project = Path(args.project)
@@ -574,6 +929,7 @@ def cmd_render_edl(args: argparse.Namespace) -> int:
             src = _resolve_source(edl, str(beat.get("source")), project)
             start = float(beat.get("start") or 0)
             end = float(beat.get("end") if beat.get("end") is not None else start + float(beat.get("duration") or 1))
+            beat_grade = str(beat.get("grade") or edl.get("grade") or args.grade)
             ns = argparse.Namespace(
                 src=str(src),
                 start=start,
@@ -583,6 +939,9 @@ def cmd_render_edl(args: argparse.Namespace) -> int:
                 height=h,
                 fps=fps,
                 pad_color="white",
+                grade=beat_grade,
+                hdr=args.hdr,
+                keep_audio=bool(args.keep_audio),
             )
             cmd_extract(ns)
             segments.append(out_seg)
@@ -647,25 +1006,73 @@ def cmd_render_edl(args: argparse.Namespace) -> int:
     else:
         cmd_concat(argparse.Namespace(out=str(picture), segments=[str(p) for p in segments]))
 
+    # Overlays (PTS-shifted) before audio / captions
+    pictured = picture
+    overlays = edl.get("overlays") or []
+    if overlays and not args.no_overlays:
+        pictured = edit / "picture_ov.mp4"
+        ov_path = edit / "_overlays.json"
+        ov_path.write_text(json.dumps(overlays, indent=2), encoding="utf-8")
+        cmd_composite(
+            argparse.Namespace(
+                video=str(picture),
+                out=str(pictured),
+                overlay_json=str(ov_path),
+                overlays=None,
+                project=str(project),
+            )
+        )
+
     audio = edl.get("audio") or {}
     music = audio.get("music")
-    final = edit / "final.mp4"
+    scored = edit / "scored.mp4"
     if music:
         music_path = _resolve_source(edl, str(music), project)
         vo = audio.get("voiceover")
         vo_path = str(_resolve_source(edl, str(vo), project)) if vo else None
         cmd_mux(
             argparse.Namespace(
-                video=str(picture),
+                video=str(pictured),
                 music=str(music_path),
-                out=str(final),
+                out=str(scored),
                 vo=vo_path,
                 vo_delay_ms=800,
             )
         )
     else:
-        shutil.copy2(picture, final)
-        print(f"wrote {final} (no music in EDL — add audio.music or mux later)")
+        shutil.copy2(pictured, scored)
+        print(f"wrote {scored} (no music in EDL — add audio.music or mux later)")
+
+    # Captions LAST
+    final = edit / "final.mp4"
+    cap = edl.get("captions") or {}
+    subs_key = edl.get("subtitles") or cap.get("file") or cap.get("from")
+    if subs_key and not args.no_captions:
+        subs_path = _resolve_source(edl, str(subs_key), project)
+        if not subs_path.is_file():
+            # captions.from may be a logical name; also try edit/
+            alt = project / "edit" / str(subs_key)
+            if alt.is_file():
+                subs_path = alt
+        if subs_path.is_file():
+            cmd_burn_captions(
+                argparse.Namespace(
+                    video=str(scored),
+                    subs=str(subs_path),
+                    out=str(final),
+                    font=args.font,
+                    force_pil=False,
+                    force_style=None,
+                    chunk_words=int(cap.get("chunk_words") or 3),
+                    width=w,
+                    height=h,
+                )
+            )
+        else:
+            print(f"warning: captions path not found ({subs_key}); skipping burn", file=sys.stderr)
+            shutil.copy2(scored, final)
+    else:
+        shutil.copy2(scored, final)
 
     # Optional self-eval
     if not args.no_self_eval:
@@ -709,6 +1116,26 @@ def cmd_render_edl(args: argparse.Namespace) -> int:
                 "notes": "From artifacts/edl.json via vibe_edit render-edl",
             },
         )
+        # Mark music-only when EDL has no voiceover so qc/complete does not demand VO
+        pj_path = project / "project.json"
+        if pj_path.is_file():
+            pj = json.loads(pj_path.read_text(encoding="utf-8"))
+            changed = False
+            if not pj.get("brand"):
+                pj["brand"] = "video-toolkit"
+                changed = True
+            if not (edl.get("audio") or {}).get("voiceover"):
+                audio = pj.setdefault("audio", {})
+                vo = audio.setdefault("voiceover", {})
+                if str(vo.get("status") or "").lower() in ("", "deferred"):
+                    vo["status"] = "none"
+                    changed = True
+                    print("project.json audio.voiceover.status=none (music-led / no EDL VO)")
+            if changed:
+                pj_path.write_text(
+                    json.dumps(pj, indent=2, ensure_ascii=False) + "\n",
+                    encoding="utf-8",
+                )
     print(f"final → {final}")
     return 0
 
@@ -726,6 +1153,22 @@ def build_parser() -> argparse.ArgumentParser:
     e.add_argument("--height", type=int, default=DEFAULT_H)
     e.add_argument("--fps", type=int, default=DEFAULT_FPS)
     e.add_argument("--pad-color", default="white")
+    e.add_argument(
+        "--grade",
+        default="auto",
+        help="auto | none | subtle | neutral_punch | warm_cinematic | custom vf",
+    )
+    e.add_argument(
+        "--hdr",
+        default="auto",
+        choices=("auto", "force", "off"),
+        help="HDR→SDR tonemap when color_transfer is PQ/HLG",
+    )
+    e.add_argument(
+        "--keep-audio",
+        action="store_true",
+        help="Keep source audio with 30ms edge afades (default: strip audio)",
+    )
     e.set_defaults(func=cmd_extract)
 
     q = sub.add_parser("quad", help="2x2 xstack split-screen")
@@ -781,7 +1224,36 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--font")
     r.add_argument("--no-self-eval", action="store_true")
     r.add_argument("--scene-plan", action="store_true", help="also write scene_plan stub for gates")
+    r.add_argument(
+        "--grade",
+        default="auto",
+        help="default grade for clip beats (overridden by edl.grade / beat.grade)",
+    )
+    r.add_argument("--hdr", default="auto", choices=("auto", "force", "off"))
+    r.add_argument("--keep-audio", action="store_true")
+    r.add_argument("--no-overlays", action="store_true")
+    r.add_argument("--no-captions", action="store_true")
     r.set_defaults(func=cmd_render_edl)
+
+    co = sub.add_parser("composite", help="PTS-shift overlays onto a base video")
+    co.add_argument("--video", required=True)
+    co.add_argument("--out", required=True)
+    co.add_argument("--project", help="resolve relative overlay paths")
+    co.add_argument("--overlay-json", help="JSON array of {file,start,end} or start_in_output+duration")
+    co.add_argument("--overlays", nargs="*", help="file,start,end entries")
+    co.set_defaults(func=cmd_composite)
+
+    bc = sub.add_parser("burn-captions", help="Burn captions LAST (libass or PIL)")
+    bc.add_argument("--video", required=True)
+    bc.add_argument("--subs", required=True, help=".srt / .ass / word-level .json")
+    bc.add_argument("--out", required=True)
+    bc.add_argument("--font")
+    bc.add_argument("--force-pil", action="store_true")
+    bc.add_argument("--force-style")
+    bc.add_argument("--chunk-words", type=int, default=3)
+    bc.add_argument("--width", type=int, default=DEFAULT_W)
+    bc.add_argument("--height", type=int, default=DEFAULT_H)
+    bc.set_defaults(func=cmd_burn_captions)
 
     return p
 

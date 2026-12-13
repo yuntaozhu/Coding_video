@@ -160,6 +160,50 @@ def load_schema_doc(name: str) -> dict[str, Any] | None:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def validate_edl(edl: dict[str, Any]) -> list[str]:
+    """Structural checks for artifacts/edl.json (footage-reel cut source of truth)."""
+    errors: list[str] = []
+    if not isinstance(edl, dict):
+        return ["edl must be an object"]
+    output = edl.get("output")
+    if not isinstance(output, dict):
+        errors.append("edl.output must be an object")
+    else:
+        for key in ("width", "height", "fps"):
+            if key not in output:
+                errors.append(f"edl.output missing {key}")
+    timeline = edl.get("timeline")
+    if not isinstance(timeline, list) or not timeline:
+        errors.append("edl.timeline must be a non-empty array")
+        return errors
+    allowed = frozenset({"clip", "quad", "endcard", "still"})
+    for i, beat in enumerate(timeline):
+        prefix = f"timeline[{i}]"
+        if not isinstance(beat, dict):
+            errors.append(f"{prefix}: must be an object")
+            continue
+        if not beat.get("beat"):
+            errors.append(f"{prefix}: missing beat id")
+        btype = beat.get("type")
+        if btype not in allowed:
+            errors.append(f"{prefix}: type {btype!r} not in {sorted(allowed)}")
+            continue
+        if btype == "clip":
+            if not beat.get("source"):
+                errors.append(f"{prefix}: clip needs source")
+            if beat.get("start") is None and beat.get("duration") is None:
+                errors.append(f"{prefix}: clip needs start/end or duration")
+        elif btype == "quad":
+            cells = beat.get("cells")
+            if not isinstance(cells, list) or len(cells) != 4:
+                errors.append(f"{prefix}: quad needs exactly 4 cells")
+            if beat.get("duration") is None:
+                errors.append(f"{prefix}: quad needs duration")
+        elif btype == "endcard" and beat.get("duration") is None:
+            errors.append(f"{prefix}: endcard needs duration")
+    return errors
+
+
 def validate_research_brief(brief: dict[str, Any]) -> list[str]:
     errors: list[str] = []
     if not isinstance(brief, dict):

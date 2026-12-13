@@ -43,6 +43,8 @@ uv run tools/vibe_edit.py render-edl --project projects/<name> --edl artifacts/e
 
 For multiple motion slots on the same reel, spawn one Cursor Task per slot using
 `animation-slot-brief.md` in this folder. Do not build slots sequentially when they are independent.
+Point each finished `render.mp4` from `artifacts/edl.json` → `overlays[]` (`file` + `start`/`end`).
+`render-edl` composites them with PTS shift, then burns captions last.
 
 ## Do not
 

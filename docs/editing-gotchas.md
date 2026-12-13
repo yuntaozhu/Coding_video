@@ -10,7 +10,7 @@ Battle scars adapted from [davidcervinka/vibe-editing](https://github.com/davidc
 - **Mixed SAR breaks concat.** Apply `setsar=1` on every input (done in `vibe_edit extract` / `quad`).
 - **Silent framework renders.** Feed matched-length silence or mux music later; bare video concat can drop audio sync if some segments have audio and some do not.
 - **Overlays show the wrong frame.** Reset with `setpts=PTS-STARTPTS+{offset}/TB` so overlay frame 0 lands at its window.
-- **HDR tags on SDR exports.** Tone-map explicitly if the source is PQ/HLG.
+- **HDR tags on SDR exports.** Tone-map explicitly if the source is PQ/HLG. `vibe_edit extract --hdr auto` prepends zscale+tonemap when `color_transfer` is PQ/HLG; builds without those filters get a warning instead of a silent blow-out on social re-encodes.
 - **Pixel-art scales blurry.** PIL `Image.NEAREST` / FFmpeg `-sws_flags neighbor`.
 
 ## Audio

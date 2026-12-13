@@ -38,6 +38,7 @@ from lib.production.validate_artifacts import (  # noqa: E402
     sha256_file,
     sim_bake_present,
     validate_asset_manifest,
+    validate_edl,
     validate_research_brief,
     validate_render_review,
     validate_scene_plan,
@@ -415,12 +416,64 @@ def check_project(project: Path, stage: str) -> tuple[list[str], list[str], dict
             else:
                 warnings.append(f"dramatron: {w}")
 
+    # --- footage-reel EDL (ffmpeg cut source of truth) ---
+    pipe_name = str(pipe.get("name") or "")
+    edl_path = project / "artifacts" / "edl.json"
+    footage_reel = runtime == "ffmpeg" and (
+        pipe_name == "footage-reel"
+        or edl_path.is_file()
+    )
+    if footage_reel and stage in ("compose", "qc", "complete"):
+        if not edl_path.is_file():
+            errors.append(
+                "footage-reel / ffmpeg: missing artifacts/edl.json "
+                "(confirm the plan, then write the EDL before compose)"
+            )
+            report["checks"]["edl"] = {"ok": False, "path": str(edl_path)}
+        else:
+            edl = _load_json(edl_path)
+            edl_errors = validate_edl(edl)
+            for ee in edl_errors:
+                errors.append(f"edl: {ee}")
+            report["checks"]["edl"] = {
+                "ok": not edl_errors,
+                "path": str(edl_path),
+                "beats": len(edl.get("timeline") or []) if isinstance(edl, dict) else 0,
+                "errors": edl_errors,
+            }
+        self_eval_path = project / "artifacts" / "vibe_self_eval.json"
+        if self_eval_path.is_file():
+            report["checks"]["vibe_self_eval"] = {
+                "ok": True,
+                "path": str(self_eval_path),
+            }
+        elif stage == "compose":
+            warnings.append(
+                "missing artifacts/vibe_self_eval.json "
+                "(run: uv run tools/vibe_edit.py self-eval --video edit/final.mp4 "
+                f"--project {project})"
+            )
+            report["checks"]["vibe_self_eval"] = {"ok": True, "skipped": True}
+        else:
+            errors.append(
+                "missing artifacts/vibe_self_eval.json "
+                "(required before qc/complete for footage reels)"
+            )
+            report["checks"]["vibe_self_eval"] = {"ok": False, "path": str(self_eval_path)}
+
     # --- scene_plan ---
     scene_plan_path = project / "artifacts" / "scene_plan.json"
     scenes: list[dict] = []
+    plan: dict = {}
     if stage in ("compose", "qc", "complete"):
         if not scene_plan_path.exists():
-            errors.append("missing artifacts/scene_plan.json")
+            if footage_reel:
+                errors.append(
+                    "missing artifacts/scene_plan.json "
+                    "(derive from EDL: vibe_edit render-edl --scene-plan)"
+                )
+            else:
+                errors.append("missing artifacts/scene_plan.json")
         else:
             plan = _load_json(scene_plan_path)
             scenes = plan.get("scenes") or []
@@ -432,11 +485,36 @@ def check_project(project: Path, stage: str) -> tuple[list[str], list[str], dict
                 "scene_count": len(scenes),
                 "delivery_promise": plan.get("delivery_promise"),
                 "schema_errors": schema_errors,
+                "source": plan.get("source"),
             }
+            if footage_reel and plan.get("source") not in (None, "vibe_edit_edl"):
+                warnings.append(
+                    f"footage-reel scene_plan.source={plan.get('source')!r}; "
+                    "expected vibe_edit_edl after render-edl --scene-plan"
+                )
 
             # VO sync — sentence anchors replace whole-span ±1.5s when present
             vo_cfg = ((project_json.get("audio") or {}).get("voiceover") or {})
             vo_deferred = str(vo_cfg.get("status") or "").lower() == "deferred"
+            # Music-led reels: all beats excluded from VO sync (or explicit deferred)
+            music_led = footage_reel and (
+                vo_deferred
+                or (
+                    bool(scenes)
+                    and all(
+                        isinstance(s, dict)
+                        and (s.get("exclude_from_vo_sync") or s.get("type") == "end_card")
+                        for s in scenes
+                    )
+                )
+            )
+            if music_led and stage == "compose" and not vo_deferred:
+                vo_status = str(vo_cfg.get("status") or "").lower()
+                if vo_status not in ("none", "skipped"):
+                    warnings.append(
+                        "footage-reel music-led plan (all beats exclude_from_vo_sync); "
+                        "set audio.voiceover.status to none if music-only, or add VO before qc"
+                    )
             vo = _vo_duration(project)
             span = _scene_span(scenes)
             anchored = any(
@@ -485,13 +563,49 @@ def check_project(project: Path, stage: str) -> tuple[list[str], list[str], dict
                     else:
                         errors.append(msg)
             elif vo is None:
-                if vo_deferred and stage == "compose":
+                vo_status = str(vo_cfg.get("status") or "").lower()
+                if music_led:
+                    report["checks"]["vo_sync"] = {
+                        "vo_sec": None,
+                        "scene_span_sec": round(span, 3),
+                        "deferred": vo_deferred,
+                        "mode": "music_led",
+                        "status": vo_status or None,
+                    }
+                    if vo_deferred and stage == "compose":
+                        warnings.append(
+                            "footage-reel music-led with voiceover deferred "
+                            "(ok for compose; set audio.voiceover.status to none "
+                            "or add VO before qc/complete)"
+                        )
+                    elif vo_deferred:
+                        errors.append(
+                            "footage-reel: voiceover still 'deferred'; "
+                            "set audio.voiceover.status to none (music-only) or generate VO"
+                        )
+                    elif vo_status in ("none", "skipped"):
+                        pass  # intentional music-only / silent picture
+                    elif stage == "compose":
+                        warnings.append(
+                            "footage-reel has no VO under public/audio "
+                            "(set audio.voiceover.status to none if music-only)"
+                        )
+                    else:
+                        warnings.append(
+                            "footage-reel has no VO under public/audio "
+                            "(ok if music-only; otherwise generate VO)"
+                        )
+                elif vo_deferred and stage == "compose":
                     warnings.append("voiceover deferred (picture-first compose; generate VO before qc/complete)")
                 elif vo_deferred:
                     errors.append("voiceover still marked 'deferred' in project.json; generate VO before qc/complete")
                 else:
                     warnings.append("could not measure VO duration under public/audio")
-            if vo_deferred and stage in ("qc", "complete") and not any("deferred" in e for e in errors):
+            if (
+                vo_deferred
+                and stage in ("qc", "complete")
+                and not any("deferred" in e for e in errors)
+            ):
                 errors.append("audio.voiceover.status is still 'deferred' in project.json")
 
             # Geometry residuals (EcoVid-style text report; optional until present)

@@ -53,6 +53,9 @@ Method from [davidcervinka/vibe-editing](https://github.com/davidcervinka/vibe-e
 | Parallel animation brief | `vibe-editing-bridge/animation-slot-brief.md` | Landed |
 | Hosted music note | `docs/music-and-sound.md` (ElevenLabs Music only if user asks) | Landed |
 | Lane 3 smoke + doctor | `examples/vibe-edl/`, doctor `toolkit:vibe_edit` / bridge / `footage-reel` | Landed |
+| Grade + HDR in extract | `lib/production/footage_grade.py` + `vibe_edit extract --grade/--hdr` | Landed |
+| Footage-reel compose gate | `pipeline_gate` validates EDL + self-eval; music-led VO `none` | Landed |
+| EDL overlays + captions-last | `vibe_edit composite` / `burn-captions`; render-edl order | Landed |
 
 Synced from upstream **v0.32.0** (2026-12-11): `release_short.py`, cut-down burned subtitles,
 Ideogram 4.6 + `--edit`, fireside/drawing_room lecture sets, Modal `requires_proxy_auth`,

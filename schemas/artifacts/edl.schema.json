@@ -37,6 +37,10 @@
           "start": { "type": "number" },
           "end": { "type": "number" },
           "reason": { "type": "string" },
+          "grade": {
+            "type": "string",
+            "description": "Per-beat grade override (auto | none | subtle | …)"
+          },
           "cells": {
             "type": "array",
             "description": "For type=quad: [[sourceId, startSec], ...] length 4 TL TR BL BR",
@@ -54,6 +58,10 @@
         }
       }
     },
+    "grade": {
+      "type": "string",
+      "description": "Default grade for clip beats: auto | none | subtle | neutral_punch | warm_cinematic"
+    },
     "audio": {
       "type": "object",
       "properties": {
@@ -62,10 +70,30 @@
         "loudnorm": { "type": "string" }
       }
     },
+    "overlays": {
+      "type": "array",
+      "description": "Motion slots folded after picture concat; captions burn after these",
+      "items": {
+        "type": "object",
+        "required": ["file"],
+        "properties": {
+          "file": { "type": "string" },
+          "start": { "type": "number" },
+          "end": { "type": "number" },
+          "start_in_output": { "type": "number" },
+          "duration": { "type": "number" }
+        }
+      }
+    },
+    "subtitles": {
+      "type": "string",
+      "description": "Path to .srt/.ass burned LAST (after overlays)"
+    },
     "captions": {
       "type": "object",
       "properties": {
         "from": { "type": "string" },
+        "file": { "type": "string" },
         "style": { "type": "string" },
         "chunk_words": { "type": "integer" }
       }

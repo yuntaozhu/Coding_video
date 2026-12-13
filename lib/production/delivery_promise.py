@@ -94,10 +94,16 @@ _REAL_MOTION_TYPES = frozenset(
         "avatar",
         "blender",
         "footage",
+        "footage_beat",  # vibe_edit / footage-reel EDL beats
         "story_beat",  # Dramatron / story-film intentional motion shots
         "teaching_beat",  # Manim / teaching-explainer diagram beats
         "cartoon_beat",  # Remotion cartoon / kids-short intentional motion shots
+        "ltx_shot",
     }
+)
+
+_LIVE_MOTION_MODES = frozenset(
+    {"live_action", "hybrid", "code_motion"}
 )
 
 
@@ -245,9 +251,18 @@ def cuts_from_scenes(scenes: list[dict[str, Any]]) -> list[dict[str, Any]]:
         source = visual if isinstance(visual, str) else ""
         if isinstance(visual, dict):
             source = visual.get("path") or visual.get("source") or ""
+        cut_type = str(scene.get("type") or "")
+        mode = str(scene.get("visual_mode") or "").lower()
+        # Live / hybrid footage without a typed motion grammar still counts as motion
+        if (
+            cut_type not in _REAL_MOTION_TYPES
+            and cut_type not in _SLIDE_GRAMMAR_TYPES
+            and mode in _LIVE_MOTION_MODES
+        ):
+            cut_type = "footage"
         cuts.append(
             {
-                "type": scene.get("type", ""),
+                "type": cut_type,
                 "source": source,
                 "id": scene.get("id"),
             }

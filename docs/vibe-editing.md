@@ -53,6 +53,41 @@ uv run tools/qc.py --render projects/<name>/edit/final.mp4 --fix
 | Self-eval | `… self-eval --video edit/scored.mp4 --project projects/<name>` |
 | EDL → final | `… render-edl --project projects/<name> [--scene-plan]` |
 
+## Overlays + captions last
+
+After picture concat, `render-edl` applies `overlays[]` with PTS shift
+(`setpts=PTS-STARTPTS+t/TB`, gated `between`), then muxes audio, then burns
+`subtitles` / `captions.file` **last** so nothing hides them.
+
+```json
+"overlays": [
+  {"file": "edit/animations/slot_a/render.mp4", "start": 3.0, "end": 8.0}
+],
+"subtitles": "edit/master.srt"
+```
+
+Standalone:
+
+```bash
+uv run tools/vibe_edit.py composite --video edit/picture.mp4 --out edit/picture_ov.mp4 --project projects/<name> --overlay-json edit/_overlays.json
+uv run tools/vibe_edit.py burn-captions --video edit/scored.mp4 --subs edit/master.srt --out edit/final.mp4
+```
+
+No libass: burn-captions falls back to PIL PNG overlays (dark text + white outline). Parallel slot brief: `vibe-editing-bridge/animation-slot-brief.md`.
+
+## Grade + HDR
+
+`extract` / `render-edl` default to `--grade auto` (subtle ±8% cleanup from signalstats) and `--hdr auto` (PQ/HLG → Rec.709 via zscale+tonemap when FFmpeg has those filters). Creative looks (`warm_cinematic`) are opt-in. Per-beat override: `"grade": "none"` on a timeline clip. Talking-head segments that keep source audio: `--keep-audio` (30 ms edge afades).
+
+## Compose gate (footage-reel)
+
+For `render_runtime: ffmpeg` with `artifacts/edl.json` (or def `footage-reel`):
+
+1. EDL is the cut source of truth (`validate_edl`).
+2. Derive `scene_plan` with `render-edl --scene-plan` (`source: vibe_edit_edl`).
+3. Compose warns if `vibe_self_eval.json` is missing; qc/complete require it.
+4. Music-only reels: `audio.voiceover.status: none` (set automatically when EDL has no voiceover).
+
 ## Hard rules (from upstream GOTCHAS)
 
 - Concat needs identical codec / size / fps / SAR (`setsar=1` on every beat).
