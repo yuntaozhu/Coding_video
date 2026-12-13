@@ -46,6 +46,7 @@ written, QC can judge the result, and there's a cost cap. Offer a `job` when one
 | The user asks for | Route | Support | Read first | See it |
 |---|---|---|---|---|
 | A short explainer on a topic (Shorts, Reels, a 16:9 explainer) from a brief | `concept-explainer-short` via `video_job.py` | job | this file | `examples/sky-blue-short` |
+| A chaptered 8–60 min YouTube explainer / video essay (16:9) | `templates/youtube-longform` + `--def chaptered-longform` | session | `.claude/skills/youtube-longform/SKILL.md` | `templates/youtube-longform` |
 | A faceless historical / essay documentary from researched stills (YouTube autopilot style) | `templates/documentary-stills` + `documentary_pack.py` + `chunk_concat.py` | session | `.cursor/skills/documentary-bridge`, `docs/reference-cases/youtube-documentary-and-whiteboard.md` | `examples/youtube-routes-smoke` |
 | An After School–style whiteboard / kinetic diagram short | `templates/whiteboard-explainer` (PIL boards; optional Manim) | session | `.cursor/skills/whiteboard-bridge`, same reference case | `examples/youtube-routes-smoke` |
 | A Remotion promo / product film with Studio + NL iteration (code-as-timeline) | Remotion templates + `remotion-bridge`; tag `visual_mode`; gate `plate_overreliance` | session | `.cursor/skills/openmontage-patterns/remotion-iteration-protocol.md`, `docs/reference-cases/remotion-agent-medium.md` | `examples/hello-world` |

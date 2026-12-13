@@ -122,6 +122,16 @@
       "created": "2026-03-25",
       "updated": "2026-12-09"
     },
+    "youtube-longform": {
+      "path": ".claude/skills/youtube-longform/",
+      "description": "Plan and produce chaptered 16:9 YouTube long-form with templates/youtube-longform: retention outline, scenes.json chapters, visual budget, chapter-cache build, SRT and -14 LUFS master",
+      "status": "beta",
+      "created": "2026-12-13",
+      "updated": "2026-12-13",
+      "cursorBridge": ".cursor/skills/youtube-longform/",
+      "pipeline_def": "pipeline_defs/chaptered-longform.yaml",
+      "template": "templates/youtube-longform/"
+    },
     "ltx-coding": {
       "path": ".cursor/skills/ltx-coding/",
       "description": "AI Coding + LTX engineering boundaries — storyboard.json contract, prompt lint, render cache, clip QC, no Comfy graph generation",
@@ -2129,6 +2139,18 @@
       "updated": "2026-10-31",
       "note": "The compositor tools/video_job.py drives; jobs copy it into jobs/<id>/project/",
       "agentSupport": "job"
+    },
+    "youtube-longform": {
+      "path": "templates/youtube-longform/",
+      "description": "Chaptered 16:9 YouTube long-form (8–60 min): scenes.json with chapter field, chapter-by-chapter cached render, one ducked music bed, two-pass loudnorm -14 LUFS, captions.srt + youtube-description.txt",
+      "stack": "python-moviepy",
+      "status": "beta",
+      "created": "2026-12-13",
+      "updated": "2026-12-13",
+      "skill": "youtube-longform",
+      "pipelineDef": "chaptered-longform",
+      "note": "Landscape sibling of concept-explainer-short; design from closed #127 cleaned of project work",
+      "agentSupport": "session"
     },
     "documentary-stills": {
       "path": "templates/documentary-stills/",

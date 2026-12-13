@@ -58,6 +58,7 @@ Say which def you scaffolded. Doctor fails if this table drifts from `pipeline_d
 | `kids-cartoon-short` | `uv run tools/cartoon_run.py --project projects/<name>` | `cartoon-story-craft` |
 | `ltx-segment-film` | `uv run tools/ltx_to_scene_plan.py --storyboard <board> --project projects/<name> --force` | `ltx-coding` |
 | `footage-reel` | `uv run tools/init_pipeline.py --project projects/<name> --def footage-reel` | `vibe-editing-bridge` |
+| `chaptered-longform` | `uv run tools/init_pipeline.py --project projects/<name> --def chaptered-longform` | `youtube-longform` |
 
 Also: Remotion Studio short loop (`remotion-bridge` + `openmontage-patterns/remotion-iteration-protocol.md`); tag `visual_mode`. Gates: `pipeline_gate.py` + render-review. Shared contract I/O: `lib/production/scene_plan_io.py`. Timing: `uv run tools/sync_timing_anchors.py --project … [--beats]`. Layout: `uv run tools/geometry_probe.py --project …`.
 

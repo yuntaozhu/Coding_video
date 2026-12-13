@@ -1,0 +1,7 @@
+out/
+.text_cache/
+audio/
+captions/
+vo_durations.json
+images/
+clips/

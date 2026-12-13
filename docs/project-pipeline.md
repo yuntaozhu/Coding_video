@@ -45,6 +45,10 @@ It does not verify license terms or third-party rights; unverified license decla
 Whiteboard explainers: `--def whiteboard-explainer`. Reference write-up:
 `docs/reference-cases/youtube-documentary-and-whiteboard.md`.
 
+Chaptered long-form (16:9 YouTube, Python/moviepy): `--def chaptered-longform` after copying
+`templates/youtube-longform`. Skill `.claude/skills/youtube-longform`. Build with
+`uv run build.py` (chapter cache under `out/chapters/`).
+
 ### Story film / animation (`--def story-film`)
 
 `motion_led` promise. Script stage uses `dramatron-bridge`; motion stage uses `directing-bridge`.

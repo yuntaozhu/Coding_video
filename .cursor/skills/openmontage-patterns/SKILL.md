@@ -61,7 +61,8 @@ Remotion Lane 1 loop: `remotion-iteration-protocol.md` + kickstart inventory und
 `pipeline_defs/` (keep in sync with `lib/production/pipeline_catalog.py` and
 `ai-coding-video`): `teacher-explainer`, `clean-explainer`, `screen-demo`,
 `hybrid`, `documentary-stills`, `whiteboard-explainer`, `story-film`,
-`teaching-explainer`, `kids-cartoon-short`, `ltx-segment-film`, `footage-reel`.
+`teaching-explainer`, `kids-cartoon-short`, `ltx-segment-film`, `footage-reel`,
+`chaptered-longform`.
 
 | Def | Next command | Bridge |
 |-----|--------------|--------|
@@ -76,6 +77,7 @@ Remotion Lane 1 loop: `remotion-iteration-protocol.md` + kickstart inventory und
 | `kids-cartoon-short` | `uv run tools/cartoon_run.py --project projects/<name>` | `cartoon-story-craft` |
 | `ltx-segment-film` | `uv run tools/ltx_to_scene_plan.py --storyboard <board> --project projects/<name> --force` | `ltx-coding` |
 | `footage-reel` | `uv run tools/init_pipeline.py --project projects/<name> --def footage-reel` | `vibe-editing-bridge` |
+| `chaptered-longform` | `uv run tools/init_pipeline.py --project projects/<name> --def chaptered-longform` | `youtube-longform` |
 
 Reference-driven routes: `video-reference-analyst.md` +
 `docs/reference-cases/youtube-documentary-and-whiteboard.md`.

@@ -68,6 +68,11 @@ PIPELINE_ROUTES: dict[str, dict[str, str]] = {
         "bridge": "vibe-editing-bridge",
         "lane": "3",
     },
+    "chaptered-longform": {
+        "next": "uv run tools/init_pipeline.py --project projects/<name> --def chaptered-longform",
+        "bridge": "youtube-longform",
+        "lane": "1",
+    },
 }
 
 # Skills that must list every pipeline def name (substring match).

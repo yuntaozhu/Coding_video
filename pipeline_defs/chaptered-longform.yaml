@@ -1,0 +1,40 @@
+# Toolkit pipeline def — chaptered 16:9 YouTube long-form (Python/moviepy)
+name: chaptered-longform
+render_runtime: ffmpeg
+delivery_promise: longform_explainer
+style_playbook: clean-professional
+category: generated
+stability: beta
+default_playbook: clean-professional
+default_promise: longform_explainer
+default_runtime: ffmpeg
+human_approval_default: true
+template: youtube-longform
+
+stages:
+  - id: research
+    produces: [PLAN.md]
+    approval: false
+  - id: script
+    skill: .claude/skills/youtube-longform/SKILL.md
+    produces: [scenes.json, VOICEOVER-SCRIPT.md]
+    approval: true
+    success: copy_lint_clean
+  - id: assets
+    produces: [images, clips]
+    approval: true
+  - id: voice
+    produces: [audio, vo_durations.json]
+    approval: false
+  - id: captions
+    produces: [captions]
+    approval: false
+  - id: compose
+    produces: [out]
+    approval: true
+    success: pipeline_gate_compose
+    note: "uv run build.py from the project copy; chapter cache under out/chapters/"
+  - id: qc
+    produces: [out]
+    success: pipeline_gate_complete
+    note: "Master already loudnorms to -14 LUFS; still run qc.py --render"

@@ -35,7 +35,7 @@ anything2explainer (per-shot contracts) — methods only; trees stay outside the
 | Per-shot beat folders | `artifacts/beats/<id>/contract.json` via `--beats` | Landed |
 | Manim / teaching / LTX segment / cartoon defs | `pipeline_defs/` + bridges | Landed (earlier); catalog now lists them on the front door |
 
-Still open (not this tranche): chaptered long-form template. Landed this fork: music 1–3; translate film; LTX discipline + RunAPI/A2V storyboard; Remotion `layout_boxes_export remotion` / `from-qc-json` + Manim `record_box` → `from-manim`.
+Landed this fork: music 1–3; translate film; LTX discipline + RunAPI/A2V storyboard; Remotion/Manim layout boxes; `video_job wait`; chaptered long-form (`templates/youtube-longform` + `pipeline_defs/chaptered-longform`).
 
 ### 2026-12 vibe-editing → Lane 3 (landed)
 
@@ -105,9 +105,10 @@ Roughly in priority order within each group. Each item is sized to one session o
   and outro, synthetic UI from the screen kits. A batch is one spec per tutorial and an upload queue that spreads
   it over days (the YouTube quota is about 6 uploads a day). The `howto` template shipped in v0.30.0; the batch
   and the upload queue are open.
-- [ ] **Chaptered long-form template.** 10 to 30 minute videos rendered chapter by chapter with a cache, one
-  ducked music bed, -14 LUFS, chapters and an `.srt`. Likely on concept-explainer-short's 16:9 path. #127 had the
-  right design.
+- [x] **Chaptered long-form template.** `templates/youtube-longform` (16:9 Python/moviepy): chapter field in
+  `scenes.json`, chapter-by-chapter cache, one ducked music bed, two-pass loudnorm -14 LUFS, `captions.srt` +
+  YouTube description. Pipeline def `chaptered-longform`; skill `.claude/skills/youtube-longform`. Cleaned from
+  closed #127 (template only, no project work).
 - [x] **Translate a finished video.** `tools/translate_film.py` + `lib/production/translate_pack.py`: locale pack
   from `public/audio/scenes/*.txt`, edit target `.txt`, `voice` via `voiceover.py` (same clone), `activate` into
   the active scenes dir, then `sync_timing` / captions / re-render. Pack reminds synthetic UI films to switch
