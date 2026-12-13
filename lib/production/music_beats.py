@@ -409,3 +409,45 @@ def bpm_fidelity(requested: float, measured: float | None) -> dict[str, Any]:
         "rel_error": round(rel, 4),
         "within_5pct": rel <= 0.05,
     }
+
+
+def repaint_windows(
+    cuts: list[float],
+    *,
+    duration: float,
+    window: float = 2.0,
+    min_span: float = 1.0,
+) -> list[dict[str, float]]:
+    """Build non-overlapping ACE-Step repaint intervals around act cuts.
+
+    Each cut at ``t`` becomes ``[t - window, t + window]`` clamped to
+    ``[0, duration]``. Overlapping intervals merge so sequential repaints
+    do not thrash the same region twice. Process later windows first when
+    chaining (caller should reverse) so earlier splice context stays fresh.
+    """
+    if duration <= 0 or window <= 0 or not cuts:
+        return []
+    spans: list[tuple[float, float]] = []
+    for t in sorted(float(c) for c in cuts):
+        if t < 0 or t > duration:
+            continue
+        start = max(0.0, t - window)
+        end = min(duration, t + window)
+        if end - start < min_span:
+            # Expand toward the longer side so ACE-Step still has a usable mask.
+            mid = (start + end) / 2.0
+            start = max(0.0, mid - min_span / 2.0)
+            end = min(duration, start + min_span)
+            start = max(0.0, end - min_span)
+        if end - start < 0.05:
+            continue
+        spans.append((start, end))
+    if not spans:
+        return []
+    merged: list[list[float]] = [[spans[0][0], spans[0][1]]]
+    for start, end in spans[1:]:
+        if start <= merged[-1][1] + 1e-6:
+            merged[-1][1] = max(merged[-1][1], end)
+        else:
+            merged.append([start, end])
+    return [{"start": round(a, 4), "end": round(b, 4)} for a, b in merged]

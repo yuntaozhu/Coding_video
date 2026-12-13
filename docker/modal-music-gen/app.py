@@ -4,8 +4,9 @@ Modal deployment for ACE-Step 1.5 XL Turbo music generation.
 Deploy:
     modal deploy docker/modal-music-gen/app.py
 
-Capabilities: text-to-music, vocal music with lyrics, cover/style transfer, stem extraction
-(extract needs a base DiT — turbo models don't support it upstream).
+Capabilities: text-to-music, vocal music with lyrics, cover/style transfer, repaint
+(local time-range edit), stem extraction (extract needs a base DiT — turbo models
+don't support it upstream).
 
 Model: ACE-Step 1.5 XL Turbo (4B DiT, 8 steps, MIT) on ACE-Step-1.5 v0.1.8.
 The XL weights ship as fp32 (~20GB) and load as bf16 (~10GB VRAM), so XL turbo +
@@ -205,6 +206,33 @@ class MusicGen:
                     f.write(base64.b64decode(src_audio))
                 temp_files.append(src_path)
                 params.src_audio = src_path
+
+            elif task_type == "repaint":
+                src_audio = request.get("src_audio_base64")
+                if not src_audio:
+                    return {"error": "src_audio_base64 required for repaint task"}
+                src_path = tempfile.NamedTemporaryFile(suffix=".mp3", delete=False).name
+                with open(src_path, "wb") as f:
+                    f.write(base64.b64decode(src_audio))
+                temp_files.append(src_path)
+                params.src_audio = src_path
+                # Keep the full source length so waveform splice can restore outside the window.
+                try:
+                    import soundfile as sf
+
+                    src_dur = float(sf.info(src_path).duration)
+                    if src_dur > 0:
+                        params.duration = src_dur
+                except Exception:
+                    pass
+                start = float(request.get("repainting_start", 0.0))
+                end_raw = request.get("repainting_end", -1)
+                end = float(end_raw) if end_raw is not None else -1.0
+                params.repainting_start = start
+                params.repainting_end = end
+                params.chunk_mask_mode = str(request.get("chunk_mask_mode", "explicit"))
+                if request.get("instruction"):
+                    params.instruction = str(request["instruction"])
 
             config = GenerationConfig(
                 batch_size=1,

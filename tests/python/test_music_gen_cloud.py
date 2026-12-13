@@ -46,6 +46,14 @@ class NoEndpointTest(unittest.TestCase):
         r = self.run_tool("--prompt", "x", "--dry-run", "--json")
         self.assertEqual(r.returncode, 0, r.stderr)
 
+    def test_repaint_dry_run_needs_no_endpoint(self):
+        r = self.run_tool(
+            "--repaint", "--input", "bed.mp3", "--start", "1", "--end", "3",
+            "--prompt", "clear landing", "--output", "bed_r.mp3", "--dry-run", "--json",
+        )
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn('"mode": "repaint"', r.stdout)
+
 
 class TakePathsTest(unittest.TestCase):
     def test_one_take_keeps_the_path_it_was_given(self):

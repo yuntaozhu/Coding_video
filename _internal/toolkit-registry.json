@@ -346,7 +346,7 @@
     },
     "music_gen": {
       "path": "tools/music_gen.py",
-      "description": "AI music generation using ACE-Step 1.5 (text-to-music, cover, stem extraction). Modal: XL Turbo 4B (acestep-v15-xl-turbo, ACE-Step-1.5 v0.1.8); RunPod: 2B turbo",
+      "description": "AI music generation using ACE-Step 1.5 (text-to-music, cover, repaint, stem extraction). Modal: XL Turbo 4B (acestep-v15-xl-turbo, ACE-Step-1.5 v0.1.8); RunPod: 2B turbo",
       "usage": "uv run tools/music_gen.py --prompt 'Upbeat tech' --duration 60 --bpm 128 --output music.mp3",
       "status": "stable",
       "options": {
@@ -361,6 +361,7 @@
         "cloud": "Cloud provider: modal (default when its endpoint is set), runpod",
         "variations": "Generate N takes (1-8), saved as <output>_1 to <output>_N",
         "cover": "Cover/style transfer mode (requires --reference)",
+        "repaint": "Regenerate a time window (or --cuts/--project + --window around act cuts); redeploy endpoint first",
         "extract": "Stem extraction (vocals, drums, bass, guitar, piano, other)",
         "format": "Audio format: mp3, wav, flac",
         "steps": "Inference steps (default: 8 for turbo)"
@@ -381,7 +382,7 @@
         "MODAL_MUSIC_GEN_ENDPOINT_URL"
       ],
       "created": "2026-03-22",
-      "updated": "2026-10-12",
+      "updated": "2026-12-13",
       "category": "audio-generation"
     },
     "sfx": {

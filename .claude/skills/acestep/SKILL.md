@@ -118,9 +118,18 @@ uv run tools/music_gen.py \
   --output my_song.mp3
 ```
 
-### 3. A weak section
-Repaint and continuation aren't on the endpoints yet (see "repainting and continuation" below): make a few takes
-with `--variations` and keep the best, or cut and crossfade two takes with ffmpeg.
+### 3. A weak section (or landings on act cuts)
+Repaint a window on the self-hosted endpoint (redeploy Modal / rebuild RunPod first):
+
+```bash
+uv run tools/music_gen.py --repaint --input bed.mp3 --start 10 --end 18 \
+  --prompt "Smooth transition with a clearer downbeat" --output bed_r.mp3
+uv run tools/music_gen.py --repaint --input bed.mp3 --cuts 3,8,14 --window 2 \
+  --prompt "Clear downbeat landing, same instruments" --output bed_r.mp3
+```
+
+Continuation is still not on the endpoints: make a few takes with `--variations` and keep the best, or cut and
+crossfade two takes with ffmpeg.
 
 ### Key tips for good results
 - **Caption = overall style** (genre, instruments, mood, production quality)
@@ -201,9 +210,14 @@ Tracks: `vocals`, `drums`, `bass`, `guitar`, `piano`, `keyboard`, `strings`, `br
 > the self-hosted endpoints serve (XL Turbo on Modal, 2B Turbo on RunPod) don't support it, so
 > expect weak stems there.
 
-### repainting and continuation (not on the endpoints yet)
-Upstream ACE-Step 1.5 has both as tasks; the Modal and RunPod endpoints don't serve them yet. Until they do,
-regenerate the take, or cut and crossfade two takes with ffmpeg.
+### repaint (on the endpoints after redeploy)
+`task_type=repaint` regenerates `[repainting_start, repainting_end]` while ACE-Step splices the rest back.
+CLI: `music_gen.py --repaint --input … --start/--end` or `--cuts` / `--project` + `--window`. Redeploy with
+`uv run tools/modal_setup.py music_gen` (or rebuild the RunPod image) before the first call.
+
+### continuation (not on the endpoints yet)
+Upstream ACE-Step 1.5 has continuation; Modal and RunPod don't serve it yet. Until they do, regenerate the take,
+or cut and crossfade two takes with ffmpeg.
 
 ## Prompt Engineering
 

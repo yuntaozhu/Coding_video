@@ -7,6 +7,7 @@ Capabilities:
 - Vocal music with lyrics (--lyrics)
 - Music control: BPM, key, time signature, duration
 - Cover/style transfer from reference audio (--cover)
+- Repaint a time window (or windows around act cuts) (--repaint)
 - Stem extraction (--extract)
 - Batch variations — generate multiple takes (--variations)
 - Scene presets for video production (--preset)
@@ -38,7 +39,13 @@ Examples:
   # Cover / style transfer
   uv run tools/music_gen.py --cover --reference theme.mp3 --prompt "Same style, longer" --duration 90 --output extended.mp3
 
+  # Repaint one window (keeps audio outside start..end)
+  uv run tools/music_gen.py --repaint --input bed.mp3 --start 8 --end 12 \\
+    --prompt "Clear downbeat landing, same instruments" --output bed_r.mp3
 
+  # Repaint short windows around act cuts (chains windows; redeploy music_gen first)
+  uv run tools/music_gen.py --repaint --input bed.mp3 --cuts 3,8,14 --window 2 \\
+    --prompt "Clear downbeat landing, same instruments" --output bed_r.mp3
 
   # Stem extraction
   uv run tools/music_gen.py --extract vocals --input mixed.mp3 --output vocals.mp3
@@ -514,6 +521,207 @@ def generate_cover(
     }
 
 
+def generate_repaint(
+    input_path: str,
+    prompt: str,
+    output_path: str,
+    start: float,
+    end: float,
+    steps: int = 8,
+    audio_format: str = "mp3",
+    cloud: str = "runpod",
+    progress=None,
+    bpm: Optional[int] = None,
+    key_scale: Optional[str] = None,
+    time_signature: Optional[int] = None,
+    seed: Optional[int] = None,
+    chunk_mask_mode: str = "explicit",
+    instruction: Optional[str] = None,
+) -> Optional[dict]:
+    """Regenerate [start, end] seconds of a bed; keep the rest via ACE-Step splice."""
+    if not Path(input_path).exists():
+        log(f"Input file not found: {input_path}", "error")
+        return None
+    if end != -1 and end <= start:
+        log(f"Repaint window invalid: start={start} end={end}", "error")
+        return None
+
+    src_dur = get_audio_duration(input_path) or 0.0
+    duration = int(max(10, -(-src_dur // 1))) if src_dur else 30
+
+    log("ACE-Step 1.5 — Repaint", "info")
+    log("=" * 40, "dim")
+    log(f"Input: {input_path}", "info")
+    end_label = "end" if end < 0 else f"{end:.2f}s"
+    log(f"Window: {start:.2f}s → {end_label} | mask={chunk_mask_mode}", "info")
+    log(f"Prompt: {prompt[:80]}", "info")
+
+    payload = {
+        "input": {
+            "task_type": "repaint",
+            "prompt": prompt,
+            "src_audio_base64": encode_audio(input_path),
+            "repainting_start": float(start),
+            "repainting_end": float(end),
+            "chunk_mask_mode": chunk_mask_mode,
+            "audio_duration": duration,
+            "inference_steps": steps,
+            "audio_format": audio_format,
+        }
+    }
+    extra = {
+        "bpm": bpm,
+        "key_scale": key_scale,
+        "time_signature": time_signature,
+        "seed": seed,
+        "instruction": instruction,
+    }
+    payload["input"].update({k: v for k, v in extra.items() if v is not None})
+
+    r2_payload = get_r2_payload_config()
+    if r2_payload:
+        payload["input"]["r2"] = r2_payload
+
+    from cloud_gpu import call_cloud_endpoint
+
+    result, elapsed = call_cloud_endpoint(
+        provider=cloud,
+        payload=payload,
+        tool_name="music_gen",
+        timeout=600,
+        progress_label="Repainting window",
+        progress=progress,
+    )
+
+    if "error" in result:
+        log(f"Repaint failed: {result['error']}", "error")
+        return None
+
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
+
+    if "output_url" in result:
+        if download_from_url(result["output_url"], output_path, verbose=False):
+            if result.get("r2_key"):
+                delete_from_r2(result["r2_key"])
+    elif "audio_base64" in result:
+        with open(output_path, "wb") as f:
+            f.write(base64.b64decode(result["audio_base64"]))
+    else:
+        log(f"Unexpected result format: {list(result.keys())}", "error")
+        return None
+
+    actual_duration = get_audio_duration(output_path)
+    file_size_kb = os.path.getsize(output_path) / 1024
+
+    log(f"Saved: {output_path} ({file_size_kb:.0f} KB)", "success")
+    log(f"Time: {elapsed:.1f}s", "dim")
+
+    return {
+        "success": True,
+        "mode": "repaint",
+        "output": output_path,
+        "input": input_path,
+        "repainting_start": float(start),
+        "repainting_end": float(end),
+        "elapsed_seconds": round(elapsed, 2),
+        "actual_duration_seconds": round(actual_duration, 2) if actual_duration else None,
+        "seed": result.get("seed_value"),
+        "metas": result.get("metas"),
+    }
+
+
+def repaint_around_cuts(
+    input_path: str,
+    prompt: str,
+    output_path: str,
+    cuts: list[float],
+    window: float = 2.0,
+    steps: int = 8,
+    audio_format: str = "mp3",
+    cloud: str = "runpod",
+    progress=None,
+    bpm: Optional[int] = None,
+    key_scale: Optional[str] = None,
+    time_signature: Optional[int] = None,
+    seed: Optional[int] = None,
+    chunk_mask_mode: str = "explicit",
+    instruction: Optional[str] = None,
+) -> Optional[dict]:
+    """Chain ACE-Step repaints around act cuts (later windows first)."""
+    root = Path(__file__).resolve().parent.parent
+    if str(root) not in sys.path:
+        sys.path.insert(0, str(root))
+    from lib.production.music_beats import repaint_windows
+
+    src_dur = get_audio_duration(input_path)
+    if not src_dur or src_dur <= 0:
+        log(f"Could not read duration for {input_path}", "error")
+        return None
+
+    windows = repaint_windows(cuts, duration=src_dur, window=window)
+    if not windows:
+        log("No valid repaint windows from cuts", "error")
+        return None
+
+    # Later windows first so earlier splice context stays on the shared bed.
+    ordered = list(reversed(windows))
+    current = input_path
+    tmp_paths: list[str] = []
+    results: list[dict] = []
+    out = Path(output_path)
+    out.parent.mkdir(parents=True, exist_ok=True)
+
+    try:
+        for i, win in enumerate(ordered):
+            interim = str(out.with_name(f"{out.stem}.r{i}{out.suffix}"))
+            if i == len(ordered) - 1:
+                interim = str(out)
+            else:
+                tmp_paths.append(interim)
+            take_seed = (seed + i) if seed is not None else None
+            log(f"Repaint {i + 1}/{len(ordered)}: {win['start']:.2f}–{win['end']:.2f}s", "info")
+            one = generate_repaint(
+                input_path=current,
+                prompt=prompt,
+                output_path=interim,
+                start=win["start"],
+                end=win["end"],
+                steps=steps,
+                audio_format=audio_format,
+                cloud=cloud,
+                progress=progress,
+                bpm=bpm,
+                key_scale=key_scale,
+                time_signature=time_signature,
+                seed=take_seed,
+                chunk_mask_mode=chunk_mask_mode,
+                instruction=instruction,
+            )
+            if not one:
+                return None
+            results.append(one)
+            current = interim
+    finally:
+        for p in tmp_paths:
+            try:
+                Path(p).unlink(missing_ok=True)
+            except OSError:
+                pass
+
+    return {
+        "success": True,
+        "mode": "repaint_cuts",
+        "output": output_path,
+        "input": input_path,
+        "cuts": cuts,
+        "window": window,
+        "windows": windows,
+        "passes": len(results),
+        "elapsed_seconds": round(sum(r.get("elapsed_seconds", 0) for r in results), 2),
+        "actual_duration_seconds": results[-1].get("actual_duration_seconds") if results else None,
+    }
+
+
 def extract_stem(
     input_path: str,
     track: str,
@@ -898,6 +1106,8 @@ Examples:
   %(prog)s --preset corporate-bg --duration 60 --output bg.mp3
   %(prog)s --preset cta --brand digital-samba --duration 15 --output cta.mp3
   %(prog)s --cover --reference theme.mp3 --prompt "Same style" --duration 90 --output ext.mp3
+  %(prog)s --repaint --input bed.mp3 --start 8 --end 12 --prompt "Clear landing" --output bed_r.mp3
+  %(prog)s --repaint --input bed.mp3 --cuts 3,8,14 --window 2 --prompt "Clear landing" --output bed_r.mp3
   %(prog)s --extract vocals --input mixed.mp3 --output vocals.mp3
   %(prog)s --list-presets
   %(prog)s --setup
@@ -927,15 +1137,26 @@ Examples:
     preset_group.add_argument("--brand", help="Brand name (loads hints from brands/<name>/brand.json)")
     preset_group.add_argument("--list-presets", action="store_true", help="List available scene presets")
 
-    # Cover / extract modes
+    # Cover / extract / repaint modes
     edit_group = parser.add_argument_group("Cover, Extract & Edit")
     edit_group.add_argument("--cover", action="store_true", help="Cover/style transfer mode")
     edit_group.add_argument("--reference", help="Reference audio for cover mode")
     edit_group.add_argument("--cover-strength", type=float, default=0.7,
                             help="Cover strength 0.0-1.0 (default: 0.7)")
+    edit_group.add_argument("--repaint", action="store_true",
+                            help="Repaint a time window (or windows around --cuts)")
+    edit_group.add_argument("--start", type=float, help="Repaint window start (seconds)")
+    edit_group.add_argument("--end", type=float, help="Repaint window end (seconds; -1 = through end)")
+    edit_group.add_argument("--cuts", help="Comma-separated act cuts for --repaint --window")
+    edit_group.add_argument("--window", type=float, default=2.0,
+                            help="Seconds each side of a cut for --repaint --cuts (default: 2)")
+    edit_group.add_argument("--project", help="Load act cuts from artifacts/scene_plan.json or edl.json")
+    edit_group.add_argument("--chunk-mask-mode", default="explicit",
+                            choices=["explicit", "auto"],
+                            help="ACE-Step chunk mask for repaint (default: explicit)")
     edit_group.add_argument("--extract", metavar="TRACK",
                             help="Extract stem: vocals, drums, bass, guitar, piano, other")
-    edit_group.add_argument("--input", "-i", help="Input audio for extract/cover")
+    edit_group.add_argument("--input", "-i", help="Input audio for extract/cover/repaint")
 
     # Output
     output_group = parser.add_argument_group("Output")
@@ -975,10 +1196,12 @@ Examples:
     args = parser.parse_args()
 
     # A cover reworks a track, so by default it keeps its length; a fixed 30s default cut a
-    # 46s bed to 30s without saying so. Generation keeps 30s.
+    # 46s bed to 30s without saying so. Generation keeps 30s. Repaint keeps the source length
+    # on the endpoint; CLI duration is unused there.
     if args.duration is None:
         src = args.input or args.reference
-        src_len = get_audio_duration(src) if args.cover and src and Path(src).exists() else None
+        keep_len = args.cover or args.repaint
+        src_len = get_audio_duration(src) if keep_len and src and Path(src).exists() else None
         args.duration = int(-(-src_len // 1)) if src_len else 30
 
     # Handle --list-presets
@@ -995,6 +1218,10 @@ Examples:
             sys.exit(1)
         sys.exit(0)
 
+    mode_flags = sum(bool(x) for x in (args.cover, args.repaint, args.extract))
+    if mode_flags > 1:
+        parser.error("Use only one of --cover, --repaint, or --extract")
+
     if args.cloud is None:
         args.cloud = default_cloud()
     if args.cloud is None and not args.dry_run:
@@ -1003,6 +1230,101 @@ Examples:
     # Create progress reporter
     from cloud_gpu import ProgressReporter
     reporter = ProgressReporter(mode=args.progress)
+
+    # Handle --repaint mode
+    if args.repaint:
+        src = args.input or args.reference
+        if not src:
+            parser.error("--repaint requires --input")
+        if not args.prompt:
+            parser.error("--repaint requires --prompt")
+        if not args.output:
+            stem = Path(src).stem
+            args.output = f"{stem}_repaint.{args.audio_format}"
+
+        cuts: list[float] = []
+        if args.cuts:
+            cuts = [float(x.strip()) for x in args.cuts.split(",") if x.strip()]
+        if args.project:
+            root = Path(__file__).resolve().parent.parent
+            if str(root) not in sys.path:
+                sys.path.insert(0, str(root))
+            from lib.production.music_beats import boundaries_from_edl, boundaries_from_scene_plan
+
+            project = Path(args.project).resolve()
+            sp = project / "artifacts" / "scene_plan.json"
+            edl_path = project / "artifacts" / "edl.json"
+            if sp.is_file():
+                plan = json.loads(sp.read_text(encoding="utf-8"))
+                times, locked = boundaries_from_scene_plan(plan)
+                cuts = [t for i, t in enumerate(times) if i not in locked]
+            elif edl_path.is_file():
+                edl = json.loads(edl_path.read_text(encoding="utf-8"))
+                cuts = boundaries_from_edl(edl)
+            else:
+                parser.error(f"No scene_plan.json or edl.json under {project / 'artifacts'}")
+
+        use_cuts = bool(cuts)
+        if use_cuts and (args.start is not None or args.end is not None):
+            parser.error("Use either --start/--end or --cuts/--project, not both")
+        if not use_cuts:
+            if args.start is None or args.end is None:
+                parser.error("--repaint needs --start/--end, or --cuts / --project")
+
+        if args.dry_run:
+            result = {
+                "dry_run": True,
+                "mode": "repaint_cuts" if use_cuts else "repaint",
+                "input": src,
+                "prompt": args.prompt,
+                "output": args.output,
+            }
+            if use_cuts:
+                result["cuts"] = cuts
+                result["window"] = args.window
+            else:
+                result["start"] = args.start
+                result["end"] = args.end
+            print(json.dumps(result, indent=2) if args.json else f"Would repaint {src}")
+            sys.exit(0)
+
+        if use_cuts:
+            result = repaint_around_cuts(
+                input_path=src,
+                prompt=args.prompt,
+                output_path=args.output,
+                cuts=cuts,
+                window=args.window,
+                steps=args.steps,
+                audio_format=args.audio_format,
+                cloud=args.cloud,
+                progress=reporter,
+                bpm=args.bpm,
+                key_scale=args.key_scale,
+                time_signature=args.time_sig,
+                seed=args.seed,
+                chunk_mask_mode=args.chunk_mask_mode,
+            )
+        else:
+            result = generate_repaint(
+                input_path=src,
+                prompt=args.prompt,
+                output_path=args.output,
+                start=float(args.start),
+                end=float(args.end),
+                steps=args.steps,
+                audio_format=args.audio_format,
+                cloud=args.cloud,
+                progress=reporter,
+                bpm=args.bpm,
+                key_scale=args.key_scale,
+                time_signature=args.time_sig,
+                seed=args.seed,
+                chunk_mask_mode=args.chunk_mask_mode,
+            )
+        if args.json and result:
+            print(json.dumps(result, indent=2))
+        sys.exit(0 if result else 1)
 
     # Handle --extract mode
     if args.extract:
@@ -1105,7 +1427,7 @@ Examples:
         key_scale = args.key_scale
     else:
         parser.print_help()
-        print("\n\033[91m!! --prompt, --preset, --cover, or --extract is required\033[0m")
+        print("\n\033[91m!! --prompt, --preset, --cover, --repaint, or --extract is required\033[0m")
         sys.exit(1)
 
     # Default output path

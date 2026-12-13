@@ -34,7 +34,7 @@ anything2explainer (per-shot contracts) — methods only; trees stay outside the
 | Per-shot beat folders | `artifacts/beats/<id>/contract.json` via `--beats` | Landed |
 | Manim / teaching / LTX segment / cartoon defs | `pipeline_defs/` + bridges | Landed (earlier); catalog now lists them on the front door |
 
-Still open (not this tranche): translate finished film, chaptered long-form template, richer Remotion DirectProbe / Manim bbox exporters beyond `layout_boxes.json`. Music steps 1–2 landed (`snap_cuts_to_beats` onset + `--fit-bpm` / `--mode bar`); music repaint (step 3) remains open.
+Still open (not this tranche): translate finished film, chaptered long-form template, richer Remotion DirectProbe / Manim bbox exporters beyond `layout_boxes.json`. Music steps 1–3 landed (`snap_cuts_to_beats` + `music_gen --repaint`); redeploy Modal/RunPod music_gen before calling repaint on a live endpoint.
 
 ### 2026-12 vibe-editing → Lane 3 (landed)
 
@@ -117,11 +117,11 @@ Roughly in priority order within each group. Each item is sized to one session o
 
 ### Sound
 
-- [x] **Music that follows the picture (steps 1–2).** `tools/snap_cuts_to_beats.py` + `lib/production/music_beats.py`:
+- [x] **Music that follows the picture (steps 1–3).** `tools/snap_cuts_to_beats.py` + `lib/production/music_beats.py`:
   onset snap (±0.3s); `--fit-bpm` / `--mode bar` for bar-line landings; `--requested-bpm` fidelity vs
-  measured tempo; `--apply` rewrites scene_plan. Judge by ear with `audition.py`.
-- [ ] **Music that follows the picture (step 3).** Repaint a short window round each act cut on the self-hosted
-  ACE-Step endpoint (upstream 1.5 has repaint). Pilot: a project with no voice and clear act turns.
+  measured tempo; `--apply` rewrites scene_plan. Step 3: `music_gen.py --repaint` (one window or
+  `--cuts` / `--project` + `--window`) on Modal and RunPod handlers. Redeploy the endpoint before use.
+  Judge by ear with `audition.py`. Pilot: a project with no voice and clear act turns.
 
 ### Agents
 

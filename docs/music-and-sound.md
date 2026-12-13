@@ -14,11 +14,14 @@ models (not ACE-Step 1.5), with no downloads and no commercial use (checked 2026
 
 ### Snap picture cuts to music beats
 
-"Music that follows the picture" (ROADMAP) steps 1–2:
+"Music that follows the picture" (ROADMAP) steps 1–3:
 
 1. Move flexible act cuts to the nearest **onset** within ±0.3s.
 2. **Fit BPM + downbeat phase** so cuts land on **bar lines**; optional `--mode bar` snap.
    Also compare `music_gen --bpm` to measured tempo with `--requested-bpm` (ACE-Step fidelity).
+3. **Repaint** a short window around each act cut on the self-hosted ACE-Step endpoint
+   (`music_gen.py --repaint`). Redeploy Modal (`uv run tools/modal_setup.py music_gen`) or rebuild
+   the RunPod image so the endpoint knows `task_type=repaint`.
 
 Narration-anchored boundaries stay locked.
 
@@ -35,6 +38,13 @@ uv run tools/snap_cuts_to_beats.py --music public/audio/bed.mp3 --project projec
 # Fidelity: did ACE-Step keep the BPM you asked for?
 uv run tools/snap_cuts_to_beats.py --music public/audio/bed.mp3 --cuts 3,8 \
   --requested-bpm 128 --mode onset
+
+# Repaint around act cuts (step 3). Pilot on a bed with no voice and clear turns.
+uv run tools/music_gen.py --repaint --input public/audio/bed.mp3 --cuts 3,8,14.5 --window 2 \
+  --prompt "Clear downbeat landing, same instruments and energy" --output public/audio/bed_r.mp3
+# Or one explicit window:
+uv run tools/music_gen.py --repaint --input public/audio/bed.mp3 --start 8 --end 12 \
+  --prompt "Clear downbeat landing, same instruments and energy" --output public/audio/bed_r.mp3
 ```
 
 Report: `artifacts/beat_snap.json`. Audition takes against the picture:
@@ -43,7 +53,8 @@ Report: `artifacts/beat_snap.json`. Audition takes against the picture:
 uv run tools/audition.py --video out/picture.mp4 --music public/audio/bed*.mp3 --cuts 3,8,14.5
 ```
 
-Still open: repaint a short window around each act cut on the self-hosted ACE-Step endpoint.
+Listen after every repaint; the model can change material inside the window even when the prompt asks
+to keep the style. Prefer a project with no voiceover for the first pilot.
 
 ### Optional hosted music (only if the user asks)
 
@@ -83,6 +94,10 @@ uv run tools/music_gen.py --cover --reference theme.mp3 --prompt "Jazz piano ver
 # A tune sung to its own melody: render the melody (a guide track) and cover it with lyrics, tempo, key, metre
 uv run tools/music_gen.py --cover --input guide.wav --lyrics "$(cat lyrics.txt)" --prompt "Warm male vocal, piano" \
   --bpm 108 --key "G Major" --time-sig 3 --cover-strength 0.6 --variations 4 --output song.mp3
+
+# Repaint (needs a redeployed music_gen endpoint that accepts task_type=repaint)
+uv run tools/music_gen.py --repaint --input bed.mp3 --start 10 --end 18 \
+  --prompt "Smooth transition with a clearer downbeat" --output bed_r.mp3
 
 # Stem extraction
 uv run tools/music_gen.py --extract vocals --input mixed.mp3 --output vocals.mp3

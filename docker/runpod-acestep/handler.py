@@ -5,12 +5,13 @@ RunPod serverless handler for ACE-Step 1.5 Music Generation.
 Supports:
 - text2music: Generate music from text prompt + optional lyrics
 - cover: Style transfer from reference audio
+- repaint: Regenerate a time window while keeping the rest
 - extract: Stem extraction (vocals, drums, bass, etc.)
 
 Input format:
 {
     "input": {
-        "task_type": str,              # "text2music" (default), "cover", "extract"
+        "task_type": str,              # "text2music" (default), "cover", "repaint", "extract"
         "prompt": str,                 # Music description or stem name for extract
         "lyrics": str,                 # Optional lyrics (enables vocals)
         "vocal_language": str,         # Language code (default: "en")
@@ -26,8 +27,14 @@ Input format:
         "reference_audio_base64": str, # Base64 reference audio for cover
         "audio_cover_strength": float, # Cover strength 0.0-1.0 (default: 0.7)
 
-        # Extract mode
-        "src_audio_base64": str,       # Base64 source audio for extraction
+        # Extract / repaint
+        "src_audio_base64": str,       # Base64 source audio
+
+        # Repaint window (seconds); end=-1 means through end of source
+        "repainting_start": float,
+        "repainting_end": float,
+        "chunk_mask_mode": str,        # "explicit" (default) or "auto"
+        "instruction": str,            # Optional edit instruction
 
         # R2 upload
         "r2": dict,                    # Optional R2 config for file transfer
@@ -245,6 +252,25 @@ def handler(event: dict) -> dict:
                 return {"error": "src_audio_base64 required for extract task"}
             src_path = save_temp_audio(src_audio)
             params.src_audio = src_path
+
+        elif task_type == "repaint":
+            src_audio = input_data.get("src_audio_base64")
+            if not src_audio:
+                return {"error": "src_audio_base64 required for repaint task"}
+            src_path = save_temp_audio(src_audio)
+            params.src_audio = src_path
+            # Keep the full source length so waveform splice can restore outside the window.
+            src_dur = get_audio_duration(src_path)
+            if src_dur and src_dur > 0:
+                params.duration = float(src_dur)
+            start = float(input_data.get("repainting_start", 0.0))
+            end_raw = input_data.get("repainting_end", -1)
+            end = float(end_raw) if end_raw is not None else -1.0
+            params.repainting_start = start
+            params.repainting_end = end
+            params.chunk_mask_mode = str(input_data.get("chunk_mask_mode", "explicit"))
+            if input_data.get("instruction"):
+                params.instruction = str(input_data["instruction"])
 
         config = GenerationConfig(
             batch_size=1,
