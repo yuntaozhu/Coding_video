@@ -71,7 +71,7 @@ Tutorial episodes about a tool, in chapters, with a 9:16 Short cut from each. On
 terminal prompt whose chevron fills into a play triangle and whose caret becomes the playhead on a track with a
 stop per chapter (the opening draws it, chapter cards move the playhead, the close rolls it back into a blinking
 prompt). Scenes are `ledger`, `figure`, `bars`, `statement`, `session` (`TerminalSession` filling the frame),
-`command` and `split` (who does what, with a count under each column), and every prop is a function of `cue`, so nothing is timed by hand. Numbers live in `facts.json` with
+`command`, `split` (who does what, with a count under each column), `watch` (a clip or a screenshot, large, in step with its own sound) and `credits` (people, each with a picture and what they made), and every prop is a function of `cue`, so nothing is timed by hand. Numbers live in `facts.json` with
 their source and the day they were checked. A `session` shows only what a real run printed: capture the
 commands first, and mark in `facts.json` what is captured and what is quoted. `scripts/chapters.py` writes YouTube
 chapters from the timeline (not `publish_kit.py`, which makes one per narration file). Ships as the toolkit's own
@@ -163,7 +163,9 @@ Read the file before using a tool in its row. Each holds the commands, the choic
 | Talking heads (SoulX is the default, SadTalker when Modal is unavailable) | `docs/soulx.md`, `docs/sadtalker.md` |
 | Agent video jobs (`tools/video_job.py`, brief in, MP4 out) | `docs/agent-video-jobs.md` |
 | YouTube upload, publish kit, stats | `docs/youtube-upload.md`, the `youtube-stats` skill |
+| Thumbnails: what is known to work, how sure anybody is, testing on little traffic | `docs/thumbnails.md` |
 | Channel art (banner, avatar, watermark) and what a real channel set taught | `docs/youtube-channel-art.md` |
+| Cutting a release, and the Short that goes out with it (`tools/release_short.py`) | `docs/releasing.md` |
 | Running a series across sessions (a hub with state and approvals, a bible, a shared library) | `docs/series.md` |
 | Diagrams, code changes, 2D idents and looping backgrounds drawn by Manim (optional) | `docs/manim.md` |
 | Transitions | `lib/transitions/README.md` |
@@ -222,7 +224,7 @@ subjects. Old text is fixed when it's next touched. Web pages also go through ta
  uv run tools/pipeline_gate.py --project projects/<name> --stage complete
  ```
  For the final gate, inspect the full master and sheet with `.claude/skills/video-design/render-review.md`, record `artifacts/render_review.json` with the exact master hash, then rerun `--stage complete`. Never create an empty review before watching the output. See `docs/project-pipeline.md` and `.cursor/skills/openmontage-patterns`. Remotion films: keep Studio open, one motion tweak per turn (`remotion-iteration-protocol.md`), tag `visual_mode` (`code_motion` / `generated_plate` / `hybrid`).
-13. **Thumbnail** - Run `/thumbnail` for a 1280×720 Ideogram 4 thumbnail (hook phrase + brand colours)
+13. **Thumbnail** - Run `/thumbnail` for a 1280×720 thumbnail (the result shown, a hook phrase; `docs/thumbnails.md`)
 14. **Publish** - Run `/publish` to upload the render to YouTube (metadata and thumbnail auto-filled from `project.json`)
 
 ## Project Lifecycle

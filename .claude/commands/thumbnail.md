@@ -4,8 +4,10 @@ description: Generate a YouTube thumbnail for a project with Ideogram 4
 
 # Thumbnail
 
-Generate a 1280×720 thumbnail for a project: a short hook phrase in big legible text, in
-the brand's colours, ready for `/publish --thumbnail`. Wraps `tools/ideogram4.py`.
+Generate a 1280×720 thumbnail for a project: the thing the video made or shows, with a short hook phrase
+in big legible text, ready for `/publish --thumbnail`. Wraps `tools/ideogram4.py`.
+
+Read `docs/thumbnails.md` first: what is known to work, how good the evidence is, and how to test.
 
 ```
 project.json + script + brand.json → hook phrase → JSON caption → Ideogram 4 → check text → out/thumbnail.png
@@ -61,8 +63,21 @@ next to the title, which YouTube shows anyway.
 - Run every option through `uv run tools/copy_lint.py --text "PHRASE"` before proposing it: no dashes, no
   stock AI or marketing phrasing.
 
-Propose **2–3 options** and a one-line visual idea for each (what sits beside the text).
-Let the user pick or edit. Accept a phrase the user gives directly.
+Then choose the picture, which matters more than the phrase (`docs/thumbnails.md`):
+
+- **Show the result:** a frame of the finished video, the real screen, the image the tool made. On a search
+  page of tutorials nobody shows a card of type alone. With a render in `out/`, take frames from it
+  (`uv run tools/contact_sheet.py out/video.mp4`) and propose one as the picture, with the phrase set over or
+  beside it: `ideogram4.py --edit frame.png --prompt "Add the words ..."`, or the frame as the subject of a
+  caption.
+- **Name the tool** the title names: its real logo laid on afterwards (Ideogram invents a lookalike), or its
+  name as the phrase.
+- **Differ from the last one.** Look at the previous thumbnails of the series (`projects/*/out/thumbnail.*`):
+  keep one constant (a character, a layout) and change the picture and the ground, so two episodes side by
+  side are not taken for one video.
+
+Propose **2–3 options**, each a phrase and its picture. Let the user pick or edit. Accept a phrase the user
+gives directly.
 
 ### Step 4: Write the caption
 
@@ -98,7 +113,8 @@ and output `thumbnail/thumbnail-2.png` and so on. Then copy the one the user pic
 **Read the PNG and look at it.** Check:
 - Every word is spelled exactly as in the caption. Look for missing, doubled or extra
   letters, and stray filler text
-- The text is readable at small size, with no important element in the bottom-right corner
+- The text is readable at small size, with no important element in the bottom-right corner. Scale it to
+  320 pixels wide and look again, beside the thumbnails that rank for the search the title is after
 - The colours match the brand
 
 If the text is wrong, regenerate once. Each run uses a new random seed, so a second
@@ -166,6 +182,9 @@ With a phrase, skip Step 3. Still check the generated text (Step 6) before repor
 - **Ideogram 4.5** (`--model 4.5`) can't take `1280x720`, because its sides must be
   multiples of 32. Use `--resolution 2560x1440`, then downscale with
   `ffmpeg -i in.png -vf scale=1280:720 out.png`. Stay on Ideogram 4 unless the user asks.
+- **Ideogram 4.6** (`--model 4.6`) has the same multiples of 32 rule, so it goes the same
+  way: `2560x1440`, then scale down. Offer it when the hook has small or fiddly text (a
+  command, a path, a number with a point) that Ideogram 4 gets wrong.
 - Custom thumbnails on YouTube need a channel with a verified phone number. `/publish`
   reports it if the thumbnail was not set.
 

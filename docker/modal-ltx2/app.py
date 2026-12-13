@@ -757,7 +757,7 @@ class LTX2:
             )
         return result.num_frames
 
-    @modal.fastapi_endpoint(method="POST")
+    @modal.fastapi_endpoint(method="POST", requires_proxy_auth=True)
     def generate(self, request: dict) -> dict:
         """Generate video from text prompt (and optional image / guides / retake)."""
         import os

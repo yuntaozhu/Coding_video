@@ -1,6 +1,6 @@
 {
   "name": "agent-video-toolkit",
-  "version": "0.31.0",
+  "version": "0.32.0",
   "description": "AI-native video production workspace for Claude Code, Codex, OpenCode and unattended agents",
   "repository": "https://github.com/digitalsamba/agent-video-toolkit",
   "skills": {
@@ -10,9 +10,9 @@
       "status": "stable",
       "upstream": "https://github.com/remotion-dev/skills",
       "created": "2026-02-19",
-      "updated": "2026-11-30",
+      "updated": "2026-12-07",
       "upstreamPath": "skills/remotion-best-practices",
-      "upstreamVersion": "4.0.548"
+      "upstreamVersion": "4.0.549"
     },
     "remotion": {
       "path": ".claude/skills/remotion/",
@@ -180,7 +180,7 @@
     },
     "blender": {
       "path": ".claude/skills/blender/",
-      "description": "3D scenes, character acting and product shots from a shot spec, as a film, as clips for any build, or as elements of a Remotion video: spec format, the cast schema (build, face, hair, clothes, accessories, seed, a character file per kit), reusable libraries under assets/blender (cast 56, actions 40, sets/cameras/props/sounds/lighting presets 22/24/21/22/6, listed by tools/blender_render.py library and adopted by name via preset/palette_preset/sounds_preset/look_preset), external asset library integration (MPFB2/HumGen/MetaHuman characters, Mixamo/Rokoko/Cascadeur mocap, BlenderKit/Poly Haven/Megascans, Botaniq/KitBash3D/Traffiq, via the fitted-model/prop/macro pipeline), sets (desk_room, desk, lecture_hall with an optional dressed hall of rows, windows and lights, kitchen with a mug carried by its handle, picked up and drunk from, a lid opened by hand and Claude the CRT, living_room with a sofa, pub with a pint held, let go of and drunk from, a phone held up for a video call with a camera that looks back from it, a finger wag, studio with phone, card and model props), shot types and camera moves (a move from one framing to another, keyed to a walk), acting verbs, narration cues, the check/contact-sheet loop, BlenderClip compositing, brief-to-beats shot grammar, Blender Python vs MCP, Blender 5 gotchas",
+      "description": "3D scenes, character acting and product shots from a shot spec, as a film, as clips for any build, or as elements of a Remotion video: spec format, the cast schema (build, face, hair, clothes, accessories including a santa_hat sized from the head, seed, a character file per kit), reusable libraries under assets/blender (cast/actions/sets/cameras/props/sounds/lighting presets, listed by tools/blender_render.py library and adopted by name via preset/palette_preset/sounds_preset/look_preset), external asset library integration (MPFB2/HumGen/MetaHuman, Mixamo/Rokoko/Cascadeur, BlenderKit/Poly Haven/Megascans, Botaniq/KitBash3D/Traffiq via fitted-model/prop/macro), sets (desk_room, desk, lecture_hall with optional dressed hall, fireside experimental with christmas dressing / kindle / real fire clip / seated opening, kitchen with mug and Claude the CRT, living_room, pub, studio), shot types and camera moves, acting verbs, narration cues, check/contact-sheet loop, BlenderClip compositing, brief-to-beats shot grammar, Blender Python vs MCP, Blender 5 gotchas",
       "status": "beta",
       "created": "2026-11-11"
     }
@@ -510,7 +510,7 @@
     },
     "cutdown": {
       "path": "tools/cutdown.py",
-      "description": "Social cut-downs to 9:16 / 1:1 / 4:5, optional highlight segments and subject tracking; FFmpeg for all modes, optional vision extra for --mode track",
+      "description": "Social cut-downs to 9:16 / 1:1 / 4:5, optional highlight segments, subject tracking, a corner logo and burned-in subtitles; FFmpeg for all modes, optional vision extra for --mode track",
       "usage": "uv run tools/cutdown.py --input input.mp4 --platform shorts [--mode blur|crop|pad|track] [--segment START-END[@FOCUS[,FOCUS...]] ...]",
       "status": "beta",
       "category": "utility",
@@ -533,10 +533,12 @@
         ],
         "box": "track mode: x,y,width,height in source pixels at each segment start; automatic single-face detection by default",
         "track-smoothing": "Smoothing factor .001-1, default .2",
-        "max-pan-speed": "Maximum source pixels per second, default 600"
+        "max-pan-speed": "Maximum source pixels per second, default 600",
+        "logo": "PNG with transparency set in one corner of every output, laid on last, over --overlay as well: --logo-corner (top-right by default), --logo-height and --logo-inset in output pixels, --logo-fade; --logo-window START-END, repeatable, limits it to part of the finished cut-down rather than the source",
+        "subtitles": "SRT or VTT of the source video burned in, each line on a rounded plate (Pillow, no subtitles or ass filter needed); cue times are the source's and follow the cuts; --subtitle-size (48 output pixels), --subtitle-bottom, --subtitle-font, --subtitle-color, --subtitle-plate"
       },
       "created": "2026-10-12",
-      "updated": "2026-11-07"
+      "updated": "2026-12-11"
     },
     "highlights": {
       "path": "tools/highlights.py",
@@ -1141,7 +1143,7 @@
     },
     "captions": {
       "path": "tools/captions.py",
-      "description": "Word-level <name>.captions.json beside each narration file for the <Captions> component. Transcribes with ElevenLabs Scribe or local whisper and aligns the scene's .txt script onto the timing, so captions spell names as written; --srt/--vtt export sibling subtitles at sentence/pause boundaries, including offline from existing caption JSON",
+      "description": "Word-level <name>.captions.json beside each narration file for the <Captions> component. Transcribes with ElevenLabs Scribe or local whisper and aligns the scene's .txt script onto the timing, so captions spell names as written; --srt/--vtt export sibling subtitles, by word count or, with --cue-style reading, wrapped into a line budget with a minimum time on screen, including offline from existing caption JSON",
       "usage": "uv run tools/captions.py projects/my-video/public/audio/scenes [--engine scribe|whisper] [--script FILE] [--json]",
       "status": "beta",
       "category": "project",
@@ -1153,13 +1155,18 @@
         "vtt": "Also write <name>.vtt with WebVTT escaping",
         "max-words": "Upper bound per cue, 1-30, default 7; split at sentence ends and gaps over 0.6s",
         "joined": "Output FILE.captions.json for the joined timeline, transcribing each source clip individually",
-        "gap-ms": "Silence in milliseconds between clips with --joined, default 0"
+        "gap-ms": "Silence in milliseconds between clips with --joined, default 0",
+        "cue-style": "words (default: one line per cue, ended by a sentence, a 0.6s pause or --max-words) or reading (wrapped lines within --max-line and --max-lines, every cue held for --min-duration plus the silence after it, capped at 7s)",
+        "max-line": "reading style: characters per line, 10-120, default 42",
+        "max-lines": "reading style: lines per cue, 1-4, default 2",
+        "min-duration": "reading style: seconds a cue stays on screen, default 1.0",
+        "language": "Language code for the transcriber, and the bind words the reading style breaks around (en, de); default auto-detect, which uses none"
       },
       "envVars": [
         "ELEVENLABS_API_KEY"
       ],
       "created": "2026-10-12",
-      "updated": "2026-11-25"
+      "updated": "2026-12-04"
     },
     "flux2": {
       "path": "tools/flux2.py",
@@ -1218,7 +1225,7 @@
       "usage": "uv run tools/ideogram4.py --json caption.json --output title.png",
       "status": "beta",
       "category": "image-generation",
-      "backend": "ideogram-4 hosted v4 API (default); ideogram-4-5 hosted v2 API (--model 4.5 opt-in)",
+      "backend": "ideogram-4 hosted v4 API (default); ideogram-4-5 and ideogram-4-6 hosted v2 API (--model 4.5 or 4.6, opt-in)",
       "requires": "IDEOGRAM_API_KEY (developer.ideogram.ai)",
       "options": {
         "modes": [
@@ -1227,7 +1234,9 @@
         ],
         "model": [
           "4 (default)",
-          "4.5 (opt-in, v2 API; use with --json)"
+          "4.5 (opt-in, v2 API; use with --json)",
+          "4.6 (opt-in, v2 API; any size in multiples of 32 up to 4K, FLASH is a draft tier at $0.008)",
+          "--edit IMAGE --prompt \"instruction\" [--reference IMAGE ...] [--mask IMAGE] (4.6 Precise Edit: one thing changed, the rest kept, $0.03 to $0.22 an edit at 2K)"
         ],
         "rendering_speed": [
           "FLASH",
@@ -1463,6 +1472,7 @@
           "--no-chapters"
         ],
         "fresh": "--fresh (transcribe again; otherwise a saved transcript newer than the render is reused)",
+        "cue-style": "reading (default: two lines of 42 characters at most, held long enough to read) or words (one line of --max-words)",
         "jsonOut": true
       },
       "envVars": [
@@ -1474,7 +1484,7 @@
     },
     "youtube_stats": {
       "path": "tools/youtube_stats.py",
-      "description": "How the channel's videos are doing: views, likes, comments per video and subscribers (Data API v3), plus watch time, retention, traffic sources and (if the API allows) impressions/CTR when the token has the YouTube Analytics scope; snapshots per run give deltas over time; --github adds the repo's traffic referrers",
+      "description": "How the channel's videos are doing: views, likes, comments per video and subscribers (Data API v3), plus watch time, retention, engaged views, traffic sources, the search terms that found each video and (if the API allows) impressions/CTR when the token has the YouTube Analytics scope; snapshots per run give deltas over time; --github adds the repo's traffic referrers",
       "usage": "uv run tools/youtube_stats.py --account personal [--video ID ...] [--since 7d] [--github] [--json]",
       "status": "beta",
       "category": "publishing",
@@ -1487,7 +1497,7 @@
       "note": "Read-only. Snapshots go to _internal/.youtube/stats/<account>/ (gitignored). Analytics lags 1-2 days.",
       "documentation": ".claude/skills/youtube-stats/SKILL.md",
       "created": "2026-11-08",
-      "updated": "2026-11-08"
+      "updated": "2026-12-11"
     },
     "copy_lint": {
       "path": "tools/copy_lint.py",
@@ -1517,7 +1527,7 @@
     },
     "pick_takes": {
       "path": "tools/pick_takes.py",
-      "description": "Choose the best take per phrase from several voiceover runs: score = pitch spread minus a pace penalty outside 140-170 wpm; copies winners (+ .txt) to the output, slows only a winner over --max-wpm, never below --min-tempo; --json writes takes.json with every candidate",
+      "description": "Choose the best take per phrase from several voiceover runs: score = pitch spread minus a pace penalty outside 140-170 wpm (pace over the spoken span, not the file's length); copies winners (+ .txt) to the output, slows only a winner over --max-wpm, never below --min-tempo; --json writes takes.json with every candidate",
       "usage": "uv run tools/pick_takes.py --takes-dir public/audio/takes --output public/audio/scenes [--json]",
       "status": "beta",
       "category": "project",
@@ -1525,10 +1535,11 @@
       "options": {
         "pace-min/pace-max": "comfortable band, default 140-170 wpm",
         "max-wpm": "stretch a winner above this (default 170)",
-        "min-tempo": "stretch floor (default 0.9)"
+        "min-tempo": "stretch floor (default 0.9)",
+        "floor/ceiling": "pitch range in Hz, default 60-350 for a low voice; 100 and 500 for a voice whose median is over about 160 Hz"
       },
       "created": "2026-10-28",
-      "updated": "2026-10-28"
+      "updated": "2026-11-30"
     },
     "pick_music": {
       "path": "tools/pick_music.py",
@@ -1759,6 +1770,19 @@
       },
       "documentation": "docs/manim.md",
       "created": "2026-11-23"
+    },
+    "release_short": {
+      "path": "tools/release_short.py",
+      "description": "Drafts a release Short from a range of commits in any git repository: headline candidates in order, a narration draft with its word count, the commands the subjects name (to run and capture), and the contributors with what each made, their pull requests and avatars, and a draft of the release notes that leads with the Short's link, as release.json, SCRIPT.md, credits.md and highlights.md",
+      "usage": "uv run tools/release_short.py --from v1.4.0 [--to HEAD] [--version 1.5] [--team NAME ...] [--headline PR] --out projects/release-1-5",
+      "status": "beta",
+      "category": "publishing",
+      "note": "Stdlib only. Reads pull requests and GitHub names through the gh CLI when it is signed in, git alone otherwise (--no-github). The method for the video is docs/releasing.md.",
+      "options": {
+        "jsonOut": true
+      },
+      "created": "2026-12-11",
+      "updated": "2026-12-11"
     }
   },
   "optionalComponents": {
@@ -1886,8 +1910,8 @@
       "documentation": "docs/modal-setup.md",
       "setupTool": "tools/modal_setup.py",
       "envVars": [
-        "MODAL_TOKEN_ID",
-        "MODAL_TOKEN_SECRET"
+        "MODAL_PROXY_TOKEN_ID",
+        "MODAL_PROXY_TOKEN_SECRET"
       ],
       "endpoints": {
         "qwen3-tts": {
@@ -2060,7 +2084,7 @@
     },
     "howto": {
       "path": "templates/howto/",
-      "description": "How-to and tutorial episodes about a tool: one mark (a terminal prompt whose chevron fills into play and whose caret becomes the playhead) carries the opening, the chapter cards and the close; scenes are ledgers, figures, bars, statements, agent CLI sessions, commands, a who-does-what split with counts and product screens (a project's own rebuilt screen kit in a Stage, cursor and camera on cues, cropped to follow the cursor in a Short), each landing on its narration word via cue(); a series can keep several episodes in one project; colour by act, every figure from a facts file; a 9:16 Short per chapter with captions; YouTube chapters from the timeline (scripts/chapters.py). Plays a brand's own mark and ident when it has them (brands/<name>/assets/mark.svg and brands/<name>/ident/, read by scripts/ident.py) and its own 2D mark when not. Ships as Getting started 1, What it costs",
+      "description": "How-to and tutorial episodes about a tool: one mark (a terminal prompt whose chevron fills into play and whose caret becomes the playhead) carries the opening, the chapter cards and the close; scenes are ledgers, figures, bars, statements, agent CLI sessions, commands, a who-does-what split with counts, a watch scene (a clip or screenshot playing large, in step with its own sound), credits (people with a round picture, a name and what each made) and product screens (a project's own rebuilt screen kit in a Stage, cursor and camera on cues, cropped to follow the cursor in a Short), each landing on its narration word via cue(); a series can keep several episodes in one project; colour by act, every figure from a facts file; a 9:16 Short per chapter with captions; YouTube chapters from the timeline (scripts/chapters.py). Plays a brand's own mark and ident when it has them (brands/<name>/assets/mark.svg and brands/<name>/ident/, read by scripts/ident.py) and its own 2D mark when not. Ships as Getting started 1, What it costs",
       "status": "beta",
       "created": "2026-11-15",
       "skill": "video-design",
@@ -2632,7 +2656,7 @@
     },
     "manim-ident": {
       "path": "examples/manim-ident/",
-      "description": "Two idents drawn by Manim from a brand's mark.svg (optional: needs Manim), each saying what the toolkit does and ending on the flat mark: /video typed at a caret and folded into the mark, and script to voice to picture to video as one chain of morphs. Sound (key clicks, whooshes, all CC0) is placed from the events the scene writes, each click within a millisecond of its letter",
+      "description": "Two idents drawn by Manim from a brand's mark.svg (optional: needs Manim), each saying what the toolkit does and ending on the flat mark: /video typed at a caret and folded into the mark, and script to voice to picture to video as one chain of morphs. Sound (key clicks, whooshes, all CC0) is placed from the events the scene writes, each click within a millisecond of its letter. build.py renders an open and a close in 16:9 and 9:16 and adds them to a brand's ident slot",
       "stack": "manim",
       "complexity": "intermediate",
       "created": "2026-11-23"

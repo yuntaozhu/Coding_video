@@ -19,6 +19,7 @@ uv sync --extra modal && uv run modal setup
 uv run tools/modal_setup.py upscale image_edit         # or --all (everything but ltx2)
 uv run tools/modal_setup.py --list                     # deployed? .env in sync?
 uv run tools/modal_setup.py --sync-env                 # deployed by hand? fill .env
+# The endpoints need a proxy token in .env (MODAL_PROXY_TOKEN_ID, MODAL_PROXY_TOKEN_SECRET)
 # See docs/modal-setup.md for full guide
 ```
 
@@ -65,12 +66,17 @@ uv run tools/ideogram4.py --prompt "Thumbnail: 'SHIP FASTER' bold" --output thum
 
 Ideogram 4 chains with the processors like any generator: `ideogram4 → upscale.py` (crisp 4K),
 `ideogram4 → ltx2.py --input` (animate the still), or drop the PNG straight into Remotion `<Img>`.
-Ideogram 4 is generate-only here (no editing). See `.claude/skills/ideogram4/` for the JSON caption
+`ideogram4.py --edit` edits an image by an instruction (below). See `.claude/skills/ideogram4/` for the JSON caption
 format, Claude authors the caption as the "magic prompt" expander; needs `IDEOGRAM_API_KEY` in `.env`.
 `--model 4.5` opts into Ideogram 4.5 on the v2 API (same flags; `--speed` maps to its quality
 tiers). 4.5 has been run live: JSON captions render near-perfect text, plain prompts add
 garbled filler text, so always use JSON. 4.0 stays the default because 4.5 sizes must be
 multiples of 32, which rules out 1280x720 (`/thumbnail` relies on 4.0 for that exact size).
+`--model 4.6` opts into Ideogram 4.6, the newest: any size in multiples of 32 up to
+4096x4096 pixels in total (`--resolution auto_4k`), a draft tier at $0.008 an image
+(`--speed FLASH`), and the steadiest small text of the three (2026-12-11: a path with a
+slash in small monospace came out right in four renders of four, against one of three on
+4.0). The `ideogram4` skill has when to pick it and what each tier costs.
 
 ## AI Image Editing
 
@@ -83,6 +89,11 @@ uv run tools/image_edit.py --input photo.jpg --prompt "Add sunglasses" --cloud m
 uv run tools/image_edit.py --input photo.jpg --style cyberpunk
 uv run tools/image_edit.py --input photo.jpg --background office
 uv run tools/image_edit.py --list-presets  # Full preset list
+
+# Hosted editing by instruction (Ideogram 4.6 Precise Edit; needs IDEOGRAM_API_KEY, no GPU)
+uv run tools/ideogram4.py --edit thumb.png --prompt "Change the tag to read v1.0. Keep everything else." --output thumb-2.png
+uv run tools/ideogram4.py --edit desk.png --reference mug.png --prompt "Replace the mug with the mug from image 2." --output desk-2.png
+uv run tools/ideogram4.py --edit room.png --mask mask.png --prompt "Change the sofa to deep green velvet." --output room-2.png
 
 # Upscaling (RealESRGAN)
 uv run tools/upscale.py --input photo.jpg --output photo_4x.png --cloud runpod
