@@ -311,6 +311,17 @@ def generate_video(
         log("No video data in response", "error")
         return None
 
+    from lib.ltx.deliverable import verify_video_file
+
+    check = verify_video_file(output_path)
+    if not check["ok"]:
+        log("Deliverable check failed: " + "; ".join(check["errors"]), "error")
+        try:
+            Path(output_path).unlink(missing_ok=True)
+        except OSError:
+            pass
+        return None
+
     inference_ms = result.get("inference_time_ms", 0)
     out_duration = result.get("duration", duration)
     out_seed = result.get("seed", "unknown")

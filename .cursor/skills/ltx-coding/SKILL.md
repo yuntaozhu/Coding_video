@@ -21,6 +21,13 @@ Read **`docs/ltx-coding.md`** and **`docs/ltx-coding-plan.md`** first. Domain op
 10. Structure control: `ltx_layout_export` → `--guide-keyframe` (default) or `--layout-video` (IC-LoRA).
 11. Put titles/captions/charts in Remotion or FFmpeg — never ask LTX for readable UI text.
 
+## Spend / deliverable discipline
+
+- One billed render per shot attempt: `ltx_job` marks `render_submitted` before `ltx2`; do not `--force` a replacement without user OK.
+- After download, require a real video file (`lib/ltx/deliverable.py`); empty or non-video = failure.
+- Hosted RunAPI (`tools/ltx_runapi.py`, needs `RUNAPI_API_KEY`) only when the user asks; resume `*.task.json` / `--resume-task`, never a second create unless `--force-new`. Use for **A2V** or when Modal is unavailable.
+- Separate skill conformance (recipe followed) from task outcome (provider succeeded).
+
 ## Agent must not
 
 - Emit 60+ node ComfyUI JSON from scratch
@@ -29,6 +36,7 @@ Read **`docs/ltx-coding.md`** and **`docs/ltx-coding-plan.md`** first. Domain op
 - Cram multiple compound actions into a 2–3s window
 - Burn on-screen text or precise lip-sync ads into LTX
 - Skip still gate on I2V batches
+- Vendor [runapi-ai/ltx-video](https://github.com/runapi-ai/ltx-video) or shell `runapi` as production runtime
 
 ## Prompt shape (Gemma / LTX-2.5)
 

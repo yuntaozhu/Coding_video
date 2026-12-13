@@ -21,6 +21,7 @@ Only when the user asks and keys are present. Do not make these the default path
 |-------|-----|-------|
 | [Higgsfield](https://higgsfield.ai/) MCP | Agent calls generate_image / generate_video / reframe / upscale in conversation | Enable MCP in the host; no glue code in this repo |
 | [Runway](https://runwayml.com/) REST | Image-to-video poll + download | Script lives upstream in vibe-editing `scripts/gen_broll_runway.py`; keep as sibling reference, or ask before adding a toolkit wrapper |
+| [RunAPI LTX-2.5](https://runapi.ai/models/ltx-video) | `uv run tools/ltx_runapi.py t2v\|i2v\|a2v …` when `RUNAPI_API_KEY` is set | Hosted Fast/Pro + **audio-to-video**. Media inputs need HTTPS URLs. Persist `*.task.json` and resume the same task id; never open a second paid task without `--force-new`. Do not vendor [runapi-ai/ltx-video](https://github.com/runapi-ai/ltx-video). |
 
 Upstream method notes: [vibe-editing BROLL.md](https://github.com/davidcervinka/vibe-editing/blob/main/BROLL.md) (MIT).
 

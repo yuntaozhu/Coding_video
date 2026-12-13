@@ -34,7 +34,7 @@ anything2explainer (per-shot contracts) — methods only; trees stay outside the
 | Per-shot beat folders | `artifacts/beats/<id>/contract.json` via `--beats` | Landed |
 | Manim / teaching / LTX segment / cartoon defs | `pipeline_defs/` + bridges | Landed (earlier); catalog now lists them on the front door |
 
-Still open (not this tranche): chaptered long-form template, richer Remotion DirectProbe / Manim bbox exporters beyond `layout_boxes.json`. Landed this fork: music steps 1–3; translate finished film (`tools/translate_film.py` locale pack → voice → activate → sync).
+Still open (not this tranche): chaptered long-form template, richer Remotion DirectProbe / Manim bbox exporters beyond `layout_boxes.json`. Landed this fork: music steps 1–3; translate finished film; LTX spend/deliverable discipline + RunAPI opt-in (`ltx_runapi`, A2V).
 
 ### 2026-12 vibe-editing → Lane 3 (landed)
 

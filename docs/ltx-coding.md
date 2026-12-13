@@ -92,11 +92,29 @@ Redeploy for worker hooks: `modal deploy docker/modal-ltx2/app.py`（native reta
 - 分辨率：宽高为 **64** 倍数（本仓库 Modal worker）
 - 本地消费级卡：本机 RTX 3080 10GB **不够**官方 LTX-2.3；继续 Modal。见项目 `artifacts/cuda_status.md`。
 
+## 花钱与交付物纪律
+
+从 RunAPI skill 方法学来的约束（不依赖托管）：
+
+1. **一次提交**：`ltx_job` 在调用 `ltx2` 前把 shot 标成 `render_submitted`；崩溃后续跑默认跳过，除非 `--force`。
+2. **交付物校验**：写出的 `.mp4` 必须通过 `lib/ltx/deliverable.py`（非空 + 有视频流）；失败不算成功。
+3. **Skill Conformance ≠ Task Outcome**：契约/流程走对了，云端仍可能失败；两者分开记。
+4. **托管逃生舱**：仅当用户要求且有 `RUNAPI_API_KEY` 时用 `tools/ltx_runapi.py`（含 A2V）。默认仍 Modal。
+
+```bash
+# Hosted opt-in (HTTPS media URLs; resume same task id)
+uv run tools/ltx_runapi.py t2v --prompt "Slow push-in over mist" --output out/clip.mp4 --dry-run
+uv run tools/ltx_runapi.py a2v --prompt "Hands follow the rhythm" \
+  --audio-url https://example.com/bed.mp3 --output out/a2v.mp4
+```
+
+
 ## 与 Comfy / MCP 的关系
 
 | 方案 | 本仓库态度 |
 |------|------------|
 | Lightricks/LTX-2 Python API | 首选无头（经 Modal 封装） |
+| RunAPI LTX-2.5（托管） | Opt-in 逃生舱 + A2V；`ltx_runapi.py`；不 vendor skill 树 |
 | ComfyUI-LTXVideo | 备选；仅固化模板，不让 Agent 生图 |
 | comfy-mcp | 运维通道（队列/清显存），不作主编排 |
 | LTX Director 时间轴 | 数据模型参考 → `prompt_windows` / `guide_keyframes` |

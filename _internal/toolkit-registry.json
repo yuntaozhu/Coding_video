@@ -1306,6 +1306,16 @@
       "created": "2026-06-08",
       "updated": "2026-10-12"
     },
+    "ltx_runapi": {
+      "path": "tools/ltx_runapi.py",
+      "description": "Opt-in hosted LTX-2.5 via RunAPI (t2v/i2v/a2v). Needs RUNAPI_API_KEY; HTTPS media URLs; persists task.json and resumes the same id. Default stack remains Modal ltx2.py",
+      "usage": "uv run tools/ltx_runapi.py t2v --prompt 'Slow push-in' --output out.mp4 --dry-run",
+      "status": "beta",
+      "category": "video-generation",
+      "envVars": ["RUNAPI_API_KEY"],
+      "created": "2026-12-13",
+      "updated": "2026-12-13"
+    },
     "ltx2": {
       "path": "tools/ltx2.py",
       "description": "AI video generation using LTX-2.3 22B (LTX-2.5 as a Modal deploy-time opt-in) - text-to-video, image-to-video clips with synchronized audio; optional --lint / --cache / --i2v-mode",

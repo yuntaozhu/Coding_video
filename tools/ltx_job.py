@@ -19,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from lib.ltx.deliverable import verify_video_file  # noqa: E402
 from lib.ltx.prompt_lint import hits_block_render, lint_prompt  # noqa: E402
 from lib.ltx.storyboard import load_storyboard, resolve_shot_prompt, validate_storyboard  # noqa: E402
 
@@ -116,8 +117,26 @@ def cmd_run(args: argparse.Namespace) -> int:
             stem = Path(base_out).stem
             base_out = f"{stem}.final.mp4"
         out = out_dir / base_out
+        # Billing discipline: do not open a second paid render while an in-flight
+        # attempt exists, and do not replace a verified deliverable without --force.
+        if st.get("status") == "render_submitted" and st.get("output") and not args.force:
+            print(
+                f"skip {sid} (render_submitted; wait for {st.get('output')}; "
+                "pass --force only to open a new billed render)",
+            )
+            continue
         if out.exists() and st.get("status") in ("rendered", "qc_ok", "approved", "final_ok") and not args.force:
-            print(f"reuse {sid} → {out.name}")
+            check = verify_video_file(out)
+            if check["ok"]:
+                print(f"reuse {sid} → {out.name}")
+            else:
+                print(f"!! {sid} on-disk deliverable bad: {'; '.join(check['errors'])}")
+                st.update({"status": "deliverable_failed", "output": str(out), "at": _now(),
+                           "deliverable": check})
+                _save_state(state_path, state)
+                if args.fail_fast:
+                    return 1
+                continue
         elif args.dry_run:
             print(f"dry-run would render {sid} stage={shot_stage} quality={quality}")
             st.update({
@@ -153,7 +172,19 @@ def cmd_run(args: argparse.Namespace) -> int:
                 cmd += ["--input", str(inp), "--i2v-mode"]
             if shot.get("negative_prompt"):
                 cmd += ["--negative-prompt", shot["negative_prompt"]]
-            print(f"==> render {sid}")
+            # Mark submitted before spend so a crash mid-call does not silently rebill.
+            attempts = int(st.get("render_attempts") or 0) + 1
+            st.update({
+                "status": "render_submitted",
+                "prompt": prompt,
+                "output": str(out),
+                "stage": shot_stage,
+                "quality": quality,
+                "render_attempts": attempts,
+                "at": _now(),
+            })
+            _save_state(state_path, state)
+            print(f"==> render {sid} (attempt {attempts})")
             r = subprocess.run(cmd, cwd=ROOT)
             if r.returncode:
                 st.update({"status": "render_failed", "prompt": prompt, "at": _now()})
@@ -161,12 +192,27 @@ def cmd_run(args: argparse.Namespace) -> int:
                 if args.fail_fast:
                     return r.returncode
                 continue
+            check = verify_video_file(out)
+            if not check["ok"]:
+                st.update({
+                    "status": "deliverable_failed",
+                    "prompt": prompt,
+                    "output": str(out),
+                    "deliverable": check,
+                    "at": _now(),
+                })
+                _save_state(state_path, state)
+                print(f"FAIL {sid} deliverable: {'; '.join(check['errors'])}", file=sys.stderr)
+                if args.fail_fast:
+                    return 1
+                continue
             st.update({
                 "status": "rendered",
                 "prompt": prompt,
                 "output": str(out),
                 "stage": shot_stage,
                 "quality": quality,
+                "deliverable": check,
                 "at": _now(),
             })
 
