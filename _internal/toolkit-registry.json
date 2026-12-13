@@ -1862,6 +1862,16 @@
       "documentation": "docs/blender.md",
       "created": "2026-11-17"
     },
+    "thumb_sheet": {
+      "path": "tools/thumb_sheet.py",
+      "description": "Mock YouTube search page: candidates at 320px beside neighbour thumbs, light and dark, with mean luminance sink warnings",
+      "usage": "uv run tools/thumb_sheet.py --candidate out/thumbnail.png --title \"What it costs\" --neighbours DIR --out out/thumb-sheet.png",
+      "status": "beta",
+      "category": "publishing",
+      "created": "2026-12-13",
+      "updated": "2026-12-13",
+      "documentation": "docs/thumbnails.md"
+    },
     "mark_sheet": {
       "path": "tools/mark_sheet.py",
       "description": "One PNG that shows whether a logo holds up: the SVG at 512 to 16 px with pixel zooms, on a brand's grounds, in a circle crop at 150 and 40 px, and as a one-colour watermark on a video frame. Warns about contrast under 3:1 on a ground, a part the circle cuts and a part lost at 16 px. Reads flat filled shapes with the reader the Blender logo prop uses",

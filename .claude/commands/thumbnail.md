@@ -113,8 +113,11 @@ and output `thumbnail/thumbnail-2.png` and so on. Then copy the one the user pic
 **Read the PNG and look at it.** Check:
 - Every word is spelled exactly as in the caption. Look for missing, doubled or extra
   letters, and stray filler text
-- The text is readable at small size, with no important element in the bottom-right corner. Scale it to
-  320 pixels wide and look again, beside the thumbnails that rank for the search the title is after
+- The text is readable at small size, with no important element in the bottom-right corner. Judge it on a
+  mock search page with
+  `uv run tools/thumb_sheet.py --candidate projects/NAME/out/thumbnail.png --title "…"
+  --neighbours DIR --out projects/NAME/out/thumb-sheet.png` (or `--query "…" --account …`). Show the sheet,
+  not the candidate alone. Change lightness if it warns that the thumb sinks into the page.
 - The colours match the brand
 
 If the text is wrong, regenerate once. Each run uses a new random seed, so a second

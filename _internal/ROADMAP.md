@@ -188,11 +188,9 @@ templates for two people. Not yet: motion capture clips as verbs.
 - [x] **`qc.py --render` reports stopped motion a region at a time.** `consolidate_region_motion_stops` keeps each
   region's hold separate (only joins nearly-adjacent spans of the same region). Warn only when one region clears
   2s; staggered slide+PiP holds no longer union into a false multi-second stretch.
-- [ ] **A thumbnail judged among its search neighbours.** `docs/thumbnails.md` says to look at a candidate at 320
-  pixels beside the thumbnails that rank for the search it is after; today that is done by hand. A
-  `tools/thumb_sheet.py` would take one or more candidates and a title, fetch the neighbours for a query (or
-  read a folder of them), and draw the mock search page, light and dark, with lightness contrast measured as
-  `mark_sheet.py` does for a logo. `/thumbnail` would then propose the result on the sheet, not alone.
+- [x] **A thumbnail judged among its search neighbours.** `tools/thumb_sheet.py` + `lib/production/thumb_sheet.py`:
+  candidates at 320px on light/dark mock search pages beside `--neighbours` or `--query` (YouTube search.list),
+  mean luminance vs page ground with sink warnings. `/thumbnail` proposes on the sheet after Ideogram.
 - [ ] **`/thumbnail` builds on a frame of the render.** The command now proposes the result as the picture; the
   path from a chosen frame to the finished thumbnail (the phrase set over it, the real tool logo laid on from a
   file) is still by hand. Also `youtube_stats.py --studio-export file.csv`, to read impressions and

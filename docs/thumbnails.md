@@ -59,6 +59,9 @@ not a measurement of what they click.
    videos side by side are not taken for one.
 5. **Judge it small, among its neighbours.** Scale it to 320 pixels wide and set it beside the thumbnails that
    rank for the search you want. If it disappears on a dark page, change its lightness, not its hue.
+   `uv run tools/thumb_sheet.py --candidate out/thumbnail.png --title "…" --neighbours DIR --out out/thumb-sheet.png`
+   draws light and dark mock search rows and warns when mean luminance sinks into the page. Pass `--query`
+   instead of `--neighbours` to fetch ranking thumbs via YouTube search (OAuth account from `youtube_upload`).
 6. **Read the numbers by source.** Search click-through and watch time per impression say whether the thumbnail
    and title match the search. The overall rate mixes sources and says little.
 
