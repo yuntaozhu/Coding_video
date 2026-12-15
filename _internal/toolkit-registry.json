@@ -10,9 +10,9 @@
       "status": "stable",
       "upstream": "https://github.com/remotion-dev/skills",
       "created": "2026-02-19",
-      "updated": "2026-12-07",
+      "updated": "2026-12-15",
       "upstreamPath": "skills/remotion-best-practices",
-      "upstreamVersion": "4.0.549"
+      "upstreamVersion": "4.0.550"
     },
     "remotion": {
       "path": ".claude/skills/remotion/",
@@ -1349,7 +1349,9 @@
       "usage": "uv run tools/ltx_runapi.py t2v --prompt 'Slow push-in' --output out.mp4 --dry-run",
       "status": "beta",
       "category": "video-generation",
-      "envVars": ["RUNAPI_API_KEY"],
+      "envVars": [
+        "RUNAPI_API_KEY"
+      ],
       "created": "2026-12-13",
       "updated": "2026-12-13"
     },
