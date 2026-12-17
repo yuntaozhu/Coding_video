@@ -72,6 +72,20 @@ Also: Remotion Studio short loop (`remotion-bridge` + `openmontage-patterns/remo
 | Schedule an uploaded private video | `youtube_upload.py --video-id ID --publish-at TIME` |
 | Modal GPU after v0.32 | `MODAL_PROXY_TOKEN_ID` + `MODAL_PROXY_TOKEN_SECRET` in `.env`; redeploy (`docs/modal-setup.md`) |
 
+### Optional cloud image and lip-sync provider
+
+For a single cloud image job, use `docs/media-provider-images.md` and the
+interactive `tools/media_provider_image.py` CLI. Set `MUAPI_API_KEY` and the
+required `MEDIA_PROVIDER_MAX_USD` in the user's local environment. The CLI
+requires explicit typed confirmation before sharing a prompt or reference for a
+quote and again before generation. Do not submit through MCP or a background
+process. Outputs are candidates in `asset_manifest.json` until the existing
+approval and pipeline gates pass. Cloud lip sync is available only through
+`tools/media_provider_image.py lipsync`; it requires source-rights and
+subject/voice-consent confirmation plus a separate submit confirmation.
+It is not local 3090 inference. Wan2GP, general video generation, and
+Antigravity are not included.
+
 ## Toolkit stack (always available)
 
 | Layer | Role | Where |
